@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { MapPin } from '@phosphor-icons/react'
 import { site } from '../data/projects'
 import { SnowfallCanvas } from './SnowfallCanvas'
-import { AppleClockWidget } from './AppleClockWidget'
+import { PortraitRubiksCube } from './PortraitRubiksCube'
 import { scrollToTarget } from '../lib/scroll'
 import { playClick } from '../lib/sfx'
 
@@ -137,10 +137,10 @@ export function LeftConsole({ onGoHome }: LeftConsoleProps) {
         {/* Middle Open Snowfall Breathing Area */}
         <div className="min-h-[32px] flex-1" aria-hidden="true" />
 
-        {/* Bottom Group: Apple Clock Widget docked 24px above hairline + Social Icons */}
+        {/* Bottom Group: Playful 3D Rubik's Cube docked above hairline + Social Icons */}
         <div className="mt-auto">
-          <div className="mb-[24px]">
-            <AppleClockWidget />
+          <div className="pointer-events-none mb-[20px] flex items-center justify-center">
+            <PortraitRubiksCube />
           </div>
 
           <div
