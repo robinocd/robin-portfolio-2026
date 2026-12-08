@@ -1,0 +1,117 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-signal: #e84133;
+  --color-paper: #f5f3ec;
+  --color-ruler: #efece4;
+  --color-stage: #ebe8df;
+  --color-well: #eae7de;
+  --color-ink: #141412;
+  --color-bone: #faf8f2;
+  --color-rule: rgba(20, 20, 18, 0.1);
+
+  --font-sans: 'SF Pro Display', 'SF Pro Text', -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+  --font-display: 'SF Pro Display', 'SF Pro Text', -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+  --font-mono: 'SF Pro Display', 'SF Pro Text', -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+}
+
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+  }
+  ::selection {
+    background: var(--color-signal);
+    color: #ffffff;
+  }
+  button {
+    cursor: pointer;
+    font-family: inherit;
+  }
+  :focus-visible {
+    outline: 1.5px solid var(--color-signal);
+    outline-offset: 2px;
+  }
+}
+
+/* Lenis recommended */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+@layer utilities {
+  .tnum {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum' 1;
+  }
+  .plate-contain {
+    contain: layout paint style;
+  }
+  .font-editorial {
+    font-family: 'Newsreader', Georgia, 'Times New Roman', serif;
+    font-style: italic;
+  }
+  .font-about-serif {
+    font-family: 'Instrument Serif', 'Newsreader', Georgia, serif;
+    font-style: italic;
+  }
+  .font-handwritten {
+    font-family: 'Reenie Beanie', cursive;
+  }
+  .font-mono-tech {
+    font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+}
+
+/* Underline link on red left panel */
+.ulink {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 100% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size 0.35s cubic-bezier(0.7, 0, 0.2, 1), opacity 0.2s ease;
+  padding-bottom: 2px;
+}
+.ulink:hover {
+  background-size: 0% 1px;
+  background-position: 100% 100%;
+}
+
+/* Vertical slot-roll hover for borderless studio nav links */
+.slot {
+  display: inline-flex;
+  overflow: hidden;
+  height: 1.25em;
+  line-height: 1.25em;
+  vertical-align: top;
+}
+.slot > span {
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.slot > span > span {
+  height: 1.25em;
+}
+.group:hover .slot > span,
+.group:focus-visible .slot > span {
+  transform: translateY(-1.25em);
+}

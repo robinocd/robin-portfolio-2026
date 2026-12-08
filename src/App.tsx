@@ -1,0 +1,190 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import Lenis from 'lenis'
+import type { NavTab } from './data/projects'
+import { scrollState, scrollToTarget } from './lib/scroll'
+import {
+  getPaperBackgroundStyle,
+  getPaperGrainDataUrl,
+  PAPER_PATTERNS,
+  type PaperPattern,
+} from './lib/paper'
+import { setSfxEnabled } from './lib/sfx'
+import { LeftConsole } from './components/LeftConsole'
+import { DraftingRulers } from './components/DraftingRulers'
+import { TelemetryStrip } from './components/TelemetryStrip'
+import { HeroSection } from './components/HeroSection'
+import { WorksSection } from './components/WorksSection'
+import { AboutSection } from './components/AboutSection'
+
+gsap.registerPlugin(ScrollTrigger)
+
+export default function App() {
+  const galleryRef = useRef<HTMLDivElement>(null)
+  // Neutral on initial Hero load — activates cleanly when scrolling into #work or clicking a tab
+  const [activeTab, setActiveTab] = useState<NavTab | null>(null)
+  const activeTabRef = useRef<NavTab | null>(null)
+  const [paperPattern, setPaperPattern] = useState<PaperPattern>('dots')
+  const [grainUrl, setGrainUrl] = useState<string>('')
+  const [sfxOn, setSfxOn] = useState(true)
+
+  const setActiveTabSafe = (next: NavTab | null) => {
+    if (activeTabRef.current !== next) {
+      activeTabRef.current = next
+      setActiveTab(next)
+    }
+  }
+
+  const paperStyle = useMemo(
+    () => getPaperBackgroundStyle(paperPattern, grainUrl),
+    [paperPattern, grainUrl]
+  )
+
+  useEffect(() => {
+    setGrainUrl(getPaperGrainDataUrl())
+  }, [])
+
+  useEffect(() => {
+    const lenis = new Lenis({
+      lerp: 0.16,
+      smoothWheel: true,
+    })
+    scrollState.lenis = lenis
+
+    const onScroll = (e: { velocity: number }) => {
+      scrollState.velocity = e.velocity
+      ScrollTrigger.update()
+    }
+    lenis.on('scroll', onScroll)
+
+    const raf = (time: number) => {
+      lenis.raf(time * 1000)
+    }
+    gsap.ticker.add(raf)
+    gsap.ticker.lagSmoothing(0)
+
+    return () => {
+      gsap.ticker.remove(raf)
+      lenis.off('scroll', onScroll)
+      lenis.destroy()
+      scrollState.lenis = null
+      scrollState.velocity = 0
+    }
+  }, [])
+
+  // Lightweight IntersectionObserver: neutral on Hero, syncs Work & About me cleanly on scroll
+  useEffect(() => {
+    const workEl = document.getElementById('work')
+    const aboutEl = document.getElementById('about')
+    if ((!workEl && !aboutEl) || typeof IntersectionObserver === 'undefined') return
+
+    const visibleMap: Record<'work' | 'about', boolean> = {
+      work: false,
+      about: false,
+    }
+
+    const syncActive = () => {
+      if (window.scrollY <= 80) {
+        if (activeTabRef.current === 'work' || activeTabRef.current === 'about') {
+          setActiveTabSafe(null)
+        }
+        return
+      }
+      if (visibleMap.about) {
+        setActiveTabSafe('about')
+      } else if (visibleMap.work) {
+        setActiveTabSafe('work')
+      } else if (workEl && workEl.getBoundingClientRect().top > 120) {
+        if (activeTabRef.current === 'work' || activeTabRef.current === 'about') {
+          setActiveTabSafe(null)
+        }
+      }
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          const id = entry.target.id
+          if (id === 'work' || id === 'about') {
+            visibleMap[id] = entry.isIntersecting
+          }
+        })
+        syncActive()
+      },
+      { rootMargin: '-24% 0px -45% 0px', threshold: 0 }
+    )
+
+    const onScrollTopCheck = () => {
+      if (window.scrollY <= 80 && (activeTabRef.current === 'work' || activeTabRef.current === 'about')) {
+        setActiveTabSafe(null)
+      }
+    }
+
+    if (workEl) observer.observe(workEl)
+    if (aboutEl) observer.observe(aboutEl)
+    window.addEventListener('scroll', onScrollTopCheck, { passive: true })
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('scroll', onScrollTopCheck)
+    }
+  }, [])
+
+  const handleTabChange = (next: NavTab) => {
+    setActiveTabSafe(next)
+    const sectionEl = document.getElementById(next) || document.getElementById(`section-${next}`)
+    if (sectionEl) {
+      scrollToTarget(sectionEl, -84)
+    }
+  }
+
+  const handleCyclePaperPattern = () => {
+    setPaperPattern((prev) => {
+      const idx = PAPER_PATTERNS.findIndex((p) => p.id === prev)
+      return PAPER_PATTERNS[(idx + 1) % PAPER_PATTERNS.length].id
+    })
+  }
+
+  const handleToggleSfx = () => {
+    setSfxOn((prev) => {
+      const next = !prev
+      setSfxEnabled(next)
+      return next
+    })
+  }
+
+  return (
+    <div id="top" className="min-h-screen bg-[#F5F3EC] text-[#141412]">
+      {/* Narrow Fixed Left Signal-Red Panel (300px lg / 340px xl) with Snowfall + Tonal Red Apple Clock */}
+      <LeftConsole onGoHome={() => setActiveTabSafe(null)} />
+
+      {/* Right Drafting Paper Canvas with Live 20px Precision Rulers */}
+      <div
+        ref={galleryRef}
+        style={paperStyle}
+        className="relative min-h-screen overflow-visible lg:ml-[300px] lg:w-[calc(100%-300px)] lg:pt-[20px] lg:pl-[20px] xl:ml-[340px] xl:w-[calc(100%-340px)]"
+      >
+        <DraftingRulers panelRef={galleryRef} />
+
+        <div className="flex min-h-[calc(100vh-20px)] flex-col overflow-visible">
+          {/* Precision Studio Topbar (64px, solid #F5F3EC, below 20px top ruler) */}
+          <TelemetryStrip
+            activeTab={activeTab}
+            onTabChange={handleTabChange}
+            paperPattern={paperPattern}
+            onCyclePaperPattern={handleCyclePaperPattern}
+            sfxOn={sfxOn}
+            onToggleSfx={handleToggleSfx}
+          />
+
+          {/* Unified 112px Horizontal Main Content Container (8px spatial rhythm) */}
+          <main className="flex-1 overflow-visible px-[24px] md:px-[48px] lg:px-[112px]">
+            <HeroSection />
+            <WorksSection />
+            <AboutSection />
+          </main>
+        </div>
+      </div>
+    </div>
+  )
+}
