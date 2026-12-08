@@ -99,7 +99,7 @@ export function VUMeter() {
           <path
             d="M 42 11 A 25 25 0 0 1 54 23"
             fill="none"
-            stroke="#E84133"
+            stroke="var(--color-signal)"
             strokeWidth="1.2"
             strokeLinecap="round"
             strokeOpacity="0.85"
@@ -118,7 +118,7 @@ export function VUMeter() {
                 y1={cy + Math.sin(rad) * r1}
                 x2={cx + Math.cos(rad) * r2}
                 y2={cy + Math.sin(rad) * r2}
-                stroke={deg >= 28 ? '#E84133' : 'rgba(20, 20, 18, 0.34)'}
+                stroke={deg >= 28 ? 'var(--color-signal)' : 'rgba(20, 20, 18, 0.34)'}
                 strokeWidth={major ? 0.9 : 0.65}
               />
             )
@@ -128,7 +128,7 @@ export function VUMeter() {
         {/* Crisp #E84133 GPU needle */}
         <div
           ref={needleRef}
-          className="pointer-events-none absolute bottom-[-3px] left-1/2 -ml-[0.75px] h-[25px] w-[1.5px] rounded-full bg-[#E84133]"
+          className="pointer-events-none absolute bottom-[-3px] left-1/2 -ml-[0.75px] h-[25px] w-[1.5px] rounded-full bg-signal transition-colors duration-300"
           style={{ transformOrigin: '50% 100%', willChange: 'transform' }}
         />
 

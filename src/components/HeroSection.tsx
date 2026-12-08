@@ -3,6 +3,14 @@ import gsap from 'gsap'
 import { Draggable } from 'gsap/Draggable'
 import { startDragWhoosh, stopDragWhoosh, updateDragWhoosh } from '../lib/sfx'
 import { getDocumentClampDelta, getNextDragZIndex } from '../utils/dragZIndex'
+import {
+  beginPendingRedPanelDock,
+  commitPendingRedPanelDock,
+  dockToRedPanel,
+  getViewportClampDelta,
+  isElementOverRedPanel,
+  undockFromRedPanel,
+} from '../utils/redPanelDock'
 
 gsap.registerPlugin(Draggable)
 
@@ -68,6 +76,9 @@ export function HeroSection() {
           type: 'x,y',
           autoScroll: 0,
           zIndexBoost: false,
+          onPressInit() {
+            undockFromRedPanel(el)
+          },
           onPress() {
             el.style.zIndex = String(getNextDragZIndex())
             dragFlagRef.current = true
@@ -96,8 +107,14 @@ export function HeroSection() {
           onRelease() {
             dragFlagRef.current = false
             stopDragWhoosh(true)
-            const { dx, dy } = getDocumentClampDelta(el)
+            const overRedPanel = isElementOverRedPanel(el)
+            const { dx, dy } = overRedPanel
+              ? getViewportClampDelta(el)
+              : getDocumentClampDelta(el)
+
             if (dx !== 0 || dy !== 0) {
+              const dockToken = overRedPanel ? beginPendingRedPanelDock(el) : 0
+              if (!overRedPanel) undockFromRedPanel(el)
               const curX = Number(gsap.getProperty(el, 'x')) || 0
               const curY = Number(gsap.getProperty(el, 'y')) || 0
               gsap.to(el, {
@@ -111,9 +128,17 @@ export function HeroSection() {
                 overwrite: 'auto',
                 onComplete: () => {
                   instance.update()
+                  if (overRedPanel) {
+                    commitPendingRedPanelDock(el, dockToken)
+                  }
                 },
               })
             } else {
+              if (overRedPanel) {
+                dockToRedPanel(el)
+              } else {
+                undockFromRedPanel(el)
+              }
               gsap.to(el, {
                 scale: 1,
                 rotation: baseRot,
@@ -136,6 +161,9 @@ export function HeroSection() {
     }, heroRef)
 
     return () => {
+      undockFromRedPanel(pizzaRef.current)
+      undockFromRedPanel(orangeRef.current)
+      undockFromRedPanel(cookieRef.current)
       stopDragWhoosh(false)
       ctx.revert()
     }

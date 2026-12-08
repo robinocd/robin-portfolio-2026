@@ -115,3 +115,41 @@ html.lenis body {
 .group:focus-visible .slot > span {
   transform: translateY(-1.25em);
 }
+
+/* Rotary dial progressive dots & pointer in original #E84133 Signal Red */
+.rotary-dot {
+  fill: rgba(20, 20, 18, 0.22);
+  transition: fill 160ms ease-out;
+}
+.rotary-dot[data-lit='true'] {
+  fill: var(--color-signal);
+}
+.rotary-pointer {
+  background-color: rgba(20, 20, 18, 0.5);
+  transition: background-color 160ms ease-out;
+}
+.rotary-pointer[data-lit='true'] {
+  background-color: var(--color-signal);
+}
+
+/* Global custom mouse cursor — desktop fine-pointer devices only */
+@media (pointer: fine) and (hover: hover) {
+  html.has-custom-cursor,
+  html.has-custom-cursor *,
+  html.has-custom-cursor *::before,
+  html.has-custom-cursor *::after {
+    cursor: none !important;
+  }
+
+  html.has-custom-cursor input[type='text'],
+  html.has-custom-cursor input[type='email'],
+  html.has-custom-cursor input[type='search'],
+  html.has-custom-cursor input[type='url'],
+  html.has-custom-cursor input[type='password'],
+  html.has-custom-cursor input[type='number'],
+  html.has-custom-cursor input:not([type]),
+  html.has-custom-cursor textarea,
+  html.has-custom-cursor [contenteditable='true'] {
+    cursor: text !important;
+  }
+}

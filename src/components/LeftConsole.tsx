@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { MapPin } from '@phosphor-icons/react'
 import { site } from '../data/projects'
 import { SnowfallCanvas } from './SnowfallCanvas'
@@ -34,22 +34,56 @@ function Monogram() {
 
 export function LeftConsole({ onGoHome }: LeftConsoleProps) {
   const asideRef = useRef<HTMLElement>(null)
-  const [copied, setCopied] = useState(false)
+  const copyTimerRef = useRef<number | null>(null)
+  const [emailCopied, setEmailCopied] = useState(false)
 
-  const handleCopyEmail = async () => {
-    playClick('tick')
-    try {
-      await navigator.clipboard.writeText(site.email)
-      setCopied(true)
-      window.setTimeout(() => setCopied(false), 2000)
-    } catch {
-      window.location.href = `mailto:${site.email}`
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current)
+      }
     }
+  }, [])
+
+  const handleEmailClick = () => {
+    playClick('tick')
+
+    const copyFallback = () => {
+      try {
+        const textarea = document.createElement('textarea')
+        textarea.value = site.email
+        textarea.setAttribute('readonly', '')
+        textarea.style.position = 'fixed'
+        textarea.style.opacity = '0'
+        document.body.appendChild(textarea)
+        textarea.select()
+        document.execCommand('copy')
+        document.body.removeChild(textarea)
+      } catch {
+        // Ignore clipboard errors when unavailable; mailto link still fires natively
+      }
+    }
+
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(site.email).catch(copyFallback)
+    } else {
+      copyFallback()
+    }
+
+    setEmailCopied(true)
+    if (copyTimerRef.current !== null) {
+      window.clearTimeout(copyTimerRef.current)
+    }
+    copyTimerRef.current = window.setTimeout(() => {
+      setEmailCopied(false)
+      copyTimerRef.current = null
+    }, 2400)
   }
 
   return (
     <aside
       ref={asideRef}
+      data-red-console-panel
       aria-label="Designer console"
       className="relative overflow-hidden bg-[#E84133] text-[#FAF8F2] lg:fixed lg:inset-y-0 lg:left-0 lg:z-20 lg:w-[300px] xl:w-[340px]"
       style={{ borderRight: '1px solid rgba(20, 20, 18, 0.10)' }}
@@ -110,15 +144,31 @@ export function LeftConsole({ onGoHome }: LeftConsoleProps) {
           </div>
 
           <div
-            className="pt-[24px]"
+            className="relative pt-[24px]"
             style={{ borderTop: '1px solid rgba(250, 248, 242, 0.18)' }}
           >
+            {/* Subtle non-shifting confirmation pill when email is clicked/copied */}
+            <div
+              role="status"
+              aria-live="polite"
+              className={`pointer-events-none absolute -top-[14px] right-0 rounded-full bg-black/[0.28] px-[10px] py-[3px] text-[10.5px] font-medium tracking-[-0.005em] text-[#FAF8F2] transition-all duration-200 ${
+                emailCopied
+                  ? 'translate-y-0 opacity-100'
+                  : 'translate-y-[4px] opacity-0'
+              }`}
+              style={{
+                boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.14)',
+              }}
+            >
+              Copied · {site.email}
+            </div>
+
             <div className="flex items-center justify-between gap-[16px]">
               <div className="flex items-center gap-[14px]">
               <a
                 href={site.behance}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 aria-label="Behance"
                 title="Behance"
                 className="text-[#FAF8F2]/82 transition-all duration-200 hover:-translate-y-[1px] hover:text-white"
@@ -131,7 +181,7 @@ export function LeftConsole({ onGoHome }: LeftConsoleProps) {
               <a
                 href={site.github}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 aria-label="GitHub"
                 title="GitHub"
                 className="text-[#FAF8F2]/82 transition-all duration-200 hover:-translate-y-[1px] hover:text-white"
@@ -144,7 +194,7 @@ export function LeftConsole({ onGoHome }: LeftConsoleProps) {
               <a
                 href={site.linkedin}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 aria-label="LinkedIn"
                 title="LinkedIn"
                 className="text-[#FAF8F2]/82 transition-all duration-200 hover:-translate-y-[1px] hover:text-white"
@@ -154,12 +204,12 @@ export function LeftConsole({ onGoHome }: LeftConsoleProps) {
                 </svg>
               </a>
 
-              <button
-                type="button"
-                onClick={handleCopyEmail}
-                aria-label="Copy email address"
-                title={copied ? 'Email copied' : `Copy ${site.email}`}
-                className="inline-flex items-center text-[#FAF8F2]/82 transition-all duration-200 hover:-translate-y-[1px] hover:text-white"
+              <a
+                href={`mailto:${site.email}`}
+                onClick={handleEmailClick}
+                aria-label={`Email Robin at ${site.email} (also copies email address)`}
+                title={emailCopied ? `Copied ${site.email}` : `Email & copy ${site.email}`}
+                className="inline-flex items-center text-[#FAF8F2]/82 transition-all duration-200 hover:-translate-y-[1px] hover:text-white active:scale-[0.94]"
               >
                 <svg
                   width="21"
@@ -175,14 +225,11 @@ export function LeftConsole({ onGoHome }: LeftConsoleProps) {
                   <rect x="3" y="5" width="18" height="14" rx="2" />
                   <path d="m3.5 6.5 8.5 6.2 8.5-6.2" />
                 </svg>
-              </button>
+              </a>
             </div>
 
-              <span
-                className="text-[12px] font-normal tracking-[-0.01em] text-[#FAF8F2]/75"
-                aria-live="polite"
-              >
-                {copied ? 'Copied ✓' : '© Robin'}
+              <span className="text-[12px] font-normal tracking-[-0.01em] text-[#FAF8F2]/75">
+                {emailCopied ? 'Copied' : '© Robin'}
               </span>
             </div>
           </div>

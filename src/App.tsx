@@ -17,6 +17,8 @@ import { TelemetryStrip } from './components/TelemetryStrip'
 import { HeroSection } from './components/HeroSection'
 import { WorksSection } from './components/WorksSection'
 import { AboutSection } from './components/AboutSection'
+import { PlaygroundSection } from './components/PlaygroundSection'
+import { CustomCursor } from './components/CustomCursor'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -73,30 +75,42 @@ export default function App() {
     }
   }, [])
 
-  // Lightweight IntersectionObserver: neutral on Hero, syncs Work & About me cleanly on scroll
+  // Lightweight IntersectionObserver: neutral on Hero, syncs Work / About / Playground cleanly on scroll
   useEffect(() => {
     const workEl = document.getElementById('work')
     const aboutEl = document.getElementById('about')
-    if ((!workEl && !aboutEl) || typeof IntersectionObserver === 'undefined') return
+    const playgroundEl = document.getElementById('playground')
+    if ((!workEl && !aboutEl && !playgroundEl) || typeof IntersectionObserver === 'undefined') return
 
-    const visibleMap: Record<'work' | 'about', boolean> = {
+    const visibleMap: Record<'work' | 'about' | 'playground', boolean> = {
       work: false,
       about: false,
+      playground: false,
     }
 
     const syncActive = () => {
       if (window.scrollY <= 80) {
-        if (activeTabRef.current === 'work' || activeTabRef.current === 'about') {
+        if (
+          activeTabRef.current === 'work' ||
+          activeTabRef.current === 'about' ||
+          activeTabRef.current === 'playground'
+        ) {
           setActiveTabSafe(null)
         }
         return
       }
-      if (visibleMap.about) {
+      if (visibleMap.playground) {
+        setActiveTabSafe('playground')
+      } else if (visibleMap.about) {
         setActiveTabSafe('about')
       } else if (visibleMap.work) {
         setActiveTabSafe('work')
       } else if (workEl && workEl.getBoundingClientRect().top > 120) {
-        if (activeTabRef.current === 'work' || activeTabRef.current === 'about') {
+        if (
+          activeTabRef.current === 'work' ||
+          activeTabRef.current === 'about' ||
+          activeTabRef.current === 'playground'
+        ) {
           setActiveTabSafe(null)
         }
       }
@@ -106,7 +120,7 @@ export default function App() {
       (entries) => {
         entries.forEach((entry) => {
           const id = entry.target.id
-          if (id === 'work' || id === 'about') {
+          if (id === 'work' || id === 'about' || id === 'playground') {
             visibleMap[id] = entry.isIntersecting
           }
         })
@@ -116,17 +130,39 @@ export default function App() {
     )
 
     const onScrollTopCheck = () => {
-      if (window.scrollY <= 80 && (activeTabRef.current === 'work' || activeTabRef.current === 'about')) {
+      if (
+        window.scrollY <= 80 &&
+        (activeTabRef.current === 'work' ||
+          activeTabRef.current === 'about' ||
+          activeTabRef.current === 'playground')
+      ) {
         setActiveTabSafe(null)
       }
     }
 
     if (workEl) observer.observe(workEl)
     if (aboutEl) observer.observe(aboutEl)
+    if (playgroundEl) observer.observe(playgroundEl)
     window.addEventListener('scroll', onScrollTopCheck, { passive: true })
     return () => {
       observer.disconnect()
       window.removeEventListener('scroll', onScrollTopCheck)
+    }
+  }, [])
+
+  // Support direct /playground route or #playground hash on initial visit
+  useEffect(() => {
+    if (
+      window.location.pathname.replace(/\/+$/, '') === '/playground' ||
+      window.location.hash === '#playground'
+    ) {
+      const playgroundEl = document.getElementById('playground')
+      if (playgroundEl) {
+        setActiveTabSafe('playground')
+        window.requestAnimationFrame(() => {
+          scrollToTarget(playgroundEl, -84)
+        })
+      }
     }
   }, [])
 
@@ -155,6 +191,8 @@ export default function App() {
 
   return (
     <div id="top" className="min-h-screen bg-[#F5F3EC] text-[#141412]">
+      <CustomCursor />
+
       {/* Narrow Fixed Left Signal-Red Panel (300px lg / 340px xl) with Snowfall + Tonal Red Apple Clock */}
       <LeftConsole onGoHome={() => setActiveTabSafe(null)} />
 
@@ -182,6 +220,7 @@ export default function App() {
             <HeroSection />
             <WorksSection />
             <AboutSection />
+            <PlaygroundSection />
           </main>
         </div>
       </div>

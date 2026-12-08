@@ -199,7 +199,7 @@ export function DraftingRulers({ panelRef }: DraftingRulersProps) {
         <canvas ref={topCanvasRef} className="block h-full w-full" />
         <div
           ref={xBadgeRef}
-          className="absolute top-[2px] left-0 flex h-[15px] min-w-[30px] items-center justify-center rounded-[2px] bg-[#E84133] px-1.5 text-[9px] font-semibold leading-none text-white tnum"
+          className="absolute top-[2px] left-0 flex h-[15px] min-w-[30px] items-center justify-center rounded-[2px] bg-signal px-1.5 text-[9px] font-semibold leading-none text-white tnum"
           style={{ opacity: 0, willChange: 'transform, opacity', transition: 'opacity 140ms ease' }}
         >
           0
@@ -214,7 +214,7 @@ export function DraftingRulers({ panelRef }: DraftingRulersProps) {
         <canvas ref={leftCanvasRef} className="block h-full w-full" />
         <div
           ref={yBadgeRef}
-          className="absolute top-0 left-[2px] flex min-h-[26px] w-[15px] items-center justify-center rounded-[2px] bg-[#E84133] py-1 text-[9px] font-semibold leading-none text-white tnum"
+          className="absolute top-0 left-[2px] flex min-h-[26px] w-[15px] items-center justify-center rounded-[2px] bg-signal py-1 text-[9px] font-semibold leading-none text-white tnum"
           style={{
             opacity: 0,
             writingMode: 'vertical-rl',

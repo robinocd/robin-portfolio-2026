@@ -140,7 +140,7 @@ export function TelemetryStrip({
             <span
               ref={indicatorRef}
               aria-hidden="true"
-              className="pointer-events-none absolute top-[4px] bottom-[4px] left-0 rounded-[6px] bg-[#E84133]"
+              className="pointer-events-none absolute top-[4px] bottom-[4px] left-0 rounded-[6px] bg-signal transition-colors duration-300"
               style={{ opacity: 0, willChange: 'transform, width, opacity' }}
             />
             {NAV_TABS.map((tab, idx) => {
@@ -159,7 +159,7 @@ export function TelemetryStrip({
                     onTabChange(tab.id)
                   }}
                   className={`relative z-10 whitespace-nowrap rounded-[6px] px-[12px] py-[4px] text-[12px] font-medium tracking-[-0.01em] transition-colors duration-200 ${
-                    isActive ? 'text-white' : 'text-[#141412]/66 hover:text-[#E84133]'
+                    isActive ? 'text-white' : 'text-[#141412]/66 hover:text-signal'
                   }`}
                 >
                   {tab.label}
@@ -179,7 +179,7 @@ export function TelemetryStrip({
             }}
             title="Switch paper background pattern"
             aria-label={`Paper pattern: ${patternMeta.label}. Click to cycle.`}
-            className="inline-flex items-center gap-[8px] rounded-[7px] bg-[#EAE7DE] px-[12px] py-[6px] text-[11.5px] font-medium tracking-[-0.01em] text-[#141412]/72 transition-colors duration-200 hover:text-[#E84133] active:scale-[0.97]"
+            className="inline-flex items-center gap-[8px] rounded-[7px] bg-[#EAE7DE] px-[12px] py-[6px] text-[11.5px] font-medium tracking-[-0.01em] text-[#141412]/72 transition-colors duration-200 hover:text-signal active:scale-[0.97]"
           >
             <PatternIcon pattern={paperPattern} />
             <span className="hidden sm:inline">{patternMeta.label}</span>
@@ -192,8 +192,8 @@ export function TelemetryStrip({
             title={sfxOn ? 'Disable tactile click SFX' : 'Enable subtle mechanical click SFX'}
             className={`inline-flex items-center gap-[8px] rounded-[7px] px-[12px] py-[6px] text-[11.5px] font-medium tracking-[-0.01em] transition-colors duration-200 active:scale-[0.97] ${
               sfxOn
-                ? 'bg-[#E84133] text-white'
-                : 'bg-[#EAE7DE] text-[#141412]/64 hover:text-[#E84133]'
+                ? 'bg-signal text-white'
+                : 'bg-[#EAE7DE] text-[#141412]/64 hover:text-signal'
             }`}
           >
             <SfxIcon active={sfxOn} />
@@ -207,7 +207,7 @@ export function TelemetryStrip({
             href="/resume.pdf"
             download="resume.pdf"
             onClick={() => playClick('tick')}
-            className="group/dl inline-flex items-center gap-[8px] whitespace-nowrap rounded-[7px] bg-[#EAE7DE] px-[16px] py-[6px] text-[13px] font-medium tracking-[-0.01em] text-[#141412] transition-colors duration-200 hover:bg-[#E84133] hover:text-white active:scale-[0.97]"
+            className="group/dl inline-flex items-center gap-[8px] whitespace-nowrap rounded-[7px] bg-[#EAE7DE] px-[16px] py-[6px] text-[13px] font-medium tracking-[-0.01em] text-[#141412] transition-colors duration-200 hover:bg-signal hover:text-white active:scale-[0.97]"
           >
             <svg
               width="15"

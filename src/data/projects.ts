@@ -168,9 +168,9 @@ export const archiveWorks: ArchiveEntry[] = [
 export const site = {
   name: 'Robin',
   label: 'UI & Visual Systems',
-  email: 'hello@robin.design',
-  behance: 'https://www.behance.net/',
-  github: 'https://github.com/',
-  linkedin: 'https://www.linkedin.com/',
+  email: 'robinwebux@gmail.com',
+  behance: 'https://www.behance.net/robinranau2b4d',
+  github: 'https://github.com/robinocd',
+  linkedin: 'https://www.linkedin.com/in/ranahosen-work/',
   resume: '#resume',
 }

@@ -17,6 +17,14 @@ import {
   updateDragWhoosh,
 } from '../lib/sfx'
 import { getDocumentClampDelta, getNextDragZIndex } from '../utils/dragZIndex'
+import {
+  beginPendingRedPanelDock,
+  commitPendingRedPanelDock,
+  dockToRedPanel,
+  getViewportClampDelta,
+  isElementOverRedPanel,
+  undockFromRedPanel,
+} from '../utils/redPanelDock'
 
 gsap.registerPlugin(Draggable, ScrollTrigger)
 
@@ -360,7 +368,7 @@ function GlassFolderCard({
           playClick('detent')
         }}
         aria-label={`${work.title} — ${work.shortLabel}, ${work.year}. Drag to move or open on Behance.`}
-        className="relative block aspect-[1.26/1] w-full overflow-visible [perspective:1000px] focus-visible:outline-[#E84133]"
+        className="relative block aspect-[1.26/1] w-full overflow-visible [perspective:1000px] focus-visible:outline-signal"
       >
       {/* Hidden zero-size SVG holding unique objectBoundingBox die-cut clipPath */}
       <svg
@@ -663,6 +671,9 @@ export function WorksSection() {
           autoScroll: 0,
           minimumMovement: 6,
           zIndexBoost: false,
+          onPressInit() {
+            undockFromRedPanel(el)
+          },
           onPress() {
             el.style.zIndex = String(getNextDragZIndex())
             el.dataset.dragging = 'true'
@@ -698,9 +709,15 @@ export function WorksSection() {
             delete el.dataset.dragging
             stopDragWhoosh(true)
 
-            // Gentle full-document soft clamp ONLY if dropped outside browser document edges
-            const { dx, dy } = getDocumentClampDelta(el)
+            const overRedPanel = isElementOverRedPanel(el)
+            // Docked on fixed red panel -> gentle viewport clamp; main canvas -> full-document clamp
+            const { dx, dy } = overRedPanel
+              ? getViewportClampDelta(el)
+              : getDocumentClampDelta(el)
+
             if (dx !== 0 || dy !== 0) {
+              const dockToken = overRedPanel ? beginPendingRedPanelDock(el) : 0
+              if (!overRedPanel) undockFromRedPanel(el)
               const curX = Number(gsap.getProperty(el, 'x')) || 0
               const curY = Number(gsap.getProperty(el, 'y')) || 0
               gsap.to(el, {
@@ -713,9 +730,17 @@ export function WorksSection() {
                 overwrite: 'auto',
                 onComplete: () => {
                   instance.update()
+                  if (overRedPanel) {
+                    commitPendingRedPanelDock(el, dockToken)
+                  }
                 },
               })
             } else {
+              if (overRedPanel) {
+                dockToRedPanel(el)
+              } else {
+                undockFromRedPanel(el)
+              }
               gsap.to(el, {
                 scale: 1,
                 duration: 0.3,
@@ -750,6 +775,7 @@ export function WorksSection() {
 
     return () => {
       window.removeEventListener('resize', onResize)
+      cardRefs.current.forEach((el) => undockFromRedPanel(el))
       stopDragWhoosh(false)
       draggablesRef.current.forEach((d) => d?.kill())
       draggablesRef.current = []
@@ -773,6 +799,7 @@ export function WorksSection() {
 
     cardRefs.current.forEach((el, idx) => {
       if (!el) return
+      undockFromRedPanel(el)
       const rest = getRestingPose(idx)
       el.style.zIndex = String(10 + idx)
       gsap.to(el, {
@@ -821,7 +848,7 @@ export function WorksSection() {
             onClick={handleResetFolders}
             aria-hidden={!hasMoved}
             tabIndex={hasMoved ? 0 : -1}
-            className={`text-[12px] font-normal tracking-[-0.005em] text-[#141412]/52 transition-opacity duration-300 hover:text-[#E84133] ${
+            className={`text-[12px] font-normal tracking-[-0.005em] text-[#141412]/52 transition-opacity duration-300 hover:text-signal ${
               hasMoved
                 ? 'pointer-events-auto opacity-100'
                 : 'pointer-events-none opacity-0'
@@ -835,7 +862,7 @@ export function WorksSection() {
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => playClick('tick')}
-            className="text-[13px] font-medium tracking-[-0.01em] text-[#141412] transition-colors duration-200 hover:text-[#E84133]"
+            className="text-[13px] font-medium tracking-[-0.01em] text-[#141412] transition-colors duration-200 hover:text-signal"
           >
             Behance ↗
           </a>
