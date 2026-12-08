@@ -121,12 +121,12 @@ export function TelemetryStrip({
 
   return (
     <header
-      className="sticky top-0 z-30 flex min-h-[64px] items-center bg-[#F5F3EC] lg:top-[20px]"
+      className="sticky top-[20px] z-30 flex min-h-[64px] items-center bg-[#F5F3EC]"
       style={{ borderBottom: '1px solid rgba(20, 20, 18, 0.09)' }}
     >
-      <div className="flex w-full flex-wrap items-center justify-between gap-[16px] px-[24px] py-[8px] lg:flex-nowrap lg:px-[48px]">
+      <div className="flex w-full flex-wrap items-center justify-between gap-x-[10px] gap-y-[10px] px-[12px] py-[10px] sm:gap-[16px] sm:px-[24px] sm:py-[8px] lg:flex-nowrap lg:px-[48px]">
         {/* Left: Minimal VU-Meter + Tactile Rotary Selector + Borderless Sliding Nav Tabs */}
-        <div className="flex flex-wrap items-center gap-[16px]">
+        <div className="flex flex-wrap items-center gap-x-[10px] gap-y-[8px] sm:gap-[16px]">
           <VUMeter />
           <div className="hidden h-[16px] w-px bg-[#141412]/10 sm:block" />
           <RotaryDial value={activeTab} onChange={onTabChange} />
@@ -158,7 +158,7 @@ export function TelemetryStrip({
                     playClick('detent')
                     onTabChange(tab.id)
                   }}
-                  className={`relative z-10 whitespace-nowrap rounded-[6px] px-[12px] py-[4px] text-[12px] font-medium tracking-[-0.01em] transition-colors duration-200 ${
+                  className={`relative z-10 whitespace-nowrap rounded-[6px] px-[9px] py-[5px] text-[12px] font-medium tracking-[-0.01em] transition-colors duration-200 sm:px-[12px] sm:py-[4px] ${
                     isActive ? 'text-white' : 'text-[#141412]/66 hover:text-signal'
                   }`}
                 >

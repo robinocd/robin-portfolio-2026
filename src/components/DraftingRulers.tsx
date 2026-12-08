@@ -137,9 +137,11 @@ export function DraftingRulers({ panelRef }: DraftingRulersProps) {
       }
 
       const relX = Math.max(0, Math.round(clientX - panelLeft - 20))
-      const relY = Math.max(0, Math.round(clientY - 20))
+      const railTop = leftCanvasRef.current?.getBoundingClientRect().top ?? 20
+      const railHeight = leftCanvasRef.current?.getBoundingClientRect().height ?? window.innerHeight - 20
+      const relY = Math.max(0, Math.round(clientY - railTop))
       const clampedX = Math.max(0, Math.min(Math.max(0, panelWidth - 58), relX))
-      const clampedY = Math.max(0, Math.min(window.innerHeight - 54, relY))
+      const clampedY = Math.max(0, Math.min(Math.max(0, railHeight - 34), relY))
 
       xb.style.opacity = '1'
       xb.style.transform = `translate3d(${clampedX}px, 0, 0)`
@@ -166,65 +168,87 @@ export function DraftingRulers({ panelRef }: DraftingRulersProps) {
       schedule()
     }
 
+    const onTouchEnd = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') {
+        visible = false
+        schedule()
+      }
+    }
+
     panel.addEventListener('pointermove', onMove, { passive: true })
     panel.addEventListener('pointerleave', onLeave)
+    panel.addEventListener('pointerup', onTouchEnd, { passive: true })
+    panel.addEventListener('pointercancel', onTouchEnd, { passive: true })
     window.addEventListener('resize', syncRect, { passive: true })
 
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId)
       panel.removeEventListener('pointermove', onMove)
       panel.removeEventListener('pointerleave', onLeave)
+      panel.removeEventListener('pointerup', onTouchEnd)
+      panel.removeEventListener('pointercancel', onTouchEnd)
       window.removeEventListener('resize', syncRect)
     }
   }, [panelRef])
 
   return (
-    <div aria-hidden="true" className="pointer-events-none select-none">
-      {/* Corner Origin Plate (20x20) */}
+    <>
+      {/* Top Horizontal Precision Ruler + Corner Origin Plate — strictly scoped to light main canvas */}
       <div
-        className="fixed top-0 left-0 z-40 hidden h-[20px] w-[20px] place-items-center bg-[#EFECE4] lg:left-[300px] lg:grid xl:left-[340px]"
-        style={{
-          borderRight: '1px solid rgba(20, 20, 18, 0.10)',
-          borderBottom: '1px solid rgba(20, 20, 18, 0.10)',
-        }}
+        aria-hidden="true"
+        className="pointer-events-none sticky top-0 z-40 -ml-[20px] flex h-[20px] w-[calc(100%+20px)] select-none lg:fixed lg:top-0 lg:right-0 lg:left-[300px] lg:ml-0 lg:w-auto xl:left-[340px]"
       >
-        <span className="text-[9px] leading-none text-[#141412]/38">+</span>
-      </div>
-
-      {/* Top Horizontal Precision Ruler (20px) */}
-      <div
-        className="fixed top-0 right-0 left-0 z-40 hidden h-[20px] overflow-hidden bg-[#EFECE4] lg:left-[320px] lg:block xl:left-[360px]"
-        style={{ borderBottom: '1px solid rgba(20, 20, 18, 0.10)' }}
-      >
-        <canvas ref={topCanvasRef} className="block h-full w-full" />
+        {/* Corner Origin Plate (20x20) */}
         <div
-          ref={xBadgeRef}
-          className="absolute top-[2px] left-0 flex h-[15px] min-w-[30px] items-center justify-center rounded-[2px] bg-signal px-1.5 text-[9px] font-semibold leading-none text-white tnum"
-          style={{ opacity: 0, willChange: 'transform, opacity', transition: 'opacity 140ms ease' }}
-        >
-          0
-        </div>
-      </div>
-
-      {/* Left Vertical Seam Precision Ruler (20px) */}
-      <div
-        className="fixed top-[20px] bottom-0 left-0 z-40 hidden w-[20px] overflow-hidden bg-[#EFECE4] lg:left-[300px] lg:block xl:left-[340px]"
-        style={{ borderRight: '1px solid rgba(20, 20, 18, 0.10)' }}
-      >
-        <canvas ref={leftCanvasRef} className="block h-full w-full" />
-        <div
-          ref={yBadgeRef}
-          className="absolute top-0 left-[2px] flex min-h-[26px] w-[15px] items-center justify-center rounded-[2px] bg-signal py-1 text-[9px] font-semibold leading-none text-white tnum"
+          className="grid h-[20px] w-[20px] shrink-0 place-items-center bg-[#EFECE4]"
           style={{
-            opacity: 0,
-            writingMode: 'vertical-rl',
-            willChange: 'transform, opacity',
-            transition: 'opacity 140ms ease',
+            borderRight: '1px solid rgba(20, 20, 18, 0.10)',
+            borderBottom: '1px solid rgba(20, 20, 18, 0.10)',
           }}
         >
-          0
+          <span className="text-[9px] leading-none text-[#141412]/38">+</span>
+        </div>
+
+        {/* Top Horizontal Precision Ruler (20px) */}
+        <div
+          className="relative h-[20px] min-w-0 flex-1 overflow-hidden bg-[#EFECE4]"
+          style={{ borderBottom: '1px solid rgba(20, 20, 18, 0.10)' }}
+        >
+          <canvas ref={topCanvasRef} className="block h-full w-full" />
+          <div
+            ref={xBadgeRef}
+            className="absolute top-[2px] left-0 flex h-[15px] min-w-[30px] items-center justify-center rounded-[2px] bg-signal px-1.5 text-[9px] font-semibold leading-none text-white tnum"
+            style={{ opacity: 0, willChange: 'transform, opacity', transition: 'opacity 140ms ease' }}
+          >
+            0
+          </div>
         </div>
       </div>
-    </div>
+
+      {/* Left Vertical Seam Precision Ruler (20px) — strictly bounded to light main canvas */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-[20px] bottom-0 left-0 z-40 w-[20px] select-none lg:fixed lg:top-[20px] lg:bottom-0 lg:left-[300px] xl:left-[340px]"
+      >
+        <div
+          className="sticky top-[20px] h-[calc(100vh-20px)] w-[20px] overflow-hidden bg-[#EFECE4] lg:static lg:h-full"
+          style={{ borderRight: '1px solid rgba(20, 20, 18, 0.10)' }}
+        >
+          <canvas ref={leftCanvasRef} className="block h-full w-full" />
+          <div
+            ref={yBadgeRef}
+            className="absolute top-0 left-[2px] flex min-h-[26px] w-[15px] items-center justify-center rounded-[2px] bg-signal py-1 text-[9px] font-semibold leading-none text-white tnum"
+            style={{
+              opacity: 0,
+              writingMode: 'vertical-rl',
+              willChange: 'transform, opacity',
+              transition: 'opacity 140ms ease',
+            }}
+          >
+            0
+          </div>
+        </div>
+      </div>
+    </>
   )
 }

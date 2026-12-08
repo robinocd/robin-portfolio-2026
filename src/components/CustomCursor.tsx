@@ -148,6 +148,7 @@ export function CustomCursor() {
   return (
     <div
       ref={posRef}
+      data-custom-cursor
       aria-hidden="true"
       className="pointer-events-none fixed top-0 left-0 z-[99999] select-none"
       style={{

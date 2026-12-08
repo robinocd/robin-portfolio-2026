@@ -18,6 +18,7 @@ import {
   isElementOverRedPanel,
   undockFromRedPanel,
 } from '../utils/redPanelDock'
+import { attachTouchCaptureGuard } from '../utils/touchDrag'
 
 gsap.registerPlugin(Draggable)
 
@@ -152,7 +153,8 @@ export function PlaygroundSection() {
       const curY = Number(gsap.getProperty(el, 'y')) || 0
       const homeCx = eRect.left + eRect.width / 2 - curX
       const homeCy = eRect.top + eRect.height / 2 - curY
-      const pocketX = pRect.left + pRect.width / 2 + mouthOffsetX
+      const mouthScale = Math.min(1, pRect.width / 388)
+      const pocketX = pRect.left + pRect.width / 2 + mouthOffsetX * mouthScale
       const pocketY = pRect.top + pocketOffsetY
       return { dx: pocketX - homeCx, dy: pocketY - homeCy }
     },
@@ -542,10 +544,9 @@ export function PlaygroundSection() {
     const sectionEl = sectionRef.current
     if (!sectionEl) return
 
-    const canDrag =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(pointer: fine)').matches
+    const canDrag = typeof window !== 'undefined'
     isDesktopDraggableRef.current = canDrag
+    const cleanups: (() => void)[] = []
 
     const specs = getAllItemSpecs()
 
@@ -585,6 +586,12 @@ export function PlaygroundSection() {
         let lastY = 0
         let vx = 0
         let vy = 0
+
+        cleanups.push(
+          attachTouchCaptureGuard(el, {
+            ignoreButtons: options?.dragClickables === false,
+          })
+        )
 
         const [instance] = Draggable.create(el, {
           type: 'x,y',
@@ -678,11 +685,13 @@ export function PlaygroundSection() {
 
       const tagEl = tagRef.current
       if (tagEl) {
+        cleanups.push(attachTouchCaptureGuard(tagEl))
         let lastX = 0
         let lastY = 0
         const [tagInstance] = Draggable.create(tagEl, {
           type: 'x,y',
           autoScroll: 0,
+          minimumMovement: 5,
           zIndexBoost: false,
           onPress() {
             tagEl.style.zIndex = String(getNextDragZIndex())
@@ -744,6 +753,7 @@ export function PlaygroundSection() {
     }, sectionRef)
 
     return () => {
+      cleanups.forEach((fn) => fn())
       specs.forEach(({ el }) => undockFromRedPanel(el))
       stopDragWhoosh(false)
       draggablesRef.current.forEach((d) => d.kill())
@@ -846,7 +856,7 @@ export function PlaygroundSection() {
                 boxShadow:
                   'inset 0 1px 0 rgba(255, 255, 255, 0.90), inset 0 -1.5px 0 rgba(20, 20, 18, 0.14), inset 0 0 0 1px rgba(20, 20, 18, 0.08), 0 22px 36px -20px rgba(13, 13, 13, 0.34), 0 4px 10px -4px rgba(13, 13, 13, 0.14)',
               }}
-              className="relative flex w-[166px] shrink-0 flex-col rounded-[14px] p-[14px] text-[#141412] select-none cursor-grab active:cursor-grabbing"
+              className="touch-draggable relative flex w-[166px] shrink-0 flex-col rounded-[14px] p-[14px] text-[#141412] cursor-grab active:cursor-grabbing"
               title="Click red keycap to count, or drag instrument"
             >
               <span aria-hidden="true" className="pointer-events-none absolute top-[7px] left-[7px] size-[3.5px] rounded-full bg-[#141412]/20 shadow-[inset_0_0.5px_0.5px_rgba(0,0,0,0.35)]" />
@@ -976,7 +986,7 @@ export function PlaygroundSection() {
                 }}
                 title="Pull & release"
                 aria-label="Spring-tethered studio hang tag"
-                className="absolute flex h-[196px] w-[136px] flex-col justify-between rounded-[8px] px-[14px] py-[12px] cursor-grab active:cursor-grabbing"
+                className="touch-draggable absolute flex h-[196px] w-[136px] flex-col justify-between rounded-[8px] px-[14px] py-[12px] cursor-grab active:cursor-grabbing"
               >
                 <div className="flex flex-col items-center">
                   <div className="flex items-center justify-center">
@@ -1036,7 +1046,7 @@ export function PlaygroundSection() {
               }}
               title="Drag & click to stamp"
               aria-label="Draggable Approved desk seal stamp — click to stamp ink mark"
-              className="relative flex size-[104px] shrink-0 items-center justify-center rounded-full select-none cursor-grab active:cursor-grabbing"
+              className="touch-draggable relative flex size-[104px] shrink-0 items-center justify-center rounded-full cursor-grab active:cursor-grabbing"
             >
               <span
                 aria-hidden="true"
@@ -1074,7 +1084,7 @@ export function PlaygroundSection() {
               }}
               title="Click to flip card, or drag"
               aria-label="Flippable type specimen card"
-              className="relative h-[86px] w-[124px] shrink-0 select-none cursor-grab active:cursor-grabbing"
+              className="touch-draggable relative h-[86px] w-[124px] shrink-0 cursor-grab active:cursor-grabbing"
             >
               <div className="h-full w-full [perspective:780px]">
                 <div
@@ -1144,7 +1154,7 @@ export function PlaygroundSection() {
               }}
               title="Click to rotate detent, or drag"
               aria-label="Rotatable tactile dial cap"
-              className="relative flex size-[82px] shrink-0 items-center justify-center rounded-full select-none cursor-grab active:cursor-grabbing"
+              className="touch-draggable relative flex size-[82px] shrink-0 items-center justify-center rounded-full cursor-grab active:cursor-grabbing"
             >
               <svg width="82" height="82" viewBox="0 0 82 82" fill="none" aria-hidden="true" className="pointer-events-none absolute inset-0">
                 {DIAL_TICKS.map((deg) => {
@@ -1192,7 +1202,7 @@ export function PlaygroundSection() {
                   'inset 0 1px 0 rgba(255, 255, 255, 0.92), inset 0 -1.5px 0 rgba(20, 20, 18, 0.12), inset 0 0 0 1px rgba(20, 20, 18, 0.08), 0 18px 28px -16px rgba(13, 13, 13, 0.30), 0 3px 8px -3px rgba(13, 13, 13, 0.12)',
               }}
               title="Flip toggle switch, or drag casing"
-              className="relative flex w-[108px] shrink-0 flex-col gap-[10px] rounded-[12px] p-[11px] select-none cursor-grab active:cursor-grabbing"
+              className="touch-draggable relative flex w-[108px] shrink-0 flex-col gap-[10px] rounded-[12px] p-[11px] cursor-grab active:cursor-grabbing"
             >
               <div className="flex items-center justify-between px-[1px]">
                 <span className="font-mono-tech text-[8px] font-medium tracking-[0.12em] text-[#141412]/58">
@@ -1251,7 +1261,7 @@ export function PlaygroundSection() {
               }}
               title="Click to spin 360°, or drag weight"
               aria-label="Draggable and spinnable knurled 01 calibration weight"
-              className="relative flex size-[74px] shrink-0 items-center justify-center rounded-full select-none cursor-grab active:cursor-grabbing"
+              className="touch-draggable relative flex size-[74px] shrink-0 items-center justify-center rounded-full cursor-grab active:cursor-grabbing"
             >
               {/* 36-Notch Machined Coin-Edge Knurling + North Red Index Triangle */}
               <svg width="74" height="74" viewBox="0 0 74 74" fill="none" aria-hidden="true" className="pointer-events-none absolute inset-0">
@@ -1332,7 +1342,7 @@ export function PlaygroundSection() {
             <div
               ref={peekingRef}
               aria-hidden="true"
-              className="pointer-events-none absolute top-[6px] right-[26px] left-[26px] z-[6] flex h-[120px] items-end justify-between px-[14px] pb-[14px]"
+              className="pointer-events-none absolute top-[6px] right-[12px] left-[12px] z-[6] flex h-[120px] items-end justify-between overflow-hidden px-[8px] pb-[14px] sm:right-[26px] sm:left-[26px] sm:px-[14px]"
               style={{ willChange: 'transform, opacity' }}
             >
               <div

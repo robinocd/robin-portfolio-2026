@@ -25,6 +25,7 @@ import {
   isElementOverRedPanel,
   undockFromRedPanel,
 } from '../utils/redPanelDock'
+import { attachTouchCaptureGuard } from '../utils/touchDrag'
 
 gsap.registerPlugin(Draggable, ScrollTrigger)
 
@@ -348,8 +349,8 @@ function GlassFolderCard({
     <div
       ref={cardRef}
       data-glass-folder
-      className="group relative w-full max-w-[240px] overflow-visible select-none [@media(pointer:fine)]:cursor-grab [@media(pointer:fine)]:active:cursor-grabbing"
-      style={{ willChange: 'transform' }}
+      className="touch-draggable group relative w-full max-w-[240px] overflow-visible [@media(pointer:fine)]:cursor-grab [@media(pointer:fine)]:active:cursor-grabbing"
+      style={{ willChange: 'transform', touchAction: 'none' }}
     >
       <a
         href={work.behanceUrl}
@@ -613,10 +614,9 @@ export function WorksSection() {
     const sectionEl = sectionRef.current
     if (!sectionEl) return
 
-    const canDrag =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(pointer: fine)').matches
+    const canDrag = typeof window !== 'undefined'
     isDesktopDraggableRef.current = canDrag
+    const cleanups: (() => void)[] = []
 
     const ctx = gsap.context(() => {
       // Apply curated "scattered desk" resting pose on desktop (>= 1024px) and reveal smoothly
@@ -666,10 +666,13 @@ export function WorksSection() {
         let lastX = 0
         let lastY = 0
 
+        cleanups.push(attachTouchCaptureGuard(el))
+
         const [instance] = Draggable.create(el, {
           type: 'x,y',
           autoScroll: 0,
-          minimumMovement: 6,
+          minimumMovement: 5,
+          dragClickables: true,
           zIndexBoost: false,
           onPressInit() {
             undockFromRedPanel(el)
@@ -752,7 +755,10 @@ export function WorksSection() {
           },
           onClick() {
             playClick('detent')
-            window.open(work.behanceUrl, '_blank', 'noopener,noreferrer')
+            const opened = window.open(work.behanceUrl, '_blank', 'noopener,noreferrer')
+            if (!opened) {
+              window.location.assign(work.behanceUrl)
+            }
           },
         })
 
@@ -775,6 +781,7 @@ export function WorksSection() {
 
     return () => {
       window.removeEventListener('resize', onResize)
+      cleanups.forEach((fn) => fn())
       cardRefs.current.forEach((el) => undockFromRedPanel(el))
       stopDragWhoosh(false)
       draggablesRef.current.forEach((d) => d?.kill())
@@ -869,8 +876,8 @@ export function WorksSection() {
         </div>
       </div>
 
-      {/* Compact, Jewel-Like Frosted Glass Folder Grid (flush-left aligned with heading) */}
-      <div className="grid grid-cols-1 justify-items-start gap-x-[48px] gap-y-[56px] overflow-visible sm:grid-cols-2 lg:grid-cols-3">
+      {/* Compact, Jewel-Like Frosted Glass Folder Grid (centered on phones, flush-left sm+/desktop) */}
+      <div className="grid grid-cols-1 justify-items-center gap-x-[48px] gap-y-[48px] overflow-visible sm:grid-cols-2 sm:justify-items-start sm:gap-y-[56px] lg:grid-cols-3">
         {works.map((work, idx) => (
           <GlassFolderCard
             key={work.id}

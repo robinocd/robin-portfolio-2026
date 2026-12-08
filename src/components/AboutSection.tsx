@@ -24,6 +24,7 @@ import {
   isElementOverRedPanel,
   undockFromRedPanel,
 } from '../utils/redPanelDock'
+import { attachTouchCaptureGuard } from '../utils/touchDrag'
 
 gsap.registerPlugin(Draggable, ScrollTrigger)
 
@@ -181,10 +182,9 @@ export function AboutSection() {
     const sheenEl = sheenRef.current
     if (!sectionEl) return
 
-    const canDrag =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(pointer: fine)').matches
+    const canDrag = typeof window !== 'undefined'
     isDesktopDraggableRef.current = canDrag
+    const cleanups: (() => void)[] = []
 
     const ctx = gsap.context(() => {
       // Calm chapter reveal + active chapter scroll tracking
@@ -252,10 +252,12 @@ export function AboutSection() {
         let lastX = 0
         let lastY = 0
 
+        cleanups.push(attachTouchCaptureGuard(dragEl))
+
         const [instance] = Draggable.create(dragEl, {
           type: 'x,y',
           autoScroll: 0,
-          minimumMovement: 6,
+          minimumMovement: 5,
           zIndexBoost: false,
           onPressInit() {
             undockFromRedPanel(dragEl)
@@ -349,6 +351,7 @@ export function AboutSection() {
     }, sectionRef)
 
     return () => {
+      cleanups.forEach((fn) => fn())
       undockFromRedPanel(dragEl)
       stopDragWhoosh(false)
       draggableRef.current?.kill()
@@ -391,7 +394,7 @@ export function AboutSection() {
   }, [])
 
   const handlePassTiltMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (isDraggingRef.current || isFlippingRef.current) return
+    if (e.pointerType !== 'mouse' || isDraggingRef.current || isFlippingRef.current) return
     const host = tiltHostRef.current
     if (!host) return
     const rect = host.getBoundingClientRect()
@@ -579,8 +582,8 @@ export function AboutSection() {
         </div>
 
         {/* RIGHT COLUMN (5 cols) — INTERACTIVE FLIPPABLE FROSTED GLASS STUDIO ID PASS */}
-        <div className="flex flex-col items-start overflow-visible lg:col-span-5 lg:items-end lg:mt-[8px]">
-          <div className="w-full max-w-[320px] overflow-visible lg:ml-auto">
+        <div className="flex flex-col items-center overflow-visible lg:col-span-5 lg:mt-[8px] lg:items-end">
+          <div className="mx-auto w-full max-w-[320px] overflow-visible lg:mr-0 lg:ml-auto">
             {/* Layer 1: Plain Outer GSAP Draggable Host (NO perspective, NO preserve-3d -> zero drift) */}
             <div
               ref={passDragRef}
@@ -589,7 +592,7 @@ export function AboutSection() {
               aria-pressed={isFlipped}
               aria-label="Interactive Studio ID Pass for Robin. Click or press Enter to flip between front pass and back field notes, or drag anywhere on the page."
               onClick={() => {
-                // On coarse/touch devices where Draggable isn't attached, click flips directly
+                // Fallback when Draggable isn't attached
                 if (!isDesktopDraggableRef.current) {
                   triggerFlip()
                 }
@@ -600,7 +603,7 @@ export function AboutSection() {
                   triggerFlip()
                 }
               }}
-              className="group/pass relative w-full overflow-visible select-none [@media(pointer:fine)]:cursor-grab [@media(pointer:fine)]:active:cursor-grabbing focus-visible:outline-signal"
+              className="touch-draggable group/pass relative w-full overflow-visible [@media(pointer:fine)]:cursor-grab [@media(pointer:fine)]:active:cursor-grabbing focus-visible:outline-signal"
               style={{ willChange: 'transform', touchAction: 'none' }}
             >
               {/* Layer 2: 3D Perspective Stage */}

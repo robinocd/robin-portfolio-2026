@@ -200,7 +200,7 @@ export default function App() {
       <div
         ref={galleryRef}
         style={paperStyle}
-        className="relative min-h-screen overflow-visible lg:ml-[300px] lg:w-[calc(100%-300px)] lg:pt-[20px] lg:pl-[20px] xl:ml-[340px] xl:w-[calc(100%-340px)]"
+        className="relative min-h-screen overflow-visible pl-[20px] lg:ml-[300px] lg:w-[calc(100%-300px)] lg:pt-[20px] lg:pl-[20px] xl:ml-[340px] xl:w-[calc(100%-340px)]"
       >
         <DraftingRulers panelRef={galleryRef} />
 

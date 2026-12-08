@@ -11,6 +11,7 @@ import {
   isElementOverRedPanel,
   undockFromRedPanel,
 } from '../utils/redPanelDock'
+import { attachTouchCaptureGuard } from '../utils/touchDrag'
 
 gsap.registerPlugin(Draggable)
 
@@ -35,6 +36,8 @@ export function HeroSection() {
   useEffect(() => {
     const heroEl = heroRef.current
     if (!heroEl) return
+
+    const cleanups: (() => void)[] = []
 
     const ctx = gsap.context(() => {
       // Crisp GPU-only Hero line entrance
@@ -72,9 +75,12 @@ export function HeroSection() {
         let lastX = 0
         let lastY = 0
 
+        cleanups.push(attachTouchCaptureGuard(el))
+
         const [instance] = Draggable.create(el, {
           type: 'x,y',
           autoScroll: 0,
+          minimumMovement: 5,
           zIndexBoost: false,
           onPressInit() {
             undockFromRedPanel(el)
@@ -161,6 +167,7 @@ export function HeroSection() {
     }, heroRef)
 
     return () => {
+      cleanups.forEach((fn) => fn())
       undockFromRedPanel(pizzaRef.current)
       undockFromRedPanel(orangeRef.current)
       undockFromRedPanel(cookieRef.current)
@@ -192,14 +199,14 @@ export function HeroSection() {
       aria-label="Introduction"
       className="relative w-full overflow-visible pt-[40px] pb-[48px] md:pt-[48px] md:pb-[48px] lg:pt-[64px] lg:pb-[80px]"
     >
-      <div className="flex w-full max-w-[1216px] flex-col lg:flex-row lg:items-start lg:gap-[104px] xl:gap-[120px]">
+      <div className="relative flex w-full max-w-[1216px] flex-col lg:flex-row lg:items-start lg:gap-[104px] xl:gap-[120px]">
         {/* Left Column: Editorial Headline Lockup + 2-Line Summary */}
         <div className="min-w-0 shrink-0">
           {/* Upper 3-Line Editorial Statement */}
           <div
             className="relative z-10 font-medium text-[#1F2224]"
             style={{
-              fontSize: 'clamp(2rem, 3.6vw, 3.25rem)',
+              fontSize: 'clamp(1.75rem, 3.6vw, 3.25rem)',
               lineHeight: 1.08,
               letterSpacing: '-0.03em',
             }}
@@ -226,7 +233,7 @@ export function HeroSection() {
               data-hero-line
               className="pr-[12px] font-semibold text-[#141412]"
               style={{
-                fontSize: 'clamp(4.2rem, 10.6vw, 9.4rem)',
+                fontSize: 'clamp(3.15rem, 10.6vw, 9.4rem)',
                 lineHeight: 0.88,
                 letterSpacing: '-0.055em',
               }}
@@ -242,9 +249,9 @@ export function HeroSection() {
           </p>
         </div>
 
-        {/* Right Sticker Cluster Stage: Balanced Triangle Anchored Beside Headline */}
-        <div className="relative hidden h-[336px] w-[304px] shrink-0 overflow-visible lg:block">
-          {/* 1. Pizza (Top Apex — aligned with upper lines) */}
+        {/* Sticker Cluster Stage: Staggered Organic Layout on Mobile (< lg), Exact Triangle on Desktop (lg+) */}
+        <div className="static mt-[20px] h-[142px] w-full shrink-0 overflow-visible sm:h-[152px] lg:relative lg:mt-0 lg:h-[336px] lg:w-[304px]">
+          {/* 1. Pizza (Top Apex on desktop, Lower-Left below copy on mobile) */}
           <div
             ref={pizzaRef}
             data-draggable-sticker="pizza"
@@ -252,7 +259,7 @@ export function HeroSection() {
             onPointerLeave={() => handleStickerHover(pizzaRef.current, draggingPizzaRef, PIZZA_ROT, false)}
             aria-label="Draggable pizza slice sticker"
             title="Drag me"
-            className="absolute top-[0px] left-[72px] z-20 w-[128px] select-none cursor-grab active:cursor-grabbing"
+            className="touch-draggable absolute bottom-[34px] left-[8px] z-20 w-[98px] cursor-grab active:cursor-grabbing sm:bottom-[32px] sm:left-[16px] sm:w-[108px] lg:top-[0px] lg:bottom-auto lg:left-[72px] lg:w-[128px]"
             style={{ willChange: 'transform', touchAction: 'none' }}
           >
             <img
@@ -265,7 +272,7 @@ export function HeroSection() {
             />
           </div>
 
-          {/* 2. Cookie (Lower-Left of cluster — alongside middle/lower half of "interfaces") */}
+          {/* 2. Cookie (Lower-Left on desktop, Upper-Right beside "digital interfaces" on mobile) */}
           <div
             ref={cookieRef}
             data-draggable-sticker="cookie"
@@ -273,7 +280,7 @@ export function HeroSection() {
             onPointerLeave={() => handleStickerHover(cookieRef.current, draggingCookieRef, COOKIE_ROT, false)}
             aria-label="Draggable chocolate chip cookie sticker"
             title="Drag me"
-            className="absolute top-[176px] left-[0px] z-20 w-[104px] select-none cursor-grab active:cursor-grabbing"
+            className="touch-draggable absolute top-[62px] right-[4px] z-20 w-[78px] cursor-grab active:cursor-grabbing sm:top-[72px] sm:right-[12px] sm:w-[88px] lg:top-[176px] lg:right-auto lg:left-[0px] lg:w-[104px]"
             style={{ willChange: 'transform', touchAction: 'none' }}
           >
             <img
@@ -286,7 +293,7 @@ export function HeroSection() {
             />
           </div>
 
-          {/* 3. Orange (Lower-Right of cluster — right of cookie and slightly lower) */}
+          {/* 3. Orange (Lower-Right on desktop, Lower-Right offset slightly below pizza on mobile) */}
           <div
             ref={orangeRef}
             data-draggable-sticker="orange"
@@ -294,7 +301,7 @@ export function HeroSection() {
             onPointerLeave={() => handleStickerHover(orangeRef.current, draggingOrangeRef, ORANGE_ROT, false)}
             aria-label="Draggable fresh orange with leaves sticker"
             title="Drag me"
-            className="absolute top-[200px] left-[168px] z-20 w-[112px] select-none cursor-grab active:cursor-grabbing"
+            className="touch-draggable absolute right-[18px] bottom-[4px] z-20 w-[92px] cursor-grab active:cursor-grabbing sm:right-[36px] sm:bottom-[2px] sm:w-[104px] lg:top-[200px] lg:right-auto lg:bottom-auto lg:left-[168px] lg:w-[112px]"
             style={{ willChange: 'transform', touchAction: 'none' }}
           >
             <img
