@@ -871,7 +871,7 @@ export function WorksSection() {
           <span className="text-[32px] font-semibold tracking-[-0.03em] sm:text-[36px]">
             Selected
           </span>{' '}
-          <span className="text-[32px] font-normal tracking-[-0.025em] sm:text-[36px]">
+          <span className="font-editorial text-[36px] font-normal tracking-[-0.01em] sm:text-[40px]">
             work
           </span>
           <sup

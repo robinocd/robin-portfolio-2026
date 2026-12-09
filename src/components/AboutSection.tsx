@@ -498,7 +498,7 @@ export function AboutSection() {
           <span className="text-[32px] font-semibold tracking-[-0.03em] sm:text-[36px]">
             About
           </span>{' '}
-          <span className="text-[32px] font-normal tracking-[-0.025em] sm:text-[36px]">
+          <span className="font-about-serif text-[36px] font-normal tracking-[-0.01em] sm:text-[40px]">
             me
           </span>
           <sup
@@ -552,7 +552,7 @@ export function AboutSection() {
           >
             I learned UI design by building, breaking, and refining interfaces
             until they{' '}
-            <span className="font-medium tracking-[-0.025em] text-[#141412]">
+            <span className="font-about-serif text-[1.12em] font-normal tracking-[-0.01em] text-[#141412]">
               felt right
             </span>{' '}
             to use.

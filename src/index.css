@@ -73,12 +73,12 @@ html.lenis body {
     contain: layout paint style;
   }
   .font-editorial {
-    font-family: var(--font-sans);
-    font-style: normal;
+    font-family: 'Newsreader', Georgia, 'Times New Roman', serif;
+    font-style: italic;
   }
   .font-about-serif {
-    font-family: var(--font-sans);
-    font-style: normal;
+    font-family: 'Instrument Serif', 'Newsreader', Georgia, serif;
+    font-style: italic;
   }
   .font-handwritten {
     font-family: var(--font-sans);
