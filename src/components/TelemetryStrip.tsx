@@ -121,7 +121,7 @@ export function TelemetryStrip({
 
   return (
     <header
-      className="sticky top-[20px] z-30 flex min-h-[64px] items-center bg-[#F5F3EC]"
+      className="sticky top-[20px] z-[500] flex min-h-[64px] items-center bg-[#F5F3EC]"
       style={{ borderBottom: '1px solid rgba(20, 20, 18, 0.09)' }}
     >
       <div className="flex w-full flex-wrap items-center justify-between gap-x-[10px] gap-y-[10px] px-[12px] py-[10px] sm:gap-[16px] sm:px-[24px] sm:py-[8px] lg:flex-nowrap lg:px-[48px]">

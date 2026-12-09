@@ -18,17 +18,18 @@ export function isMobileViewport(): boolean {
 
 /**
  * Shared monotonic z-index allocator for all site-wide draggable elements.
- * - Desktop (`>= 1024px`): starts at 60 so dragged objects glide above the fixed
- *   left #E84133 red console panel (`lg:z-20`) and sticky chrome.
- * - Mobile (`< 1024px`): stays strictly within `18..28`, above resting elements (`10..16`)
- *   yet strictly beneath the sticky top navigation bar (`z-30`) and drafting rulers (`z-40`).
+ * - Desktop (`>= 1024px`): stays strictly within `61..480`, gliding above the fixed
+ *   left #E84133 red console panel (`lg:z-20`) while remaining strictly beneath the
+ *   sticky top navigation bar (`z-[500]`) and top drafting ruler (`z-[510]`).
+ * - Mobile (`< 1024px`): stays strictly within `19..28`, above resting elements (`10..16`)
+ *   yet strictly beneath the sticky top navigation bar (`z-[500]`) and drafting rulers.
  */
 export function getNextDragZIndex(): number {
   if (isMobileViewport()) {
     currentMobileDragZIndex = currentMobileDragZIndex >= 28 ? 19 : currentMobileDragZIndex + 1
     return currentMobileDragZIndex
   }
-  currentDesktopDragZIndex += 1
+  currentDesktopDragZIndex = currentDesktopDragZIndex >= 480 ? 61 : currentDesktopDragZIndex + 1
   return currentDesktopDragZIndex
 }
 

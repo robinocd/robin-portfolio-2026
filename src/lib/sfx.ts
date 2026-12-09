@@ -10,7 +10,22 @@ interface ActiveWhoosh {
   idleTimer: number | null
 }
 
+interface ActiveBowDraw {
+  noiseSource: AudioBufferSourceNode
+  stringFilter: BiquadFilterNode
+  stringGain: GainNode
+  woodOsc: OscillatorNode
+  woodFilter: BiquadFilterNode
+  woodGain: GainNode
+  creakLfo: OscillatorNode
+  creakDepth: GainNode
+  masterGain: GainNode
+  lastStretchPx: number
+  idleTimer: number | null
+}
+
 let activeWhoosh: ActiveWhoosh | null = null
+let activeBowDraw: ActiveBowDraw | null = null
 
 function getOrCreateContext(): AudioContext | null {
   if (typeof window === 'undefined') return null
@@ -91,6 +106,7 @@ export function setSfxEnabled(next: boolean) {
   sfxEnabled = next
   if (!next) {
     stopDragWhoosh(false)
+    stopBowDraw(false)
     return
   }
   playClick('toggle')
@@ -318,6 +334,307 @@ export function stopDragWhoosh(playSettle = true) {
   if (playSettle && sfxEnabled && audioCtx) {
     try {
       playStickerSettle(audioCtx)
+    } catch {
+      // Ignore gracefully
+    }
+  }
+}
+
+/** Brief, dry ~22ms tactile bowstring nock/grip pinch when grabbing the Studio Pass. */
+function playBowNock(ctx: AudioContext) {
+  const now = ctx.currentTime
+  const dur = 0.024
+
+  const source = ctx.createBufferSource()
+  source.buffer = getPinkNoiseBuffer(ctx)
+
+  const filter = ctx.createBiquadFilter()
+  filter.type = 'bandpass'
+  filter.frequency.setValueAtTime(920, now)
+  filter.frequency.exponentialRampToValueAtTime(520, now + dur)
+  filter.Q.value = 3.2
+
+  const gain = ctx.createGain()
+  gain.gain.setValueAtTime(0.0005, now)
+  gain.gain.linearRampToValueAtTime(0.048, now + 0.005)
+  gain.gain.exponentialRampToValueAtTime(0.0005, now + dur)
+
+  source.connect(filter)
+  filter.connect(gain)
+  gain.connect(ctx.destination)
+  source.start(now, Math.random() * 1.1, dur + 0.01)
+}
+
+/** Crisp elastic bowstring release twang scaled by how far the cord was drawn. */
+function playBowReleaseTwang(ctx: AudioContext, stretchPx: number) {
+  const now = ctx.currentTime
+  const tension = Math.min(1, Math.max(0, stretchPx / 210))
+
+  if (stretchPx < 8) {
+    playStickerSettle(ctx)
+    return
+  }
+
+  const dur = 0.24 + tension * 0.14
+
+  // Primary plucked bowstring pitch drop (taut thwup-twang)
+  const strOsc = ctx.createOscillator()
+  strOsc.type = 'triangle'
+  const startFreq = 168 + tension * 112
+  const restFreq = 86 + tension * 34
+  strOsc.frequency.setValueAtTime(startFreq, now)
+  strOsc.frequency.exponentialRampToValueAtTime(restFreq, now + 0.075)
+  strOsc.frequency.exponentialRampToValueAtTime(restFreq * 0.88, now + dur)
+
+  // Subtle metallic/sinew overtone harmonic for crisp string character
+  const overtone = ctx.createOscillator()
+  overtone.type = 'sawtooth'
+  overtone.frequency.setValueAtTime(startFreq * 2.02, now)
+  overtone.frequency.exponentialRampToValueAtTime(restFreq * 1.98, now + 0.07)
+
+  const strFilter = ctx.createBiquadFilter()
+  strFilter.type = 'lowpass'
+  strFilter.Q.value = 2.4
+  strFilter.frequency.setValueAtTime(980 + tension * 1150, now)
+  strFilter.frequency.exponentialRampToValueAtTime(290, now + dur)
+
+  const overtoneGain = ctx.createGain()
+  overtoneGain.gain.setValueAtTime(0.28, now)
+  overtoneGain.gain.exponentialRampToValueAtTime(0.01, now + 0.09)
+
+  const strGain = ctx.createGain()
+  const peak = 0.055 + tension * 0.075
+  strGain.gain.setValueAtTime(0.0008, now)
+  strGain.gain.linearRampToValueAtTime(peak, now + 0.006)
+  strGain.gain.exponentialRampToValueAtTime(0.0008, now + dur)
+
+  strOsc.connect(strFilter)
+  overtone.connect(overtoneGain)
+  overtoneGain.connect(strFilter)
+  strFilter.connect(strGain)
+  strGain.connect(ctx.destination)
+
+  strOsc.start(now)
+  overtone.start(now)
+  strOsc.stop(now + dur + 0.01)
+  overtone.stop(now + 0.11)
+
+  // Short crisp leather/string snap transient
+  const snapDur = 0.032
+  const snapSource = ctx.createBufferSource()
+  snapSource.buffer = getPinkNoiseBuffer(ctx)
+
+  const snapFilter = ctx.createBiquadFilter()
+  snapFilter.type = 'bandpass'
+  snapFilter.frequency.setValueAtTime(1450 + tension * 750, now)
+  snapFilter.frequency.exponentialRampToValueAtTime(540, now + snapDur)
+  snapFilter.Q.value = 2.2
+
+  const snapGain = ctx.createGain()
+  snapGain.gain.setValueAtTime(0.0005, now)
+  snapGain.gain.linearRampToValueAtTime(0.035 + tension * 0.045, now + 0.004)
+  snapGain.gain.exponentialRampToValueAtTime(0.0005, now + snapDur)
+
+  snapSource.connect(snapFilter)
+  snapFilter.connect(snapGain)
+  snapGain.connect(ctx.destination)
+  snapSource.start(now, Math.random() * 1.1, snapDur + 0.01)
+}
+
+/**
+ * Arms the archer bow-draw ("তীর টানার") tension voice when grabbing the
+ * spring-tethered Studio Pass. Combines taut string friction with woody bow-limb creak.
+ */
+export function startBowDraw() {
+  if (!sfxEnabled) return
+  try {
+    stopBowDraw(false)
+    const ctx = getOrCreateContext()
+    if (!ctx) return
+
+    const now = ctx.currentTime
+    playBowNock(ctx)
+
+    const masterGain = ctx.createGain()
+    masterGain.gain.setValueAtTime(1, now)
+    masterGain.connect(ctx.destination)
+
+    // Layer 1: Taut bowstring/sinew draw friction (narrow resonant bandpass noise)
+    const noiseSource = ctx.createBufferSource()
+    noiseSource.buffer = getPinkNoiseBuffer(ctx)
+    noiseSource.loop = true
+
+    const stringFilter = ctx.createBiquadFilter()
+    stringFilter.type = 'bandpass'
+    stringFilter.Q.value = 4.6
+    stringFilter.frequency.setValueAtTime(420, now)
+
+    const stringGain = ctx.createGain()
+    stringGain.gain.setValueAtTime(0, now)
+
+    noiseSource.connect(stringFilter)
+    stringFilter.connect(stringGain)
+    stringGain.connect(masterGain)
+    noiseSource.start(now, Math.random() * 1.1)
+
+    // Layer 2: Wooden bow-limb tension creak (filtered sawtooth with subtle stick-slip AM)
+    const woodOsc = ctx.createOscillator()
+    woodOsc.type = 'sawtooth'
+    woodOsc.frequency.setValueAtTime(86, now)
+
+    const woodFilter = ctx.createBiquadFilter()
+    woodFilter.type = 'bandpass'
+    woodFilter.Q.value = 3.6
+    woodFilter.frequency.setValueAtTime(240, now)
+
+    const woodGain = ctx.createGain()
+    woodGain.gain.setValueAtTime(0, now)
+
+    const creakLfo = ctx.createOscillator()
+    creakLfo.type = 'sine'
+    creakLfo.frequency.setValueAtTime(9, now)
+
+    const creakDepth = ctx.createGain()
+    creakDepth.gain.setValueAtTime(0, now)
+
+    creakLfo.connect(creakDepth)
+    creakDepth.connect(woodGain.gain)
+
+    woodOsc.connect(woodFilter)
+    woodFilter.connect(woodGain)
+    woodGain.connect(masterGain)
+
+    woodOsc.start(now)
+    creakLfo.start(now)
+
+    activeBowDraw = {
+      noiseSource,
+      stringFilter,
+      stringGain,
+      woodOsc,
+      woodFilter,
+      woodGain,
+      creakLfo,
+      creakDepth,
+      masterGain,
+      lastStretchPx: 0,
+      idleTimer: null,
+    }
+  } catch {
+    // Ignore audio context restrictions gracefully
+  }
+}
+
+/**
+ * Modulates archer bowstring pitch, tension creak, and fiber draw friction in real time
+ * based on elastic cord stretch distance (`stretchPx`) and pointer speed (`speedPx`).
+ */
+export function updateBowDraw(stretchPx: number, speedPx: number) {
+  if (!sfxEnabled || !activeBowDraw || !audioCtx) return
+  try {
+    const now = audioCtx.currentTime
+    const voice = activeBowDraw
+
+    const tension = Math.min(1, Math.max(0, stretchPx / 210))
+    const speedNorm = Math.min(1, Math.max(0, speedPx / 24))
+    const isDrawingOutward = stretchPx >= voice.lastStretchPx - 0.25
+    voice.lastStretchPx = stretchPx
+
+    // Pulling outward produces fuller wooden limb tension; easing inward softens slightly
+    const directionWeight = isDrawingOutward ? 1 : 0.58
+
+    // Taut string friction rises in frequency as the bowstring tightens
+    const targetStringFreq = 400 + tension * 1180 + speedNorm * 160
+    const targetStringGain =
+      speedPx < 0.45
+        ? 0
+        : Math.min(0.115, (0.022 + Math.pow(speedNorm, 0.78) * 0.082) * (0.65 + tension * 0.55) * directionWeight)
+
+    // Woody bow-limb flex & stick-slip creak scales with tension & active draw movement
+    const targetWoodFreq = 82 + tension * 116
+    const targetWoodFilter = 230 + tension * 460
+    const targetWoodGain =
+      speedPx < 0.5 || stretchPx < 6
+        ? 0
+        : Math.min(0.052, (0.012 + speedNorm * 0.034) * (0.45 + tension * 0.75) * directionWeight)
+    const targetCreakRate = 7.5 + speedNorm * 13 + tension * 4.5
+    const targetCreakDepth = targetWoodGain * 0.42
+
+    voice.stringFilter.frequency.setTargetAtTime(targetStringFreq, now, 0.025)
+    voice.stringGain.gain.setTargetAtTime(targetStringGain, now, speedPx < 0.45 ? 0.055 : 0.022)
+
+    voice.woodOsc.frequency.setTargetAtTime(targetWoodFreq, now, 0.03)
+    voice.woodFilter.frequency.setTargetAtTime(targetWoodFilter, now, 0.03)
+    voice.woodGain.gain.setTargetAtTime(targetWoodGain, now, speedPx < 0.5 ? 0.055 : 0.025)
+    voice.creakLfo.frequency.setTargetAtTime(targetCreakRate, now, 0.04)
+    voice.creakDepth.gain.setTargetAtTime(targetCreakDepth, now, 0.03)
+
+    // Fade smoothly to silence when held steady at full draw
+    if (voice.idleTimer !== null) {
+      window.clearTimeout(voice.idleTimer)
+    }
+    voice.idleTimer = window.setTimeout(() => {
+      if (activeBowDraw === voice && audioCtx) {
+        const t = audioCtx.currentTime
+        voice.stringGain.gain.setTargetAtTime(0, t, 0.055)
+        voice.woodGain.gain.setTargetAtTime(0, t, 0.055)
+        voice.creakDepth.gain.setTargetAtTime(0, t, 0.045)
+      }
+    }, 65)
+  } catch {
+    // Ignore gracefully
+  }
+}
+
+/** Stops the bow-draw voice cleanly and optionally fires the elastic bowstring release twang. */
+export function stopBowDraw(playReleaseTwang = true, stretchPx?: number) {
+  const voice = activeBowDraw
+  activeBowDraw = null
+  const finalStretch = stretchPx ?? voice?.lastStretchPx ?? 0
+
+  if (voice) {
+    if (voice.idleTimer !== null) {
+      window.clearTimeout(voice.idleTimer)
+      voice.idleTimer = null
+    }
+    try {
+      if (audioCtx) {
+        const now = audioCtx.currentTime
+        voice.masterGain.gain.cancelScheduledValues(now)
+        voice.masterGain.gain.setValueAtTime(voice.masterGain.gain.value, now)
+        voice.masterGain.gain.linearRampToValueAtTime(0, now + 0.05)
+        voice.noiseSource.stop(now + 0.06)
+        voice.woodOsc.stop(now + 0.06)
+        voice.creakLfo.stop(now + 0.06)
+        window.setTimeout(() => {
+          try {
+            voice.noiseSource.disconnect()
+            voice.stringFilter.disconnect()
+            voice.stringGain.disconnect()
+            voice.woodOsc.disconnect()
+            voice.woodFilter.disconnect()
+            voice.woodGain.disconnect()
+            voice.creakLfo.disconnect()
+            voice.creakDepth.disconnect()
+            voice.masterGain.disconnect()
+          } catch {
+            // Already disconnected
+          }
+        }, 90)
+      } else {
+        voice.noiseSource.stop()
+        voice.woodOsc.stop()
+        voice.creakLfo.stop()
+        voice.masterGain.disconnect()
+      }
+    } catch {
+      // Ignore cleanup race
+    }
+  }
+
+  if (playReleaseTwang && sfxEnabled && audioCtx) {
+    try {
+      playBowReleaseTwang(audioCtx, finalStretch)
     } catch {
       // Ignore gracefully
     }

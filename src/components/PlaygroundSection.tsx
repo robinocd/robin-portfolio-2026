@@ -5,8 +5,11 @@ import { getPaperGrainDataUrl } from '../lib/paper'
 import {
   playClick,
   playPaperSlide,
+  startBowDraw,
   startDragWhoosh,
+  stopBowDraw,
   stopDragWhoosh,
+  updateBowDraw,
   updateDragWhoosh,
 } from '../lib/sfx'
 import {
@@ -741,7 +744,7 @@ export function PlaygroundSection() {
             lastX = this.x
             lastY = this.y
             tagMobileLimits = computeMobileDragLimits(tagEl, sectionEl, this.x, this.y)
-            startDragWhoosh()
+            startBowDraw()
             gsap.to(tagEl, {
               scale: 1.03,
               duration: 0.16,
@@ -759,7 +762,7 @@ export function PlaygroundSection() {
             const vy = ny - lastY
             lastX = nx
             lastY = ny
-            updateDragWhoosh(Math.hypot(vx, vy))
+            updateBowDraw(Math.hypot(nx, ny), Math.hypot(vx, vy))
 
             const swingRot = Math.max(-28, Math.min(28, -nx * 0.16))
             gsap.set(tagEl, { rotation: swingRot, force3D: true })
@@ -767,8 +770,7 @@ export function PlaygroundSection() {
           },
           onRelease() {
             tagMobileLimits = null
-            stopDragWhoosh(true)
-            playPaperSlide()
+            stopBowDraw(true, Math.hypot(lastX, lastY))
             gsap.to(tagEl, {
               x: 0,
               y: 0,
@@ -804,6 +806,7 @@ export function PlaygroundSection() {
       cleanups.forEach((fn) => fn())
       specs.forEach(({ el }) => undockFromRedPanel(el))
       stopDragWhoosh(false)
+      stopBowDraw(false)
       draggablesRef.current.forEach((d) => d.kill())
       draggablesRef.current = []
       isDesktopDraggableRef.current = false
