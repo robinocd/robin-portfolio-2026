@@ -122,13 +122,13 @@ export function CaseStudyDrawer({ project, onClose, onSelectProject }: CaseStudy
             style={{ borderColor: 'rgba(20, 20, 18, 0.10)' }}
           >
             <div>
-              <div className="text-[11px] font-medium uppercase tracking-[0.04em] text-[#141412]/48">
+              <div className="text-[11px] font-medium tracking-[-0.005em] text-[#141412]/48">
                 Role
               </div>
               <div className="mt-1.5 text-[13.5px] font-medium text-[#141412]">{project.role}</div>
             </div>
             <div>
-              <div className="text-[11px] font-medium uppercase tracking-[0.04em] text-[#141412]/48">
+              <div className="text-[11px] font-medium tracking-[-0.005em] text-[#141412]/48">
                 Discipline
               </div>
               <div className="mt-1.5 text-[13.5px] font-medium text-[#141412]">
@@ -136,7 +136,7 @@ export function CaseStudyDrawer({ project, onClose, onSelectProject }: CaseStudy
               </div>
             </div>
             <div>
-              <div className="text-[11px] font-medium uppercase tracking-[0.04em] text-[#141412]/48">
+              <div className="text-[11px] font-medium tracking-[-0.005em] text-[#141412]/48">
                 Year
               </div>
               <div className="mt-1.5 text-[13.5px] font-medium text-[#141412] tnum">
@@ -144,7 +144,7 @@ export function CaseStudyDrawer({ project, onClose, onSelectProject }: CaseStudy
               </div>
             </div>
             <div>
-              <div className="text-[11px] font-medium uppercase tracking-[0.04em] text-[#141412]/48">
+              <div className="text-[11px] font-medium tracking-[-0.005em] text-[#141412]/48">
                 Deliverables
               </div>
               <div className="mt-1.5 text-[13px] leading-[1.45] text-[#141412]/80">
@@ -220,7 +220,7 @@ export function CaseStudyDrawer({ project, onClose, onSelectProject }: CaseStudy
               }}
               className="group flex flex-col items-start rounded-[8px] bg-[#EAE7DE] p-4 text-left transition-all duration-200 hover:-translate-y-[1px] hover:bg-[#E84133]"
             >
-              <span className="text-[11px] font-medium uppercase tracking-[0.04em] text-[#141412]/48 transition-colors group-hover:text-white/80">
+              <span className="text-[11px] font-medium tracking-[-0.005em] text-[#141412]/48 transition-colors group-hover:text-white/80">
                 ← Previous
               </span>
               <span className="mt-1 text-[16px] font-semibold tracking-[-0.02em] text-[#141412] transition-colors group-hover:text-white tnum">
@@ -236,7 +236,7 @@ export function CaseStudyDrawer({ project, onClose, onSelectProject }: CaseStudy
               }}
               className="group flex flex-col items-end rounded-[8px] bg-[#EAE7DE] p-4 text-right transition-all duration-200 hover:-translate-y-[1px] hover:bg-[#E84133]"
             >
-              <span className="text-[11px] font-medium uppercase tracking-[0.04em] text-[#141412]/48 transition-colors group-hover:text-white/80">
+              <span className="text-[11px] font-medium tracking-[-0.005em] text-[#141412]/48 transition-colors group-hover:text-white/80">
                 Next →
               </span>
               <span className="mt-1 text-[16px] font-semibold tracking-[-0.02em] text-[#141412] transition-colors group-hover:text-white tnum">

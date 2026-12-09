@@ -114,7 +114,7 @@ export function AboutDrawer({ open, onClose }: AboutDrawerProps) {
             className="mt-8 border-t pt-6"
             style={{ borderColor: 'rgba(20, 20, 18, 0.10)' }}
           >
-            <div className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#141412]/48">
+            <div className="text-[11px] font-medium tracking-[-0.005em] text-[#141412]/48">
               Experience
             </div>
             <div className="mt-3 flex items-baseline justify-between gap-4">
@@ -135,7 +135,7 @@ export function AboutDrawer({ open, onClose }: AboutDrawerProps) {
             className="mt-7 border-t pt-6"
             style={{ borderColor: 'rgba(20, 20, 18, 0.10)' }}
           >
-            <div className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#141412]/48">
+            <div className="text-[11px] font-medium tracking-[-0.005em] text-[#141412]/48">
               Focus Areas
             </div>
             <div className="mt-3 flex flex-wrap gap-2">
@@ -155,7 +155,7 @@ export function AboutDrawer({ open, onClose }: AboutDrawerProps) {
             className="mt-7 border-t pt-6"
             style={{ borderColor: 'rgba(20, 20, 18, 0.10)' }}
           >
-            <div className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#141412]/48">
+            <div className="text-[11px] font-medium tracking-[-0.005em] text-[#141412]/48">
               Core Tools
             </div>
             <div className="mt-3 flex flex-wrap gap-2">
@@ -175,7 +175,7 @@ export function AboutDrawer({ open, onClose }: AboutDrawerProps) {
             className="mt-9 border-t pt-6"
             style={{ borderColor: 'rgba(20, 20, 18, 0.10)' }}
           >
-            <div className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#141412]/48">
+            <div className="text-[11px] font-medium tracking-[-0.005em] text-[#141412]/48">
               Contact &amp; Links
             </div>
 

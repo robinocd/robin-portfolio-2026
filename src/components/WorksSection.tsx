@@ -871,11 +871,11 @@ export function WorksSection() {
           <span className="text-[32px] font-semibold tracking-[-0.03em] sm:text-[36px]">
             Selected
           </span>{' '}
-          <span className="font-editorial text-[36px] font-normal tracking-[-0.01em] sm:text-[40px]">
+          <span className="text-[32px] font-normal tracking-[-0.025em] sm:text-[36px]">
             work
           </span>
           <sup
-            className="ml-[6px] align-super font-mono-tech text-[11px] font-normal tracking-[0.04em] tnum"
+            className="ml-[6px] align-super text-[11px] font-normal tracking-[0.02em] tnum"
             style={{ color: 'rgba(20, 20, 18, 0.42)' }}
           >
             0{works.length}

@@ -95,7 +95,7 @@ export function IndexDrawer({ open, onClose, onSelectProject }: IndexDrawerProps
 
           {/* Main 4 Projects */}
           <div className="mt-8">
-            <div className="mb-2 flex items-center justify-between text-[11px] font-medium uppercase tracking-[0.05em] text-[#141412]/48">
+            <div className="mb-2 flex items-center justify-between text-[11px] font-medium tracking-[-0.005em] text-[#141412]/48">
               <span>Selected Case Studies</span>
               <span className="tnum">04</span>
             </div>
@@ -131,7 +131,7 @@ export function IndexDrawer({ open, onClose, onSelectProject }: IndexDrawerProps
 
           {/* 3 Archive Works */}
           <div className="mt-10">
-            <div className="mb-2 flex items-center justify-between text-[11px] font-medium uppercase tracking-[0.05em] text-[#141412]/48">
+            <div className="mb-2 flex items-center justify-between text-[11px] font-medium tracking-[-0.005em] text-[#141412]/48">
               <span>Archive</span>
               <span className="tnum">03</span>
             </div>

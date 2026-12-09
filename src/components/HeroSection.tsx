@@ -254,10 +254,7 @@ export function HeroSection() {
             </div>
             <div className="overflow-x-visible overflow-y-clip pb-0.5">
               <div data-hero-line className="pr-[8px]">
-                <span className="font-editorial font-normal tracking-[-0.01em] text-[#141412]">
-                  into clear
-                </span>
-                , thoughtful
+                into clear, thoughtful
               </div>
             </div>
             <div className="overflow-x-visible overflow-y-clip pb-1">

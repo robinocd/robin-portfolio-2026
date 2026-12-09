@@ -73,18 +73,20 @@ html.lenis body {
     contain: layout paint style;
   }
   .font-editorial {
-    font-family: 'Newsreader', Georgia, 'Times New Roman', serif;
-    font-style: italic;
+    font-family: var(--font-sans);
+    font-style: normal;
   }
   .font-about-serif {
-    font-family: 'Instrument Serif', 'Newsreader', Georgia, serif;
-    font-style: italic;
+    font-family: var(--font-sans);
+    font-style: normal;
   }
   .font-handwritten {
-    font-family: 'Reenie Beanie', cursive;
+    font-family: var(--font-sans);
+    font-style: normal;
   }
   .font-mono-tech {
-    font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-family: var(--font-sans);
+    font-style: normal;
   }
   .touch-draggable {
     touch-action: none;

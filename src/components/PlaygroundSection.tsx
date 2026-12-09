@@ -88,7 +88,7 @@ function DrumDigit({ value }: { value: number }) {
         {DIGITS.map((d) => (
           <span
             key={d}
-            className="flex h-[32px] w-[24px] items-center justify-center font-mono-tech text-[20px] font-semibold leading-none text-[#F5F3EC] tnum select-none"
+            className="flex h-[32px] w-[24px] items-center justify-center text-[20px] font-semibold leading-none text-[#F5F3EC] tnum select-none"
           >
             {d}
           </span>
@@ -836,7 +836,7 @@ export function PlaygroundSection() {
             Playground
           </span>
           <sup
-            className="ml-[6px] align-super font-mono-tech text-[11px] font-normal tracking-[0.04em] tnum"
+            className="ml-[6px] align-super text-[11px] font-normal tracking-[0.02em] tnum"
             style={{ color: 'rgba(20, 20, 18, 0.42)' }}
           >
             07
@@ -880,8 +880,8 @@ export function PlaygroundSection() {
               }}
             >
               <span className="mb-[6px] size-[2.5px] rounded-full bg-signal/80" />
-              <span className="border-y border-signal/45 px-[4px] py-[3px] font-mono-tech text-[9px] font-semibold leading-none tracking-[0.18em]">
-                APPROVED
+              <span className="border-y border-signal/45 px-[5px] py-[3px] text-[10px] font-semibold leading-none tracking-[0.02em]">
+                Approved
               </span>
               <span className="mt-[6px] size-[2.5px] rounded-full bg-signal/80" />
             </div>
@@ -915,8 +915,8 @@ export function PlaygroundSection() {
               <div className="flex items-center justify-between px-[2px] pt-[2px]">
                 <div className="flex items-center gap-[5px]">
                   <span aria-hidden="true" className="size-[4.5px] rounded-full bg-signal" />
-                  <span className="font-mono-tech text-[8.5px] font-medium tracking-[0.12em] text-[#141412]/62 uppercase">
-                    TC-01 · TALLY
+                  <span className="text-[9.5px] font-medium tracking-[-0.005em] text-[#141412]/66">
+                    Tally · 01
                   </span>
                 </div>
 
@@ -925,9 +925,9 @@ export function PlaygroundSection() {
                   onClick={handleClickerZero}
                   aria-label="Reset tally counter to 000"
                   title="Zero counter"
-                  className="rounded-[4px] bg-[#141412]/[0.07] px-[5px] py-[1.5px] font-mono-tech text-[8px] font-medium tracking-[0.08em] text-[#141412]/58 transition-colors duration-150 hover:bg-[#141412]/[0.14] hover:text-[#141412]"
+                  className="rounded-[4px] bg-[#141412]/[0.07] px-[6px] py-[1.5px] text-[9px] font-medium tracking-[-0.005em] text-[#141412]/60 transition-colors duration-150 hover:bg-[#141412]/[0.14] hover:text-[#141412]"
                 >
-                  RST
+                  Rst
                 </button>
               </div>
 
@@ -970,8 +970,8 @@ export function PlaygroundSection() {
                       'inset 0 1px 0 rgba(255, 255, 255, 0.34), inset 0 -1px 2px rgba(120, 22, 14, 0.35), 0 2.5px 0 #9E2318',
                   }}
                 >
-                  <span className="font-mono-tech text-[9.5px] font-medium tracking-[0.12em] text-[#FAF8F2]/92">
-                    STEP
+                  <span className="text-[10.5px] font-medium tracking-[-0.005em] text-[#FAF8F2]/92">
+                    Step
                   </span>
                   <span
                     aria-hidden="true"
@@ -981,7 +981,7 @@ export function PlaygroundSection() {
                       boxShadow: 'inset 0 1px 1.5px rgba(95, 16, 10, 0.4)',
                     }}
                   />
-                  <span className="font-mono-tech text-[10px] font-semibold tracking-[0.04em] text-[#FAF8F2] tnum">
+                  <span className="text-[11px] font-semibold tracking-[0.01em] text-[#FAF8F2] tnum">
                     +1
                   </span>
                 </button>
@@ -993,8 +993,8 @@ export function PlaygroundSection() {
                     <span key={slot} className="block h-[5px] w-[1.5px] rounded-full bg-[#141412]/22" />
                   ))}
                 </div>
-                <span className="font-mono-tech text-[7.5px] font-normal tracking-[0.1em] text-[#141412]/42 tnum">
-                  SER. 026
+                <span className="text-[8.5px] font-normal tracking-[0.01em] text-[#141412]/46 tnum">
+                  Ser. 026
                 </span>
               </div>
             </div>
@@ -1047,27 +1047,27 @@ export function PlaygroundSection() {
                     </span>
                   </div>
 
-                  <div className="mt-[12px] flex w-full items-center justify-between border-b border-[#141412]/[0.09] pb-[6px] font-mono-tech text-[8px] font-medium tracking-[0.08em] text-[#141412]/52 uppercase tnum">
-                    <span>ROBIN</span>
-                    <span>№ 01</span>
+                  <div className="mt-[12px] flex w-full items-center justify-between border-b border-[#141412]/[0.09] pb-[6px] text-[9px] font-medium tracking-[-0.005em] text-[#141412]/54 tnum">
+                    <span>Robin</span>
+                    <span>No. 01</span>
                   </div>
                 </div>
 
                 <div className="my-auto py-[6px]">
-                  <div className="font-mono-tech text-[8px] font-medium tracking-[0.12em] text-signal uppercase">
-                    EDITION 26
+                  <div className="text-[9.5px] font-medium tracking-[-0.005em] text-signal">
+                    Edition 26
                   </div>
                   <div className="mt-[4px] text-[17px] font-semibold leading-[1.12] tracking-[-0.03em] text-[#141412]">
                     Studio
-                    <span className="block font-editorial text-[19px] font-normal tracking-[-0.01em] text-[#141412]/88">
-                      pass
+                    <span className="block text-[17px] font-normal tracking-[-0.02em] text-[#141412]/82">
+                      Pass
                     </span>
                   </div>
                 </div>
 
                 <div className="flex items-end justify-between border-t border-[#141412]/[0.09] pt-[8px]">
-                  <div className="flex flex-col font-mono-tech text-[7.5px] leading-[1.35] text-[#141412]/48 tnum">
-                    <span>DHAKA</span>
+                  <div className="flex flex-col text-[8.5px] leading-[1.35] text-[#141412]/50 tnum">
+                    <span>Dhaka</span>
                     <span>23.81°N</span>
                   </div>
                   <svg width="31" height="13" viewBox="0 0 31 13" fill="currentColor" aria-hidden="true" className="block text-[#141412]/68">
@@ -1109,8 +1109,8 @@ export function PlaygroundSection() {
                 }}
               >
                 <span aria-hidden="true" className="absolute top-[11px] size-[4px] rounded-full bg-signal" />
-                <span className="font-mono-tech text-[8.5px] font-medium tracking-[0.18em] text-[#FAF8F2]/82">
-                  APPROVED
+                <span className="text-[10px] font-medium tracking-[0.01em] text-[#FAF8F2]/86">
+                  Approved
                 </span>
                 <span aria-hidden="true" className="absolute bottom-[13px] h-[1px] w-[14px] rounded-full bg-[#FAF8F2]/20" />
               </div>
@@ -1150,13 +1150,13 @@ export function PlaygroundSection() {
                   >
                     <span aria-hidden="true" className="pointer-events-none absolute right-[12px] bottom-[22px] left-[12px] h-px bg-[#141412]/[0.09]" />
 
-                    <div className="relative z-10 flex items-center justify-between font-mono-tech text-[8px] font-normal tracking-[0.06em] text-[#141412]/38 tnum">
+                    <div className="relative z-10 flex items-center justify-between text-[9px] font-normal tracking-[0.01em] text-[#141412]/40 tnum">
                       <span>01</span>
-                      <span className="text-[9px] text-[#141412]/36">↻</span>
+                      <span className="text-[10px] text-[#141412]/38">↻</span>
                     </div>
 
                     <div className="relative z-10 flex items-baseline justify-between">
-                      <span className="font-editorial text-[30px] font-normal leading-[0.88] tracking-[-0.02em] text-[#141412]">
+                      <span className="text-[28px] font-semibold leading-[0.88] tracking-[-0.03em] text-[#141412]">
                         Aa
                       </span>
                       <span aria-hidden="true" className="size-[4.5px] rounded-full bg-signal" />
@@ -1176,10 +1176,10 @@ export function PlaygroundSection() {
                     }}
                   >
                     <div className="flex items-center justify-between">
-                      <span className="font-mono-tech text-[8px] font-normal text-[#FAF8F2]/42 tnum">02</span>
+                      <span className="text-[9px] font-normal text-[#FAF8F2]/44 tnum">02</span>
                       <span aria-hidden="true" className="size-[4.5px] rounded-full bg-signal" />
                     </div>
-                    <span className="font-mono-tech text-[11px] font-medium tracking-[0.06em] text-[#FAF8F2]/80 tnum">
+                    <span className="text-[12px] font-medium tracking-[-0.01em] text-[#FAF8F2]/84 tnum">
                       8px
                     </span>
                   </div>
@@ -1253,8 +1253,8 @@ export function PlaygroundSection() {
               className="touch-draggable relative flex w-[108px] shrink-0 flex-col gap-[10px] rounded-[12px] p-[11px] cursor-grab active:cursor-grabbing"
             >
               <div className="flex items-center justify-between px-[1px]">
-                <span className="font-mono-tech text-[8px] font-medium tracking-[0.12em] text-[#141412]/58">
-                  SW-01
+                <span className="text-[9.5px] font-medium tracking-[-0.005em] text-[#141412]/62">
+                  Switch 01
                 </span>
                 <span
                   aria-hidden="true"
@@ -1344,7 +1344,7 @@ export function PlaygroundSection() {
                     'inset 0 1px 2px rgba(20, 20, 18, 0.12), 0 1px 0 rgba(255, 255, 255, 0.85)',
                 }}
               >
-                <span className="font-mono-tech text-[12px] font-semibold tracking-[0.06em] text-[#141412] tnum">
+                <span className="text-[13px] font-semibold tracking-[-0.01em] text-[#141412] tnum">
                   01
                 </span>
               </span>
@@ -1402,8 +1402,8 @@ export function PlaygroundSection() {
               >
                 <div className="flex items-center gap-[4px]">
                   <span className="size-[4px] rounded-full bg-signal" />
-                  <span className="font-mono-tech text-[7px] font-medium tracking-[0.1em] text-[#141412]/62">
-                    TC-01
+                  <span className="text-[8px] font-medium tracking-[-0.005em] text-[#141412]/64">
+                    Tally
                   </span>
                 </div>
                 <div className="mt-[6px] h-[18px] w-full rounded-[4px] bg-[#161614]" />
@@ -1417,12 +1417,12 @@ export function PlaygroundSection() {
                 }}
               >
                 <span className="h-[5px] w-[18px] rounded-full bg-[#171715]/85" />
-                <div className="mt-[8px] flex w-full justify-between border-b border-[#141412]/10 pb-[3px] font-mono-tech text-[6.5px] text-[#141412]/50">
-                  <span>ROBIN</span>
+                <div className="mt-[8px] flex w-full justify-between border-b border-[#141412]/10 pb-[3px] text-[7.5px] text-[#141412]/52">
+                  <span>Robin</span>
                   <span>01</span>
                 </div>
-                <span className="mt-[5px] self-start font-mono-tech text-[6.5px] font-medium tracking-[0.08em] text-signal">
-                  PASS
+                <span className="mt-[5px] self-start text-[7.5px] font-medium tracking-[-0.005em] text-signal">
+                  Pass
                 </span>
               </div>
 
@@ -1434,8 +1434,8 @@ export function PlaygroundSection() {
                 }}
               >
                 <span className="absolute top-[9px] size-[3.5px] rounded-full bg-signal" />
-                <span className="font-mono-tech text-[6.5px] font-medium tracking-[0.14em] text-[#FAF8F2]/75">
-                  APPROVED
+                <span className="text-[8px] font-medium tracking-[0.01em] text-[#FAF8F2]/80">
+                  Approved
                 </span>
               </div>
 
@@ -1446,7 +1446,7 @@ export function PlaygroundSection() {
                   boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.92), 0 -2px 8px rgba(24,14,6,0.26)',
                 }}
               >
-                <span className="font-mono-tech text-[9px] font-semibold text-[#141412]/80">
+                <span className="text-[10px] font-semibold text-[#141412]/80 tnum">
                   01
                 </span>
               </div>

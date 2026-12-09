@@ -53,10 +53,10 @@ const STORY_CHAPTERS = [
 ]
 
 const FIELD_NOTES = [
-  { label: 'PRINCIPLES', value: 'Clarity, 8px rhythm, honest craft' },
-  { label: 'CURRENTLY', value: 'Building tactile web interfaces' },
-  { label: 'LEARNING', value: 'Japanese (N5 → N4) & motion craft' },
-  { label: 'FUEL', value: 'Black coffee & 35mm cinema' },
+  { label: 'Principles', value: 'Clarity, 8px rhythm, honest craft' },
+  { label: 'Currently', value: 'Building tactile web interfaces' },
+  { label: 'Learning', value: 'Japanese (N5 → N4) & motion craft' },
+  { label: 'Fuel', value: 'Black coffee & 35mm cinema' },
 ]
 
 /** Minimal Swiss precision barcode SVG for bottom of front Studio Pass */
@@ -498,11 +498,11 @@ export function AboutSection() {
           <span className="text-[32px] font-semibold tracking-[-0.03em] sm:text-[36px]">
             About
           </span>{' '}
-          <span className="font-about-serif text-[36px] font-normal tracking-[-0.01em] sm:text-[40px]">
+          <span className="text-[32px] font-normal tracking-[-0.025em] sm:text-[36px]">
             me
           </span>
           <sup
-            className="ml-[6px] align-super font-mono-tech text-[11px] font-normal tracking-[0.04em] tnum"
+            className="ml-[6px] align-super text-[11px] font-normal tracking-[0.02em] tnum"
             style={{ color: 'rgba(20, 20, 18, 0.42)' }}
           >
             0{STORY_CHAPTERS.length}
@@ -552,7 +552,7 @@ export function AboutSection() {
           >
             I learned UI design by building, breaking, and refining interfaces
             until they{' '}
-            <span className="font-about-serif text-[1.12em] font-normal tracking-[-0.01em] text-[#141412]">
+            <span className="font-medium tracking-[-0.025em] text-[#141412]">
               felt right
             </span>{' '}
             to use.
@@ -590,7 +590,7 @@ export function AboutSection() {
                   >
                     <div className="mb-[8px] flex items-baseline gap-[12px]">
                       <span
-                        className={`font-mono-tech text-[11px] font-medium tracking-[0.04em] transition-colors duration-300 tnum ${
+                        className={`text-[11px] font-medium tracking-[0.01em] transition-colors duration-300 tnum ${
                           isActive ? 'text-signal' : 'text-[#141412]/38'
                         }`}
                       >
@@ -711,16 +711,16 @@ export function AboutSection() {
                       {/* Front Pass Content */}
                       <div className="relative z-10 flex h-full flex-col justify-between p-[20px] pt-[36px]">
                         {/* Top Micro Header */}
-                        <div className="flex items-center justify-between font-mono-tech text-[10px] font-medium tracking-[0.12em] uppercase tnum">
-                          <span style={{ color: 'rgba(20, 20, 18, 0.48)' }}>
-                            STUDIO PASS
+                        <div className="flex items-center justify-between text-[11px] font-medium tracking-[-0.005em] tnum">
+                          <span style={{ color: 'rgba(20, 20, 18, 0.52)' }}>
+                            Studio Pass
                           </span>
                           <span className="inline-flex items-center gap-[5px] text-[#141412]/72">
                             <span
                               aria-hidden="true"
                               className="size-[5px] rounded-full bg-signal transition-colors duration-300"
                             />
-                            NO. 026
+                            No. 026
                           </span>
                         </div>
 
@@ -748,7 +748,7 @@ export function AboutSection() {
                                 'linear-gradient(180deg, rgba(20, 20, 18, 0) 56%, rgba(20, 20, 18, 0.38) 100%)',
                             }}
                           />
-                          <span className="pointer-events-none absolute bottom-[8px] left-[10px] font-mono-tech text-[9px] font-normal tracking-[0.06em] text-white/75 tnum">
+                          <span className="pointer-events-none absolute bottom-[8px] left-[10px] text-[10px] font-normal tracking-[0.01em] text-white/75 tnum">
                             23.81°N 90.41°E
                           </span>
                         </div>
@@ -769,7 +769,7 @@ export function AboutSection() {
                         {/* Bottom Pass Footer */}
                         <div className="mt-[16px] flex items-center justify-between border-t border-[#141412]/[0.08] pt-[12px]">
                           <PassBarcode />
-                          <span className="inline-flex items-center gap-[5px] font-mono-tech text-[10px] font-medium tracking-[0.04em] text-[#141412]/48 transition-colors duration-200 group-hover/pass:text-signal">
+                          <span className="inline-flex items-center gap-[5px] text-[11px] font-medium tracking-[-0.005em] text-[#141412]/48 transition-colors duration-200 group-hover/pass:text-signal">
                             <span>Flip</span>
                             <ArrowsClockwise size={12} weight="regular" aria-hidden="true" />
                           </span>
@@ -816,11 +816,11 @@ export function AboutSection() {
                       {/* Back Colophon / Field Notes Content */}
                       <div className="relative z-10 flex h-full flex-col justify-between p-[24px] pt-[40px]">
                         {/* Top Colophon Header */}
-                        <div className="flex items-center justify-between font-mono-tech text-[10px] font-medium tracking-[0.12em] uppercase tnum">
+                        <div className="flex items-center justify-between text-[11px] font-medium tracking-[-0.005em] tnum">
                           <span className="text-signal">
-                            FIELD NOTES · ROBIN
+                            Field Notes · Robin
                           </span>
-                          <span style={{ color: 'rgba(250, 248, 242, 0.44)' }}>
+                          <span style={{ color: 'rgba(250, 248, 242, 0.48)' }}>
                             2026
                           </span>
                         </div>
@@ -833,8 +833,8 @@ export function AboutSection() {
                               className="border-b border-white/[0.08] pb-[10px]"
                             >
                               <div
-                                className="font-mono-tech text-[9.5px] font-medium tracking-[0.1em] uppercase"
-                                style={{ color: 'rgba(250, 248, 242, 0.44)' }}
+                                className="text-[10.5px] font-medium tracking-[-0.005em]"
+                                style={{ color: 'rgba(250, 248, 242, 0.48)' }}
                               >
                                 {note.label}
                               </div>
@@ -848,7 +848,7 @@ export function AboutSection() {
                         {/* Bottom Monoline Signature + Front Flip Cue */}
                         <div className="flex items-end justify-between pt-[4px]">
                           <MonolineSignature />
-                          <span className="inline-flex items-center gap-[5px] font-mono-tech text-[10px] font-medium tracking-[0.04em] text-[#FAF8F2]/56 transition-colors duration-200 group-hover/pass:text-signal">
+                          <span className="inline-flex items-center gap-[5px] text-[11px] font-medium tracking-[-0.005em] text-[#FAF8F2]/56 transition-colors duration-200 group-hover/pass:text-signal">
                             <span>Front</span>
                             <ArrowsClockwise size={12} weight="regular" aria-hidden="true" />
                           </span>
