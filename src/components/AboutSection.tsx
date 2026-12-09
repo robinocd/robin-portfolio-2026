@@ -43,7 +43,7 @@ const STORY_CHAPTERS = [
   {
     index: '02',
     headline: 'What I focus on',
-    body: 'Most of my work goes into web applications, landing pages, and structured Figma design systems. I aim for clear hierarchy and components that developers can ship without guesswork.',
+    body: 'At TarunSoft Pvt. Limited (Oct 2025 – Sep 2026), I designed web app dashboards and landing pages, built Figma design systems, and handed designs to developers with clear specs.',
   },
   {
     index: '03',
@@ -733,7 +733,7 @@ export function AboutSection() {
                         >
                           <img
                             src="/robin-portrait.jpg"
-                            alt="Robin — UI Designer portrait"
+                            alt="Robin — Product Designer portrait"
                             loading="lazy"
                             decoding="async"
                             draggable={false}
@@ -762,7 +762,7 @@ export function AboutSection() {
                             className="mt-[2px] text-[12px] font-normal tracking-[-0.005em]"
                             style={{ color: 'rgba(20, 20, 18, 0.60)' }}
                           >
-                            UI Designer · Web &amp; Systems
+                            Product Designer · Web &amp; Systems
                           </div>
                         </div>
 
@@ -955,7 +955,7 @@ export function AboutSection() {
                   className="relative inline-flex size-[7px] rounded-full bg-signal transition-colors duration-300"
                 />
               </span>
-              <span>Open to UI Roles</span>
+              <span>Open to Product &amp; UI Roles</span>
             </div>
           </button>
         </div>

@@ -1070,8 +1070,8 @@ export function PlaygroundSection() {
 
                 <div className="flex items-end justify-between border-t border-[#141412]/[0.09] pt-[8px]">
                   <div className="flex flex-col text-[8.5px] leading-[1.35] text-[#141412]/50 tnum">
-                    <span>Dhaka</span>
-                    <span>23.81°N</span>
+                    <span>Bangladesh</span>
+                    <span>2026</span>
                   </div>
                   <svg width="31" height="13" viewBox="0 0 31 13" fill="currentColor" aria-hidden="true" className="block text-[#141412]/68">
                     {TAG_BARCODE.map(([x, w], i) => (

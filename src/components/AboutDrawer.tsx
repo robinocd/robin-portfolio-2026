@@ -98,10 +98,10 @@ export function AboutDrawer({ open, onClose }: AboutDrawerProps) {
 
         <div className="flex-1 overflow-y-auto px-6 py-8 sm:px-9 sm:py-10">
           <p className="text-[12px] font-semibold tracking-[-0.01em] text-[#E84133]">
-            Robin — Dhaka
+            Robin — Bangladesh
           </p>
           <h2 className="mt-2 text-[28px] font-semibold leading-[1.18] tracking-[-0.03em] text-[#141412]">
-            UI Designer based in Dhaka.
+            Product Designer based in Bangladesh.
           </h2>
           <p className="mt-4 text-[15px] leading-[1.68] tracking-[-0.01em] text-[#141412]/78">
             I design clear, well-structured interfaces for web applications, scalable design
@@ -120,14 +120,18 @@ export function AboutDrawer({ open, onClose }: AboutDrawerProps) {
             <div className="mt-3 flex items-baseline justify-between gap-4">
               <div>
                 <div className="text-[15.5px] font-semibold tracking-[-0.015em] text-[#141412]">
-                  UI Designer
+                  Product Designer
                 </div>
                 <div className="mt-0.5 text-[14px] text-[#141412]/68">
                   TarunSoft Pvt. Limited
                 </div>
               </div>
-              <span className="text-[12.5px] font-medium text-[#141412]/50">Previous</span>
+              <span className="text-[12.5px] font-medium text-[#141412]/50">Oct 2025 – Sep 2026</span>
             </div>
+            <p className="mt-2 text-[13.5px] leading-[1.6] text-[#141412]/68">
+              Designed web app dashboards and landing pages, built Figma design systems, and handed
+              designs to developers with clear specs.
+            </p>
           </div>
 
           {/* Focus */}

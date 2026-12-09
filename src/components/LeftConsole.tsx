@@ -118,7 +118,7 @@ export function LeftConsole({ onGoHome }: LeftConsoleProps) {
           </a>
 
           <div className="mt-[32px] space-y-[8px] text-[14.5px] leading-[1.55] tracking-[-0.01em] text-[#FAF8F2]">
-            <p className="font-semibold text-white">UI/UX Designer</p>
+            <p className="font-semibold text-white">Product Designer</p>
             <p className="text-[#FAF8F2]/92">
               Focused on web applications, design systems, and clear product websites.
             </p>
@@ -129,7 +129,7 @@ export function LeftConsole({ onGoHome }: LeftConsoleProps) {
                 aria-hidden="true"
                 className="shrink-0 text-[#FAF8F2]/80"
               />
-              <span>Based in Dhaka.</span>
+              <span>Based in Bangladesh.</span>
             </p>
           </div>
         </div>
