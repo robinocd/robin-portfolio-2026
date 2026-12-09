@@ -120,7 +120,7 @@ export function LeftConsole({ onGoHome }: LeftConsoleProps) {
           <div className="mt-[32px] space-y-[8px] text-[14.5px] leading-[1.55] tracking-[-0.01em] text-[#FAF8F2]">
             <p className="font-semibold text-white">Product Designer</p>
             <p className="text-[#FAF8F2]/92">
-              Focused on web applications, design systems, and clear product websites.
+              Web applications, design systems, and tactile product interfaces.
             </p>
             <p className="flex items-center gap-[6px] text-[#FAF8F2]/80">
               <MapPin

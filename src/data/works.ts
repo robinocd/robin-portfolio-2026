@@ -38,7 +38,7 @@ export interface WorkItem {
   comingSoon?: boolean
 }
 
-export const BEHANCE_PROFILE_URL = 'https://www.behance.net/'
+export const BEHANCE_PROFILE_URL = 'https://www.behance.net/robinranau2b4d'
 
 export const works: WorkItem[] = [
   {
@@ -61,7 +61,7 @@ export const works: WorkItem[] = [
     title: 'TarunSoft',
     scope: 'Fintech Landing Page',
     discipline: 'Fintech Landing Page',
-    shortLabel: 'Fintech Landing Page',
+    shortLabel: 'Fintech Landing',
     year: '2026',
     variant: 'dark',
     brandLogo: 'tesla',

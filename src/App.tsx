@@ -18,6 +18,7 @@ import { HeroSection } from './components/HeroSection'
 import { WorksSection } from './components/WorksSection'
 import { AboutSection } from './components/AboutSection'
 import { PlaygroundSection } from './components/PlaygroundSection'
+import { ContactSection } from './components/ContactSection'
 import { CustomCursor } from './components/CustomCursor'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -80,12 +81,14 @@ export default function App() {
     const workEl = document.getElementById('work')
     const aboutEl = document.getElementById('about')
     const playgroundEl = document.getElementById('playground')
-    if ((!workEl && !aboutEl && !playgroundEl) || typeof IntersectionObserver === 'undefined') return
+    const contactEl = document.getElementById('contact')
+    if ((!workEl && !aboutEl && !playgroundEl && !contactEl) || typeof IntersectionObserver === 'undefined') return
 
-    const visibleMap: Record<'work' | 'about' | 'playground', boolean> = {
+    const visibleMap: Record<'work' | 'about' | 'playground' | 'contact', boolean> = {
       work: false,
       about: false,
       playground: false,
+      contact: false,
     }
 
     const syncActive = () => {
@@ -93,13 +96,18 @@ export default function App() {
         if (
           activeTabRef.current === 'work' ||
           activeTabRef.current === 'about' ||
-          activeTabRef.current === 'playground'
+          activeTabRef.current === 'playground' ||
+          activeTabRef.current === 'contact'
         ) {
           setActiveTabSafe(null)
         }
         return
       }
-      if (visibleMap.playground) {
+      const atBottom =
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4
+      if (visibleMap.contact || (atBottom && contactEl)) {
+        setActiveTabSafe('contact')
+      } else if (visibleMap.playground) {
         setActiveTabSafe('playground')
       } else if (visibleMap.about) {
         setActiveTabSafe('about')
@@ -120,7 +128,7 @@ export default function App() {
       (entries) => {
         entries.forEach((entry) => {
           const id = entry.target.id
-          if (id === 'work' || id === 'about' || id === 'playground') {
+          if (id === 'work' || id === 'about' || id === 'playground' || id === 'contact') {
             visibleMap[id] = entry.isIntersecting
           }
         })
@@ -143,9 +151,12 @@ export default function App() {
     if (workEl) observer.observe(workEl)
     if (aboutEl) observer.observe(aboutEl)
     if (playgroundEl) observer.observe(playgroundEl)
+    if (contactEl) observer.observe(contactEl)
+    window.addEventListener('scroll', syncActive, { passive: true })
     window.addEventListener('scroll', onScrollTopCheck, { passive: true })
     return () => {
       observer.disconnect()
+      window.removeEventListener('scroll', syncActive)
       window.removeEventListener('scroll', onScrollTopCheck)
     }
   }, [])
@@ -221,6 +232,7 @@ export default function App() {
             <WorksSection />
             <AboutSection />
             <PlaygroundSection />
+            <ContactSection />
           </main>
         </div>
       </div>

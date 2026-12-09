@@ -749,7 +749,7 @@ export function AboutSection() {
                             }}
                           />
                           <span className="pointer-events-none absolute bottom-[8px] left-[10px] text-[10px] font-normal tracking-[0.01em] text-white/75 tnum">
-                            23.81°N 90.41°E
+                            BD · UTC+6
                           </span>
                         </div>
 
