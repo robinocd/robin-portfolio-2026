@@ -57,7 +57,7 @@ export function ContactSection() {
     if (didCopy) {
       triggerCopiedState()
       try {
-        playClick()
+        playClick('stamp')
       } catch {
         // Respect audio state safely if unavailable
       }
@@ -68,7 +68,7 @@ export function ContactSection() {
     <section
       id="contact"
       aria-labelledby="contact-heading"
-      className="scroll-mt-24 border-t border-[#141412]/[0.09] px-6 pt-14 pb-10 sm:px-10 sm:pt-16"
+      className="scroll-mt-24 border-t border-[#141412]/[0.10] px-6 pt-14 pb-10 sm:px-10 sm:pt-16"
     >
       <div className="mx-auto max-w-[780px]">
         <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#141412]/50 tnum">
@@ -77,7 +77,7 @@ export function ContactSection() {
 
         <h2
           id="contact-heading"
-          className="mt-3 text-[28px] font-semibold leading-[1.18] tracking-[-0.03em] text-[#141412] sm:text-[34px]"
+          className="mt-3 text-[28px] font-semibold leading-[1.16] tracking-[-0.03em] text-[#141412] sm:text-[34px]"
         >
           Have a product role or project in mind?
         </h2>
@@ -87,20 +87,22 @@ export function ContactSection() {
           on-site roles, and select web design collaborations.
         </p>
 
-        <div className="mt-6 flex flex-wrap items-center gap-3">
+        <div className="mt-7 flex flex-wrap items-center gap-2.5">
           <button
             type="button"
             onClick={handleCopyEmail}
             aria-label={`Copy email address ${site.email}`}
-            className="inline-flex items-center gap-2 rounded-full border border-[#141412]/15 bg-[#FAF8F2] px-4 py-2 text-[13px] font-medium text-[#141412] transition-colors duration-150 hover:border-[#141412]/35 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E84133]"
+            className="inline-flex items-center gap-2.5 rounded-[7px] border border-[#141412]/15 bg-[#FAF8F2] px-3.5 py-2 text-[13px] font-medium text-[#141412] transition-colors duration-150 hover:border-[#141412]/35 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E84133]"
           >
             <span>Copy email</span>
-            <span className="text-[#141412]/55">{site.email}</span>
+            <span className="border-l border-[#141412]/12 pl-2.5 font-normal text-[#141412]/60">
+              {site.email}
+            </span>
           </button>
 
           <a
             href={`mailto:${site.email}`}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#E84133] px-4 py-2 text-[13px] font-medium text-[#FAF8F2] transition-colors duration-150 hover:bg-[#d1372a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#141412]"
+            className="inline-flex items-center gap-1.5 rounded-[7px] bg-[#E84133] px-4 py-2 text-[13px] font-medium text-[#FAF8F2] transition-colors duration-150 hover:bg-[#d1372a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#141412]"
           >
             <span>Send email</span>
             <span aria-hidden="true">↗</span>
@@ -109,7 +111,7 @@ export function ContactSection() {
           <span
             role="status"
             aria-live="polite"
-            className="min-h-[20px] text-[12.5px] font-medium text-[#E84133]"
+            className="min-h-[20px] pl-1 text-[12.5px] font-medium text-[#E84133]"
           >
             {copied ? 'Copied' : ''}
           </span>

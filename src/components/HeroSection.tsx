@@ -45,22 +45,30 @@ export function HeroSection() {
 
     const cleanups: (() => void)[] = []
 
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
     const ctx = gsap.context(() => {
       // Crisp GPU-only Hero line entrance
       const lines = heroEl.querySelectorAll<HTMLElement>('[data-hero-line]')
-      gsap.fromTo(
-        lines,
-        { yPercent: 100, opacity: 0 },
-        {
-          yPercent: 0,
-          opacity: 1,
-          duration: 0.75,
-          stagger: 0.06,
-          ease: 'power4.out',
-          force3D: true,
-          clearProps: 'transform',
-        }
-      )
+      if (prefersReducedMotion) {
+        gsap.set(lines, { yPercent: 0, opacity: 1, clearProps: 'transform' })
+      } else {
+        gsap.fromTo(
+          lines,
+          { yPercent: 100, opacity: 0 },
+          {
+            yPercent: 0,
+            opacity: 1,
+            duration: 0.75,
+            stagger: 0.06,
+            ease: 'power4.out',
+            force3D: true,
+            clearProps: 'transform',
+          }
+        )
+      }
 
       const attachSticker = (
         el: HTMLDivElement | null,
@@ -72,11 +80,15 @@ export function HeroSection() {
       ) => {
         if (!el) return
         gsap.set(el, { rotation: baseRot, force3D: true })
-        gsap.fromTo(
-          el,
-          { scale: 0.86, opacity: 0 },
-          { scale: 1, opacity: 1, duration: 0.62, delay, ease: 'back.out(1.6)', force3D: true }
-        )
+        if (prefersReducedMotion) {
+          gsap.set(el, { scale: 1, opacity: 1, force3D: true })
+        } else {
+          gsap.fromTo(
+            el,
+            { scale: 0.86, opacity: 0 },
+            { scale: 1, opacity: 1, duration: 0.62, delay, ease: 'back.out(1.6)', force3D: true }
+          )
+        }
 
         let lastX = 0
         let lastY = 0
