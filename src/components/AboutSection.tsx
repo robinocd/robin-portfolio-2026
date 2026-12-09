@@ -15,7 +15,13 @@ import {
   stopDragWhoosh,
   updateDragWhoosh,
 } from '../lib/sfx'
-import { getDocumentClampDelta, getNextDragZIndex } from '../utils/dragZIndex'
+import {
+  clampToLimits,
+  computeMobileDragLimits,
+  getDocumentClampDelta,
+  getNextDragZIndex,
+  type DragLimits,
+} from '../utils/dragZIndex'
 import {
   beginPendingRedPanelDock,
   commitPendingRedPanelDock,
@@ -251,6 +257,7 @@ export function AboutSection() {
         let pressStartY = 0
         let lastX = 0
         let lastY = 0
+        let mobileLimits: DragLimits | null = null
 
         cleanups.push(attachTouchCaptureGuard(dragEl))
 
@@ -269,6 +276,7 @@ export function AboutSection() {
             pressStartY = this.y
             lastX = this.x
             lastY = this.y
+            mobileLimits = computeMobileDragLimits(dragEl, sectionEl, this.x, this.y)
 
             quickRotateXRef.current?.(0)
             quickRotateYRef.current?.(0)
@@ -283,15 +291,19 @@ export function AboutSection() {
             })
           },
           onDrag() {
-            const dx = this.x - lastX
-            const dy = this.y - lastY
-            lastX = this.x
-            lastY = this.y
+            const { x: nx, y: ny, clamped } = clampToLimits(this.x, this.y, mobileLimits)
+            if (clamped) {
+              gsap.set(dragEl, { x: nx, y: ny, force3D: true })
+            }
+            const dx = nx - lastX
+            const dy = ny - lastY
+            lastX = nx
+            lastY = ny
             updateDragWhoosh(Math.hypot(dx, dy))
 
             if (
               !passMovedRef.current &&
-              Math.hypot(this.x - pressStartX, this.y - pressStartY) > 4
+              Math.hypot(nx - pressStartX, ny - pressStartY) > 4
             ) {
               passMovedRef.current = true
               setPassMoved(true)
@@ -300,6 +312,27 @@ export function AboutSection() {
           onRelease() {
             isDraggingRef.current = false
             stopDragWhoosh(true)
+
+            if (mobileLimits) {
+              const curX = Number(gsap.getProperty(dragEl, 'x')) || 0
+              const curY = Number(gsap.getProperty(dragEl, 'y')) || 0
+              const { x: finalX, y: finalY } = clampToLimits(curX, curY, mobileLimits)
+              mobileLimits = null
+              undockFromRedPanel(dragEl)
+              gsap.to(dragEl, {
+                x: finalX,
+                y: finalY,
+                scale: 1,
+                duration: 0.25,
+                ease: 'power3.out',
+                force3D: true,
+                overwrite: 'auto',
+                onComplete: () => {
+                  instance.update()
+                },
+              })
+              return
+            }
 
             const overRedPanel = isElementOverRedPanel(dragEl)
             const { dx, dy } = overRedPanel

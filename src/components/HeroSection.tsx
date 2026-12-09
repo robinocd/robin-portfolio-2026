@@ -2,7 +2,13 @@ import { useEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { Draggable } from 'gsap/Draggable'
 import { startDragWhoosh, stopDragWhoosh, updateDragWhoosh } from '../lib/sfx'
-import { getDocumentClampDelta, getNextDragZIndex } from '../utils/dragZIndex'
+import {
+  clampToLimits,
+  computeMobileDragLimits,
+  getDocumentClampDelta,
+  getNextDragZIndex,
+  type DragLimits,
+} from '../utils/dragZIndex'
 import {
   beginPendingRedPanelDock,
   commitPendingRedPanelDock,
@@ -74,6 +80,7 @@ export function HeroSection() {
 
         let lastX = 0
         let lastY = 0
+        let mobileLimits: DragLimits | null = null
 
         cleanups.push(attachTouchCaptureGuard(el))
 
@@ -90,6 +97,7 @@ export function HeroSection() {
             dragFlagRef.current = true
             lastX = this.x
             lastY = this.y
+            mobileLimits = computeMobileDragLimits(el, heroEl, this.x, this.y)
             startDragWhoosh()
             gsap.to(el, {
               scale: 1.1,
@@ -104,15 +112,45 @@ export function HeroSection() {
             }
           },
           onDrag() {
-            const dx = this.x - lastX
-            const dy = this.y - lastY
-            lastX = this.x
-            lastY = this.y
+            const { x: nx, y: ny, clamped } = clampToLimits(this.x, this.y, mobileLimits)
+            if (clamped) {
+              gsap.set(el, { x: nx, y: ny, force3D: true })
+            }
+            const dx = nx - lastX
+            const dy = ny - lastY
+            lastX = nx
+            lastY = ny
             updateDragWhoosh(Math.hypot(dx, dy))
           },
           onRelease() {
             dragFlagRef.current = false
             stopDragWhoosh(true)
+
+            if (mobileLimits) {
+              const curX = Number(gsap.getProperty(el, 'x')) || 0
+              const curY = Number(gsap.getProperty(el, 'y')) || 0
+              const { x: finalX, y: finalY } = clampToLimits(curX, curY, mobileLimits)
+              mobileLimits = null
+              undockFromRedPanel(el)
+              gsap.to(el, {
+                x: finalX,
+                y: finalY,
+                scale: 1,
+                rotation: baseRot,
+                duration: 0.32,
+                ease: 'back.out(1.6)',
+                force3D: true,
+                overwrite: 'auto',
+                onComplete: () => {
+                  instance.update()
+                },
+              })
+              if (imgRef.current) {
+                imgRef.current.style.filter = REST_DROP
+              }
+              return
+            }
+
             const overRedPanel = isElementOverRedPanel(el)
             const { dx, dy } = overRedPanel
               ? getViewportClampDelta(el)

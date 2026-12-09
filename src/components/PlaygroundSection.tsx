@@ -9,7 +9,13 @@ import {
   stopDragWhoosh,
   updateDragWhoosh,
 } from '../lib/sfx'
-import { getDocumentClampDelta, getNextDragZIndex } from '../utils/dragZIndex'
+import {
+  clampToLimits,
+  computeMobileDragLimits,
+  getDocumentClampDelta,
+  getNextDragZIndex,
+  type DragLimits,
+} from '../utils/dragZIndex'
 import {
   beginPendingRedPanelDock,
   commitPendingRedPanelDock,
@@ -586,6 +592,7 @@ export function PlaygroundSection() {
         let lastY = 0
         let vx = 0
         let vy = 0
+        let mobileLimits: DragLimits | null = null
 
         cleanups.push(
           attachTouchCaptureGuard(el, {
@@ -608,6 +615,7 @@ export function PlaygroundSection() {
             lastY = this.y
             vx = 0
             vy = 0
+            mobileLimits = computeMobileDragLimits(el, sectionEl, this.x, this.y)
             startDragWhoosh()
             gsap.to(el, {
               scale: 1.04,
@@ -618,14 +626,47 @@ export function PlaygroundSection() {
             })
           },
           onDrag() {
-            vx = this.x - lastX
-            vy = this.y - lastY
-            lastX = this.x
-            lastY = this.y
+            const { x: nx, y: ny, clamped } = clampToLimits(this.x, this.y, mobileLimits)
+            if (clamped) {
+              gsap.set(el, { x: nx, y: ny, force3D: true })
+            }
+            vx = nx - lastX
+            vy = ny - lastY
+            lastX = nx
+            lastY = ny
             updateDragWhoosh(Math.hypot(vx, vy))
           },
           onRelease() {
             stopDragWhoosh(true)
+
+            if (mobileLimits) {
+              const curX = Number(gsap.getProperty(el, 'x')) || 0
+              const curY = Number(gsap.getProperty(el, 'y')) || 0
+              const glideX = options?.momentum ? Math.max(-56, Math.min(56, vx * 3.4)) : 0
+              const glideY = options?.momentum ? Math.max(-56, Math.min(56, vy * 3.4)) : 0
+              const { x: finalX, y: finalY } = clampToLimits(
+                curX + glideX,
+                curY + glideY,
+                mobileLimits
+              )
+              mobileLimits = null
+              undockFromRedPanel(el)
+              gsap.to(el, {
+                x: finalX,
+                y: finalY,
+                scale: 1,
+                rotation: restRot + (options?.momentum ? Math.max(-14, Math.min(14, vx * 0.8)) : 0),
+                duration: options?.momentum ? 0.42 : 0.25,
+                ease: 'power3.out',
+                force3D: true,
+                overwrite: 'auto',
+                onComplete: () => {
+                  instance.update()
+                },
+              })
+              return
+            }
+
             const overRedPanel = isElementOverRedPanel(el)
 
             const glideX = options?.momentum && !overRedPanel ? Math.max(-72, Math.min(72, vx * 4.2)) : 0
@@ -688,6 +729,7 @@ export function PlaygroundSection() {
         cleanups.push(attachTouchCaptureGuard(tagEl))
         let lastX = 0
         let lastY = 0
+        let tagMobileLimits: DragLimits | null = null
         const [tagInstance] = Draggable.create(tagEl, {
           type: 'x,y',
           autoScroll: 0,
@@ -698,6 +740,7 @@ export function PlaygroundSection() {
             gsap.killTweensOf(tagEl)
             lastX = this.x
             lastY = this.y
+            tagMobileLimits = computeMobileDragLimits(tagEl, sectionEl, this.x, this.y)
             startDragWhoosh()
             gsap.to(tagEl, {
               scale: 1.03,
@@ -708,17 +751,22 @@ export function PlaygroundSection() {
             })
           },
           onDrag() {
-            const vx = this.x - lastX
-            const vy = this.y - lastY
-            lastX = this.x
-            lastY = this.y
+            const { x: nx, y: ny, clamped } = clampToLimits(this.x, this.y, tagMobileLimits)
+            if (clamped) {
+              gsap.set(tagEl, { x: nx, y: ny, force3D: true })
+            }
+            const vx = nx - lastX
+            const vy = ny - lastY
+            lastX = nx
+            lastY = ny
             updateDragWhoosh(Math.hypot(vx, vy))
 
-            const swingRot = Math.max(-28, Math.min(28, -this.x * 0.16))
+            const swingRot = Math.max(-28, Math.min(28, -nx * 0.16))
             gsap.set(tagEl, { rotation: swingRot, force3D: true })
             updateElasticCord()
           },
           onRelease() {
+            tagMobileLimits = null
             stopDragWhoosh(true)
             playPaperSlide()
             gsap.to(tagEl, {

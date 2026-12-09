@@ -16,7 +16,13 @@ import {
   stopDragWhoosh,
   updateDragWhoosh,
 } from '../lib/sfx'
-import { getDocumentClampDelta, getNextDragZIndex } from '../utils/dragZIndex'
+import {
+  clampToLimits,
+  computeMobileDragLimits,
+  getDocumentClampDelta,
+  getNextDragZIndex,
+  type DragLimits,
+} from '../utils/dragZIndex'
 import {
   beginPendingRedPanelDock,
   commitPendingRedPanelDock,
@@ -665,6 +671,7 @@ export function WorksSection() {
         let pressStartY = 0
         let lastX = 0
         let lastY = 0
+        let mobileLimits: DragLimits | null = null
 
         cleanups.push(attachTouchCaptureGuard(el))
 
@@ -684,6 +691,7 @@ export function WorksSection() {
             pressStartY = this.y
             lastX = this.x
             lastY = this.y
+            mobileLimits = computeMobileDragLimits(el, sectionEl, this.x, this.y)
             startDragWhoosh()
             gsap.to(el, {
               scale: 1.03,
@@ -694,15 +702,19 @@ export function WorksSection() {
             })
           },
           onDrag() {
-            const dx = this.x - lastX
-            const dy = this.y - lastY
-            lastX = this.x
-            lastY = this.y
+            const { x: nx, y: ny, clamped } = clampToLimits(this.x, this.y, mobileLimits)
+            if (clamped) {
+              gsap.set(el, { x: nx, y: ny, force3D: true })
+            }
+            const dx = nx - lastX
+            const dy = ny - lastY
+            lastX = nx
+            lastY = ny
             updateDragWhoosh(Math.hypot(dx, dy))
 
             if (
               !hasMovedRef.current &&
-              Math.hypot(this.x - pressStartX, this.y - pressStartY) > 4
+              Math.hypot(nx - pressStartX, ny - pressStartY) > 4
             ) {
               hasMovedRef.current = true
               setHasMoved(true)
@@ -711,6 +723,27 @@ export function WorksSection() {
           onRelease() {
             delete el.dataset.dragging
             stopDragWhoosh(true)
+
+            if (mobileLimits) {
+              const curX = Number(gsap.getProperty(el, 'x')) || 0
+              const curY = Number(gsap.getProperty(el, 'y')) || 0
+              const { x: finalX, y: finalY } = clampToLimits(curX, curY, mobileLimits)
+              mobileLimits = null
+              undockFromRedPanel(el)
+              gsap.to(el, {
+                x: finalX,
+                y: finalY,
+                scale: 1,
+                duration: 0.25,
+                ease: 'power3.out',
+                force3D: true,
+                overwrite: 'auto',
+                onComplete: () => {
+                  instance.update()
+                },
+              })
+              return
+            }
 
             const overRedPanel = isElementOverRedPanel(el)
             // Docked on fixed red panel -> gentle viewport clamp; main canvas -> full-document clamp
