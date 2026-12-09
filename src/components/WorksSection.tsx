@@ -46,12 +46,11 @@ interface FolderDeskPose {
  * applied on desktop (>= 1024px) while keeping mobile/tablet neatly aligned.
  */
 const SCATTERED_DESK_POSES: FolderDeskPose[] = [
-  { x: -12, y: 8, rotation: -2.2 }, // 01 OrderFlow
-  { x: 18, y: -20, rotation: 1.8 }, // 02 TarunSoft
-  { x: -8, y: 24, rotation: -1.6 }, // 03 Dispensary 01
-  { x: 22, y: 14, rotation: 2.4 }, // 04 Avoltix
-  { x: -16, y: -12, rotation: -2.0 }, // 05 Kraymer Art
-  { x: 14, y: 20, rotation: 1.5 }, // 06 Token Visualizer
+  { x: -12, y: 8, rotation: -2.2 }, // 01 Calm Ledger
+  { x: 14, y: -14, rotation: 1.8 }, // 02 TarunSoft
+  { x: -6, y: 10, rotation: -1.6 }, // 03 Ryanair App Revamp
+  { x: 10, y: 4, rotation: 2.0 }, // 04 Coming soon
+  { x: -10, y: 12, rotation: -1.8 }, // 05 Coming soon
 ]
 
 const FLAT_POSE: FolderDeskPose = { x: 0, y: 0, rotation: 0 }
@@ -334,7 +333,9 @@ function GlassFolderCard({
   cardRef,
   isDesktopDraggableRef,
   onHoverEnter,
+  gridClassName = '',
 }: {
+  gridClassName?: string
   work: WorkItem
   cardRef: (el: HTMLDivElement | null) => void
   isDesktopDraggableRef: React.MutableRefObject<boolean>
@@ -347,24 +348,18 @@ function GlassFolderCard({
   const artId = `folder-art-${work.id}-${safeId}`
 
   const isDark = work.variant === 'dark'
-  const clipPathD = isDark ? RIGHT_TAB_CLIP_PATH : LEFT_TAB_CLIP_PATH
-  const rimPathD = isDark ? RIGHT_TAB_RIM_PATH : LEFT_TAB_RIM_PATH
-
-  return (
-    /* Plain outer Draggable host (NO perspective, NO preserve-3d -> zero coordinate drift) */
-    <div
-      ref={cardRef}
-      data-glass-folder
-      className="touch-draggable group relative w-full max-w-[240px] overflow-visible [@media(pointer:fine)]:cursor-grab [@media(pointer:fine)]:active:cursor-grabbing"
-      style={{ willChange: 'transform', touchAction: 'none' }}
-    >
-      <a
-        href={work.behanceUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        draggable={false}
-        onPointerEnter={onHoverEnter}
-        onClick={(e) => {
+  const isSoon = Boolean(work.comingSoon)
+  const Wrapper = (isSoon ? 'div' : 'a') as React.ElementType
+  const wrapperProps = isSoon
+    ? {
+        'aria-disabled': true,
+        'aria-label': 'Coming soon — upcoming project slot, 2026. Drag to move.',
+      }
+    : {
+        href: work.behanceUrl,
+        target: '_blank',
+        rel: 'noopener noreferrer',
+        onClick: (e: React.MouseEvent) => {
           // On fine-pointer desktop where GSAP Draggable is active, pointer clicks (detail >= 1)
           // are routed exclusively through Draggable's onClick so drags never trigger navigation.
           // Keyboard Enter (detail === 0) and touch/coarse devices use native anchor navigation.
@@ -373,8 +368,24 @@ function GlassFolderCard({
             return
           }
           playClick('detent')
-        }}
-        aria-label={`${work.title} — ${work.shortLabel}, ${work.year}. Drag to move or open on Behance.`}
+        },
+        'aria-label': `${work.title} — ${work.shortLabel}, ${work.year}. Drag to move or open on Behance.`,
+      }
+  const clipPathD = isDark ? RIGHT_TAB_CLIP_PATH : LEFT_TAB_CLIP_PATH
+  const rimPathD = isDark ? RIGHT_TAB_RIM_PATH : LEFT_TAB_RIM_PATH
+
+  return (
+    /* Plain outer Draggable host (NO perspective, NO preserve-3d -> zero coordinate drift) */
+    <div
+      ref={cardRef}
+      data-glass-folder
+      className={`touch-draggable group relative w-full max-w-[240px] ${gridClassName} overflow-visible [@media(pointer:fine)]:cursor-grab [@media(pointer:fine)]:active:cursor-grabbing`}
+      style={{ willChange: 'transform', touchAction: 'none' }}
+    >
+      <Wrapper
+        {...wrapperProps}
+        draggable={false}
+        onPointerEnter={onHoverEnter}
         className="relative block aspect-[1.26/1] w-full overflow-visible [perspective:1000px] focus-visible:outline-signal"
       >
       {/* Hidden zero-size SVG holding unique objectBoundingBox die-cut clipPath */}
@@ -462,6 +473,15 @@ function GlassFolderCard({
           }}
         >
           <FolderCoverMedia work={work} uid={artId} />
+          {isSoon && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0"
+              style={{
+                background: isDark ? 'rgba(20, 20, 18, 0.58)' : 'rgba(245, 243, 236, 0.62)',
+              }}
+            />
+          )}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 rounded-[14px]"
@@ -542,7 +562,10 @@ function GlassFolderCard({
           <>
             {/* Smoked Dark Folder: Title + subtitle cleanly inside raised right tab shoulder */}
             <div className="pointer-events-none absolute top-[10px] right-[14px] max-w-[56%] text-right">
-              <div className="truncate text-[14px] font-semibold leading-[1.15] tracking-[-0.02em] text-[#FAF8F2]">
+              <div
+                className="truncate text-[14px] font-semibold leading-[1.15] tracking-[-0.02em]"
+                style={{ color: isSoon ? 'rgba(250, 248, 242, 0.72)' : '#FAF8F2' }}
+              >
                 {work.title}
               </div>
               <div
@@ -554,6 +577,7 @@ function GlassFolderCard({
             </div>
 
             {/* Subtle Smoked-Glass Squircle Brand Mark Badge bottom-right */}
+            {work.brandLogo && (
             <span
               aria-hidden="true"
               className="pointer-events-none absolute right-[14px] bottom-[14px] flex size-[30px] items-center justify-center rounded-[10px] text-[#FAF8F2] transition-transform duration-200 ease-out group-hover:scale-[1.06]"
@@ -563,14 +587,22 @@ function GlassFolderCard({
                   'inset 0 1px 0 rgba(255, 255, 255, 0.20), 0 6px 14px -6px rgba(0, 0, 0, 0.45)',
               }}
             >
-              <FolderBrandLogo brand={work.brandLogo} />
+              <FolderBrandLogo brand={work.brandLogo as BrandLogoId} />
             </span>
+            )}
           </>
         ) : (
           <>
             {/* Light Frosted Folder: Clean title + subtitle bottom-left */}
-            <div className="pointer-events-none absolute right-[54px] bottom-[15px] left-[16px]">
-              <div className="truncate text-[15px] font-semibold leading-[1.16] tracking-[-0.02em] text-[#141412]">
+            <div
+              className={`pointer-events-none absolute bottom-[15px] left-[16px] ${
+                work.brandLogo ? 'right-[54px]' : 'right-[16px]'
+              }`}
+            >
+              <div
+                className="truncate text-[15px] font-semibold leading-[1.16] tracking-[-0.02em]"
+                style={{ color: isSoon ? 'rgba(20, 20, 18, 0.58)' : '#141412' }}
+              >
                 {work.title}
               </div>
               <div
@@ -582,6 +614,7 @@ function GlassFolderCard({
             </div>
 
             {/* Matte Obsidian Squircle Brand Mark Badge bottom-right */}
+            {work.brandLogo && (
             <span
               aria-hidden="true"
               className="pointer-events-none absolute right-[14px] bottom-[14px] flex size-[30px] items-center justify-center rounded-[10px] bg-[#141412] text-[#FAF8F2] transition-transform duration-200 ease-out group-hover:scale-[1.06]"
@@ -592,10 +625,11 @@ function GlassFolderCard({
             >
               <FolderBrandLogo brand={work.brandLogo} />
             </span>
+            )}
           </>
         )}
       </div>
-      </a>
+      </Wrapper>
     </div>
   )
 }
@@ -787,11 +821,19 @@ export function WorksSection() {
             }
           },
           onClick() {
+            if (work.comingSoon || !work.behanceUrl) return
             playClick('detent')
-            const opened = window.open(work.behanceUrl, '_blank', 'noopener,noreferrer')
-            if (!opened) {
-              window.location.assign(work.behanceUrl)
-            }
+            // window.open with `noopener` always returns null, so never use its result to fall back
+            // to same-tab navigation. A transient noopener anchor opens a new tab and never touches
+            // window.location.
+            const link = document.createElement('a')
+            link.href = work.behanceUrl
+            link.target = '_blank'
+            link.rel = 'noopener noreferrer'
+            link.style.display = 'none'
+            document.body.appendChild(link)
+            link.click()
+            link.remove()
           },
         })
 
@@ -878,7 +920,7 @@ export function WorksSection() {
             className="ml-[6px] align-super text-[11px] font-normal tracking-[0.02em] tnum"
             style={{ color: 'rgba(20, 20, 18, 0.42)' }}
           >
-            0{works.length}
+            {String(works.filter((w) => !w.comingSoon).length).padStart(2, '0')}
           </sup>
         </h2>
 
@@ -910,11 +952,18 @@ export function WorksSection() {
       </div>
 
       {/* Compact, Jewel-Like Frosted Glass Folder Grid (centered on phones, flush-left sm+/desktop) */}
-      <div className="grid grid-cols-1 justify-items-center gap-x-[48px] gap-y-[48px] overflow-visible sm:grid-cols-2 sm:justify-items-start sm:gap-y-[56px] lg:grid-cols-3">
+      <div className="grid grid-cols-1 justify-items-center gap-x-[24px] gap-y-[48px] overflow-visible sm:grid-cols-6 sm:gap-y-[56px] lg:gap-x-[48px]">
         {works.map((work, idx) => (
           <GlassFolderCard
             key={work.id}
             work={work}
+            gridClassName={
+              idx === 3
+                ? 'sm:col-span-2 sm:col-start-2'
+                : idx === 4
+                  ? 'sm:col-span-2 sm:col-start-4'
+                  : 'sm:col-span-2'
+            }
             cardRef={(el) => {
               cardRefs.current[idx] = el
             }}

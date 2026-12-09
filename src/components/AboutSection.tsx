@@ -885,7 +885,7 @@ export function AboutSection() {
             >
               <SquaresFour
                 size={15}
-                weight="duotone"
+                weight="regular"
                 aria-hidden="true"
                 className="shrink-0 text-[#141412]/65"
               />
@@ -908,7 +908,7 @@ export function AboutSection() {
             >
               <Stack
                 size={15}
-                weight="duotone"
+                weight="regular"
                 aria-hidden="true"
                 className="shrink-0 text-[#141412]/65"
               />
@@ -937,7 +937,7 @@ export function AboutSection() {
                 Availability
               </span>
               <ArrowUpRight
-                size={14}
+                size={15}
                 weight="regular"
                 aria-hidden="true"
                 className="shrink-0 text-[#141412]/42 transition-all duration-200 group-hover/avail:translate-x-[2px] group-hover/avail:-translate-y-[2px] group-hover/avail:text-signal"
