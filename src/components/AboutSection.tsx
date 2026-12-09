@@ -2,8 +2,6 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import {
   ArrowUpRight,
   ArrowsClockwise,
-  SquaresFour,
-  Stack,
 } from '@phosphor-icons/react'
 import gsap from 'gsap'
 import { Draggable } from 'gsap/Draggable'
@@ -883,12 +881,20 @@ export function AboutSection() {
               className="flex items-center gap-[7px] text-[11px] font-medium tracking-[-0.005em]"
               style={{ color: 'rgba(20, 20, 18, 0.48)' }}
             >
-              <SquaresFour
-                size={15}
-                weight="regular"
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 16 16"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
                 aria-hidden="true"
-                className="shrink-0 text-[#141412]/65"
-              />
+                className="size-[16px] shrink-0 text-[#141412]/70"
+              >
+                <rect x="2" y="2" width="4.5" height="4.5" rx="0.75" stroke="currentColor" strokeWidth="1.25" />
+                <rect x="9.5" y="2" width="4.5" height="4.5" rx="0.75" stroke="currentColor" strokeWidth="1.25" />
+                <rect x="2" y="9.5" width="4.5" height="4.5" rx="0.75" stroke="currentColor" strokeWidth="1.25" />
+                <rect x="9.5" y="9.5" width="4.5" height="4.5" rx="0.75" stroke="currentColor" strokeWidth="1.25" />
+              </svg>
               <span>Focus</span>
             </div>
             <div className="text-[14.5px] font-semibold leading-[1.25] tracking-[-0.015em] text-[#141412]">
@@ -906,12 +912,19 @@ export function AboutSection() {
               className="flex items-center gap-[7px] text-[11px] font-medium tracking-[-0.005em]"
               style={{ color: 'rgba(20, 20, 18, 0.48)' }}
             >
-              <Stack
-                size={15}
-                weight="regular"
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 16 16"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
                 aria-hidden="true"
-                className="shrink-0 text-[#141412]/65"
-              />
+                className="size-[16px] shrink-0 text-[#141412]/70"
+              >
+                <path d="M8 2.5L13.5 5.5L8 8.5L2.5 5.5L8 2.5Z" stroke="currentColor" strokeWidth="1.25" strokeLinejoin="round" />
+                <path d="M2.5 8.5L8 11.5L13.5 8.5" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M2.5 11.5L8 14.5L13.5 11.5" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
               <span>Tools</span>
             </div>
             <div className="text-[13.5px] font-semibold leading-[1.35] tracking-[-0.015em] text-[#141412]">

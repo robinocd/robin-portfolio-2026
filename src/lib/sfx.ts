@@ -27,6 +27,18 @@ interface ActiveBowDraw {
 let activeWhoosh: ActiveWhoosh | null = null
 let activeBowDraw: ActiveBowDraw | null = null
 
+function ensureContextRunning(ctx: AudioContext): Promise<void> | void {
+  const state = ctx.state as AudioContextState | 'interrupted'
+  if ((state === 'suspended' || state === 'interrupted') && typeof ctx.resume === 'function') {
+    try {
+      return Promise.resolve(ctx.resume()).catch(() => undefined)
+    } catch {
+      return undefined
+    }
+  }
+  return undefined
+}
+
 function getOrCreateContext(): AudioContext | null {
   if (typeof window === 'undefined') return null
   const AudioContextCtor =
@@ -34,9 +46,7 @@ function getOrCreateContext(): AudioContext | null {
     (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
   if (!AudioContextCtor) return null
   if (!audioCtx) audioCtx = new AudioContextCtor()
-  if (audioCtx.state === 'suspended') {
-    void audioCtx.resume()
-  }
+  void ensureContextRunning(audioCtx)
   return audioCtx
 }
 
@@ -89,7 +99,10 @@ if (typeof window !== 'undefined' && !unlockBound) {
   const onFirstGesture = () => {
     if (sfxEnabled) {
       const ctx = getOrCreateContext()
-      if (ctx) getPinkNoiseBuffer(ctx)
+      if (ctx) {
+        void ensureContextRunning(ctx)
+        getPinkNoiseBuffer(ctx)
+      }
     }
     window.removeEventListener('pointerdown', onFirstGesture)
     window.removeEventListener('keydown', onFirstGesture)
