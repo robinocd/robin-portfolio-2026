@@ -1,7 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
-import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { site } from '../data/projects'
 import { playClick } from '../lib/sfx'
 import { useLanguage } from '../context/LanguageContext'
@@ -86,113 +84,6 @@ function RobinMonogramIcon() {
       </g>
     </svg>
   )
-}
-
-function createPodSurfaceTexture(baseHex: string, grainAlpha = 0.045): THREE.CanvasTexture {
-  const canvas = document.createElement('canvas')
-  canvas.width = 256
-  canvas.height = 256
-  const ctx = canvas.getContext('2d')
-  if (ctx) {
-    ctx.fillStyle = baseHex
-    ctx.fillRect(0, 0, 256, 256)
-    const img = ctx.getImageData(0, 0, 256, 256)
-    const d = img.data
-    for (let i = 0; i < d.length; i += 4) {
-      const delta = (Math.random() - 0.5) * 255 * grainAlpha
-      d[i] = Math.max(0, Math.min(255, d[i] + delta))
-      d[i + 1] = Math.max(0, Math.min(255, d[i + 1] + delta))
-      d[i + 2] = Math.max(0, Math.min(255, d[i + 2] + delta))
-    }
-    ctx.putImageData(img, 0, 0)
-  }
-  const tex = new THREE.CanvasTexture(canvas)
-  tex.wrapS = THREE.RepeatWrapping
-  tex.wrapT = THREE.RepeatWrapping
-  tex.repeat.set(2, 2)
-  tex.colorSpace = THREE.SRGBColorSpace
-  return tex
-}
-
-function createMailScreenTexture(copied: boolean): THREE.CanvasTexture {
-  const canvas = document.createElement('canvas')
-  canvas.width = 256
-  canvas.height = 256
-  const ctx = canvas.getContext('2d')
-  if (ctx) {
-    const grad = ctx.createRadialGradient(92, 62, 10, 128, 128, 136)
-    grad.addColorStop(0.0, '#2C2C29')
-    grad.addColorStop(0.62, '#151513')
-    grad.addColorStop(1.0, '#0B0B0A')
-    ctx.fillStyle = grad
-    ctx.fillRect(0, 0, 256, 256)
-
-    // Subtle glass reflection arc
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.08)'
-    ctx.beginPath()
-    ctx.ellipse(128, 36, 78, 22, 0, 0, Math.PI * 2)
-    ctx.fill()
-
-    if (copied) {
-      ctx.fillStyle = '#4ADE80'
-      const checkDots = [
-        [56, 136], [76, 156], [96, 176],
-        [116, 156], [136, 136], [156, 116], [176, 96],
-      ]
-      for (const [cx, cy] of checkDots) {
-        ctx.fillRect(cx - 8, cy - 8, 16, 16)
-      }
-    } else {
-      ctx.fillStyle = '#F7F6F2'
-      const envelopeDots = [
-        // Top row
-        [58, 76], [86, 76], [114, 76], [142, 76], [170, 76], [198, 76],
-        // Bottom row
-        [58, 180], [86, 180], [114, 180], [142, 180], [170, 180], [198, 180],
-        // Left & right edges
-        [58, 102], [58, 128], [58, 154],
-        [198, 102], [198, 128], [198, 154],
-        // Flap V
-        [86, 102], [114, 128], [142, 128], [170, 102],
-      ]
-      for (const [ex, ey] of envelopeDots) {
-        ctx.fillRect(ex - 7, ey - 7, 14, 14)
-      }
-    }
-  }
-  const tex = new THREE.CanvasTexture(canvas)
-  tex.colorSpace = THREE.SRGBColorSpace
-  return tex
-}
-
-function createArrowCapTexture(): THREE.CanvasTexture {
-  const canvas = document.createElement('canvas')
-  canvas.width = 256
-  canvas.height = 256
-  const ctx = canvas.getContext('2d')
-  if (ctx) {
-    const grad = ctx.createLinearGradient(0, 0, 256, 256)
-    grad.addColorStop(0.0, '#FFFFFF')
-    grad.addColorStop(0.55, '#FCF3EE')
-    grad.addColorStop(1.0, '#FAD6C6')
-    ctx.fillStyle = grad
-    ctx.fillRect(0, 0, 256, 256)
-
-    // Dot-matrix up arrow in center
-    ctx.fillStyle = '#1D1D1A'
-    const arrowDots = [
-      [128, 62],
-      [104, 86], [152, 86],
-      [80, 110], [176, 110],
-      [128, 86], [128, 110], [128, 134], [128, 158], [128, 182],
-    ]
-    for (const [ax, ay] of arrowDots) {
-      ctx.fillRect(ax - 7.5, ay - 7.5, 15, 15)
-    }
-  }
-  const tex = new THREE.CanvasTexture(canvas)
-  tex.colorSpace = THREE.SRGBColorSpace
-  return tex
 }
 
 function TactileMailPod3D({
