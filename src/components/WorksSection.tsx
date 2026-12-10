@@ -5,7 +5,6 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import {
   BEHANCE_PROFILE_URL,
   works,
-  type BrandLogoId,
   type EditorialArtworkPreset,
   type WorkItem,
 } from '../data/works'
@@ -276,52 +275,26 @@ function FolderCoverMedia({ work, uid }: { work: WorkItem; uid: string }) {
 }
 
 /**
- * Optically centered 16x16 monochrome brand mark SVGs inside each folder squircle badge.
- * Wired via `work.brandLogo` in `src/data/works.ts` for easy client/project logo swaps.
+ * Minimal 14x14 diagonal external-link arrow for active Behance case-study folders.
  */
-function FolderBrandLogo({ brand }: { brand: BrandLogoId }) {
-  switch (brand) {
-    case 'nike':
-      return (
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="block">
-          <path d="M21 8.719 7.836 14.303C6.74 14.768 5.818 15 5.075 15c-.836 0-1.445-.295-1.819-.884-.485-.76-.273-1.982.559-3.272.494-.754 1.122-1.446 1.734-2.108-.144.234-1.415 2.349-.025 3.345.275.2.666.298 1.147.298.386 0 .829-.063 1.316-.19L21 8.719Z" />
-        </svg>
-      )
-    case 'tesla':
-      return (
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="block">
-          <path d="M12 5.362 9.549 8.211h-.001l-1.49-2.203C9.247 5.561 10.598 5.362 12 5.362Zm0-1.883c-3.165 0-6.298.589-9 1.662l.495 1.077C5.869 5.302 8.76 4.79 12 4.79c3.24 0 6.131.512 8.505 1.428L21 5.141c-2.702-1.073-5.835-1.662-9-1.662Zm0 2.507c-1.158 0-2.283.141-3.368.393l.916 1.503c.795-.13 1.61-.2 2.452-.2.842 0 1.657.07 2.452.2l.916-1.503A14.31 14.31 0 0 0 12 5.986Zm-8.57 1.33c.887 1.41 2.49 2.311 4.864 2.473.175-.847.742-1.268 1.675-1.351L12 20.521l2.031-12.083c.933.083 1.5.504 1.675 1.351 2.374-.162 3.977-1.063 4.864-2.473-1.915-.792-4.104-1.273-6.539-1.374L12 8.555l-2.031-2.613c-2.435.101-4.624.582-6.539 1.374Z" />
-        </svg>
-      )
-    case 'webflow':
-      return (
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="block">
-          <path d="M21.5 6.5 16.9 18h-4.1l1.9-5.2h-.1C13.2 15.6 10.6 17.4 7.1 18v-3.7s2.3-.1 3.7-1.6H7.1V6.5h4.3v4.4l.1-.1 1.7-4.3h3.4v4.4h.1l1.8-4.4H21.5ZM2.5 6.5h4.1v11.5H2.5V6.5Z" />
-        </svg>
-      )
-    case 'figma':
-      return (
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="block">
-          <path d="M9 3h3v6H9a3 3 0 0 1 0-6Z" />
-          <path d="M12 3h3a3 3 0 0 1 0 6h-3V3Z" />
-          <path d="M9 9h3v6H9a3 3 0 0 1 0-6Z" />
-          <circle cx="15" cy="12" r="3" />
-          <path d="M9 15h3v3a3 3 0 1 1-3-3Z" />
-        </svg>
-      )
-    case 'netflix':
-      return (
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="block">
-          <path d="M6.5 3h3.4l4.2 11.4V3h3.4v18h-3.3L9.9 9.5V21H6.5V3Z" />
-        </svg>
-      )
-    case 'apple':
-      return (
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="block">
-          <path d="M16.37 12.66c-.02-2.06 1.68-3.05 1.76-3.1-0.96-1.4-2.46-1.59-2.99-1.61-1.27-.13-2.49.75-3.13.75-.65 0-1.64-.73-2.7-.71-1.39.02-2.67.81-3.39 2.06-1.45 2.51-.37 6.23 1.04 8.27.69 1 1.51 2.12 2.59 2.08 1.04-.04 1.43-.67 2.69-.67 1.25 0 1.61.67 2.71.65 1.12-.02 1.83-1.02 2.51-2.02.79-1.16 1.12-2.29 1.14-2.35-.03-.01-2.21-.85-2.23-3.35ZM14.32 6.53c.57-.7.96-1.66.85-2.63-.83.03-1.83.55-2.42 1.24-.53.61-.99 1.59-.87 2.53.92.07 1.87-.47 2.44-1.14Z" />
-        </svg>
-      )
-  }
+function FolderExternalArrow() {
+  return (
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 14 14"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className="block"
+    >
+      <path d="M3.5 10.5L10.5 3.5" />
+      <path d="M5 3.5H10.5V9" />
+    </svg>
+  )
 }
 
 /**
@@ -623,7 +596,7 @@ function GlassFolderCard({
                   'inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 8px 16px -6px rgba(20, 20, 18, 0.42)',
               }}
             >
-              <FolderBrandLogo brand={work.brandLogo} />
+              <FolderExternalArrow />
             </span>
             )}
           </>

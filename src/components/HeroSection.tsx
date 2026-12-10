@@ -245,6 +245,7 @@ export function HeroSection() {
 
   return (
     <section
+      id="top"
       ref={heroRef}
       aria-label="Introduction"
       className="relative w-full overflow-visible pt-[40px] pb-[48px] md:pt-[48px] md:pb-[48px] lg:pt-[64px] lg:pb-[80px]"
@@ -292,11 +293,33 @@ export function HeroSection() {
             </h1>
           </div>
 
-          {/* Clean 2-Line Summary Directly Below Headline (32px / 4x8px vertical rhythm) */}
+          {/* Supporting Statement Distinct from Left Console */}
           <p className="mt-[32px] max-w-[540px] text-[14.5px] leading-[1.62] tracking-[-0.01em] text-[#4A4843]">
-            Focused on web applications, scalable design systems, and clear product websites —
-            designed with engineering clarity so every detail ships cleanly from Figma to production.
+            I design thoughtful web interfaces, responsive applications, and scalable design
+            systems with a focus on clarity, usability, and detail.
           </p>
+
+          {/* Subtle Editorial Actions */}
+          <div className="mt-[20px] flex flex-wrap items-center gap-x-6 gap-y-2">
+            <a
+              href="#work"
+              className="group inline-flex items-center gap-1.5 text-[13.5px] font-medium text-[#141412] transition-colors duration-150 hover:text-[#E84133] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E84133]"
+            >
+              <span>Explore selected work</span>
+              <span
+                aria-hidden="true"
+                className="inline-block transition-transform duration-150 group-hover:translate-y-0.5 motion-reduce:transform-none"
+              >
+                ↓
+              </span>
+            </a>
+            <a
+              href="#contact"
+              className="inline-flex items-center gap-1 text-[13.5px] font-medium text-[#141412]/60 transition-colors duration-150 hover:text-[#141412] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E84133]"
+            >
+              <span>Get in touch</span>
+            </a>
+          </div>
         </div>
 
         {/* Sticker Cluster Stage: Staggered Organic Layout on Mobile (< lg), Exact Triangle on Desktop (lg+) */}
