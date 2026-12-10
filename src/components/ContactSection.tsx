@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import * as THREE from 'three'
 import { site } from '../data/projects'
 import { playClick } from '../lib/sfx'
 import { useLanguage } from '../context/LanguageContext'
