@@ -49,8 +49,8 @@ const SCATTERED_DESK_POSES: FolderDeskPose[] = [
   { x: -12, y: 8, rotation: -2.2 }, // 01 Calm Ledger
   { x: 14, y: -14, rotation: 1.8 }, // 02 TarunSoft
   { x: -6, y: 10, rotation: -1.6 }, // 03 Ryanair App Revamp
-  { x: 10, y: 4, rotation: 2.0 }, // 04 Coming soon
-  { x: -10, y: 12, rotation: -1.8 }, // 05 Coming soon
+  { x: 18, y: 12, rotation: -1.6 }, // 04 Dispensary
+  { x: -12, y: 14, rotation: 1.8 }, // 05 Coming soon
 ]
 
 const FLAT_POSE: FolderDeskPose = { x: 0, y: 0, rotation: 0 }
@@ -911,7 +911,7 @@ export function WorksSection() {
       </div>
 
       {/* Compact, Jewel-Like Frosted Glass Folder Grid (centered on phones, flush-left sm+/desktop) */}
-      <div className="grid grid-cols-1 justify-items-center gap-x-[24px] gap-y-[48px] overflow-visible sm:grid-cols-6 sm:gap-y-[56px] lg:gap-x-[48px]">
+      <div className="grid grid-cols-1 justify-items-center gap-x-[24px] gap-y-[64px] overflow-visible sm:grid-cols-6 sm:gap-y-[84px] lg:gap-x-[48px] lg:gap-y-[96px]">
         {works.map((work, idx) => (
           <GlassFolderCard
             key={work.id}

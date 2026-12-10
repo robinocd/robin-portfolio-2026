@@ -25,7 +25,7 @@ export interface WorkItem {
 
 export const BEHANCE_PROFILE_URL = 'https://www.behance.net/robinranau2b4d'
 
-export const PUBLISHED_WORKS_COUNT = 3
+export const PUBLISHED_WORKS_COUNT = 4
 
 export const works: WorkItem[] = [
   {
@@ -68,17 +68,17 @@ export const works: WorkItem[] = [
     behanceUrl: 'https://www.behance.net/gallery/254063025/Ryanair-App-Revamp',
   },
   {
-    id: 'coming-soon-1',
-    index: '',
-    title: 'Coming soon',
-    scope: 'In progress',
-    discipline: 'In progress',
-    shortLabel: 'In progress',
-    year: '',
-    variant: 'light',
-    artworkPreset: 'oxide-alabaster',
-    previewImage: '/works/coming-soon.jpg',
-    comingSoon: true,
+    id: 'dispensary',
+    index: '04',
+    title: 'Dispensary',
+    scope: 'Interactive 3D Spatial Web App',
+    discipline: 'Interactive 3D Web App',
+    shortLabel: 'Spatial 3D · Web App',
+    year: '2026',
+    variant: 'dark',
+    artworkPreset: 'crimson-slate',
+    previewImage: '/works/dispensary.png',
+    behanceUrl: 'https://dispensary01.vercel.app',
   },
   {
     id: 'coming-soon-2',

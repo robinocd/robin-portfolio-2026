@@ -154,6 +154,7 @@ export const translations: Record<Language, TranslationSchema> = {
           scope: 'Fintech Landing Page',
           shortLabel: 'Fintech Landing',
         },
+        'dispensary': { title: 'Dispensary', scope: 'Interactive 3D Spatial Web App', shortLabel: 'Spatial 3D · Web App' },
         'ryanair-app-revamp': {
           title: 'Ryanair App Revamp',
           scope: 'Mobile App Revamp',
