@@ -210,7 +210,7 @@ export const translations: Record<Language, TranslationSchema> = {
       },
     },
     playground: {
-      headingMain: 'Studio',
+      headingMain: 'Playground',
       headingItalic: '',
       subtitle: 'Tactile micro-interactions, mechanical controls, and interface studies.',
       resetLabel: 'Reset',

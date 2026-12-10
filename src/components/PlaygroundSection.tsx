@@ -1057,7 +1057,7 @@ export function PlaygroundSection() {
                     Edition 26
                   </div>
                   <div className="mt-[4px] text-[17px] font-semibold leading-[1.12] tracking-[-0.03em] text-[#141412]">
-                    Studio
+                    Playground
                     <span className="block text-[17px] font-normal tracking-[-0.02em] text-[#141412]/82">
                       Pass
                     </span>
