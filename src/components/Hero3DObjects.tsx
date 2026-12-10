@@ -320,7 +320,7 @@ export function Hero3DObjects() {
     renderer.domElement.style.display = 'block'
     renderer.domElement.style.width = '100%'
     renderer.domElement.style.height = '100%'
-    renderer.domElement.style.touchAction = 'none'
+    renderer.domElement.style.touchAction = 'pan-y'
     container.appendChild(renderer.domElement)
 
     // Studio IBL environment for crisp acrylic highlights without washing out matte surfaces
@@ -1121,6 +1121,7 @@ export function Hero3DObjects() {
   return (
     <div
       ref={containerRef}
+      style={{ touchAction: 'pan-y' }}
       aria-label="Interactive 3D tactile companion puck and mechanical keycap"
       className="relative mt-[12px] h-[276px] w-full shrink-0 select-none overflow-visible sm:h-[308px] lg:mt-[-20px] lg:h-[420px] lg:w-[404px] xl:w-[440px]"
     />

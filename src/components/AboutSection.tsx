@@ -588,7 +588,7 @@ export function AboutSection() {
 
         {/* RIGHT COLUMN (5 cols) — INTERACTIVE FLIPPABLE FROSTED GLASS STUDIO ID PASS */}
         <div className="flex flex-col items-center overflow-visible lg:col-span-5 lg:mt-[8px] lg:items-end">
-          <div className="mx-auto w-full max-w-[320px] overflow-visible lg:mr-0 lg:ml-auto">
+          <div className="mx-auto w-full max-w-[272px] overflow-visible sm:max-w-[320px] lg:mr-0 lg:ml-auto">
             {/* Layer 1: Plain Outer GSAP Draggable Host (NO perspective, NO preserve-3d -> zero drift) */}
             <div
               ref={passDragRef}
@@ -609,7 +609,7 @@ export function AboutSection() {
                 }
               }}
               className="touch-draggable group/pass relative w-full overflow-visible [@media(pointer:fine)]:cursor-grab [@media(pointer:fine)]:active:cursor-grabbing focus-visible:outline-signal"
-              style={{ willChange: 'transform', touchAction: 'none' }}
+              style={{ willChange: 'transform', touchAction: 'pan-y' }}
             >
               {/* Layer 2: 3D Perspective Stage */}
               <div
