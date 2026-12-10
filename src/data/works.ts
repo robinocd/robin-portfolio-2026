@@ -38,7 +38,7 @@ export const works: WorkItem[] = [
     year: '2026',
     variant: 'light',
     artworkPreset: 'oxide-alabaster',
-    previewImage: '/works/calm-ledger.jpg',
+    previewImage: '/works/calm-ledger.png',
     behanceUrl: 'https://www.behance.net/gallery/253383869/Calm-Ledger-Personal-Finance-Web-App',
   },
   {
@@ -51,7 +51,7 @@ export const works: WorkItem[] = [
     year: '2026',
     variant: 'dark',
     artworkPreset: 'vermilion-mist',
-    previewImage: '/works/tarunsoft.jpg',
+    previewImage: '/works/tarunsoft.png',
     behanceUrl: 'https://www.behance.net/gallery/251226923/Tarunsoft-Minimalist-Fintech-Landing-Page-UIUX',
   },
   {
@@ -64,7 +64,7 @@ export const works: WorkItem[] = [
     year: '2026',
     variant: 'light',
     artworkPreset: 'graphite-coral',
-    previewImage: '/works/ryanair-app-revamp.jpg',
+    previewImage: '/works/ryanair-app-revamp.png',
     behanceUrl: 'https://www.behance.net/gallery/254063025/Ryanair-App-Revamp',
   },
   {

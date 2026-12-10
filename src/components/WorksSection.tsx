@@ -270,7 +270,7 @@ function FolderCoverMedia({ work, uid }: { work: WorkItem; uid: string }) {
           imageExistsCache.set(work.previewImage, false)
           setHasRealImage(false)
         }}
-        className="pointer-events-none block h-full w-full object-cover object-top select-none"
+        className="pointer-events-none block h-full w-full object-cover object-top select-none" style={{ transform: "translateZ(0)", filter: "blur(0.35px)" }}
       />
     )
   }
@@ -449,7 +449,7 @@ function GlassFolderCard({
 
         {/* Primary Project Cover Sheet */}
         <div
-          className="absolute inset-0 top-[4.5%] overflow-hidden rounded-[14px] transition-transform duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-[32px] group-hover:scale-[1.03]"
+          className="absolute inset-0 top-[4.5%] overflow-hidden rounded-[14px] transition-transform duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-[26px]"
           style={{
             willChange: 'transform',
             boxShadow: isDark
