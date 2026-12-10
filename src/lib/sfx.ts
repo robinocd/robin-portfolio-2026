@@ -653,3 +653,157 @@ export function stopBowDraw(playReleaseTwang = true, stretchPx?: number) {
     }
   }
 }
+
+/**
+ * Warm, expressive character chirps & formant-filtered pops for Companion Puck moods.
+ */
+export function playPuckExpressionSound(
+  mood: 'happy' | 'wink' | 'sparkle',
+  comboIndex = 0
+) {
+  if (!sfxEnabled) return
+  try {
+    const ctx = getOrCreateContext()
+    if (!ctx) return
+
+    const now = ctx.currentTime
+    const pitchScale = 1 + ((comboIndex % 4) * 0.04)
+
+    const chirpVoice = (
+      fStart: number,
+      fEnd: number,
+      delay: number,
+      dur: number,
+      formantHz: number,
+      peakGain: number
+    ) => {
+      const t0 = now + delay
+      const osc = ctx.createOscillator()
+      // Triangle with soft lowpass gives a warm tactile pocket-toy timbre (no harsh buzz)
+      osc.type = 'triangle'
+      osc.frequency.setValueAtTime(fStart * pitchScale, t0)
+      osc.frequency.exponentialRampToValueAtTime(
+        Math.max(55, fEnd * pitchScale),
+        t0 + dur
+      )
+
+      const formant = ctx.createBiquadFilter()
+      formant.type = 'bandpass'
+      formant.frequency.setValueAtTime(formantHz * pitchScale, t0)
+      formant.Q.value = 2.6
+
+      const warmShelf = ctx.createBiquadFilter()
+      warmShelf.type = 'lowpass'
+      warmShelf.frequency.setValueAtTime(2400, t0)
+
+      const gain = ctx.createGain()
+      gain.gain.setValueAtTime(0.0004, t0)
+      gain.gain.linearRampToValueAtTime(peakGain, t0 + Math.min(0.016, dur * 0.28))
+      gain.gain.exponentialRampToValueAtTime(0.0004, t0 + dur)
+
+      osc.connect(formant)
+      formant.connect(warmShelf)
+      warmShelf.connect(gain)
+      gain.connect(ctx.destination)
+
+      osc.start(t0)
+      osc.stop(t0 + dur + 0.012)
+    }
+
+    if (mood === 'happy') {
+      // Playful two-step happy squeak-chirp ("bweep-woo!")
+      chirpVoice(390, 560, 0.0, 0.062, 1180, 0.095)
+      chirpVoice(540, 820, 0.055, 0.088, 1460, 0.105)
+    } else if (mood === 'wink') {
+      // Cheeky quick double-wink ("whip-blip")
+      chirpVoice(460, 680, 0.0, 0.045, 1320, 0.088)
+      chirpVoice(640, 410, 0.048, 0.058, 1050, 0.078)
+    } else {
+      // Bubbly star-sparkle trill
+      chirpVoice(440, 620, 0.0, 0.052, 1250, 0.082)
+      chirpVoice(620, 880, 0.045, 0.058, 1520, 0.088)
+      chirpVoice(840, 1120, 0.092, 0.082, 1780, 0.092)
+    }
+  } catch {
+    // Ignore audio context restrictions gracefully
+  }
+}
+
+/**
+ * Crisp tactile switch press with subtle spring hum & playful double-pop release.
+ */
+export function playKeycapSpringSound(phase: 'press' | 'release') {
+  if (!sfxEnabled) return
+  try {
+    const ctx = getOrCreateContext()
+    if (!ctx) return
+
+    const now = ctx.currentTime
+
+    if (phase === 'press') {
+      playClick('tick')
+
+      // Warm damped switch housing thock
+      const thock = ctx.createOscillator()
+      thock.type = 'sine'
+      thock.frequency.setValueAtTime(165, now)
+      thock.frequency.exponentialRampToValueAtTime(62, now + 0.042)
+
+      const lp = ctx.createBiquadFilter()
+      lp.type = 'lowpass'
+      lp.frequency.setValueAtTime(520, now)
+
+      const gain = ctx.createGain()
+      gain.gain.setValueAtTime(0.0005, now)
+      gain.gain.linearRampToValueAtTime(0.085, now + 0.004)
+      gain.gain.exponentialRampToValueAtTime(0.0005, now + 0.045)
+
+      thock.connect(lp)
+      lp.connect(gain)
+      gain.connect(ctx.destination)
+
+      thock.start(now)
+      thock.stop(now + 0.05)
+    } else {
+      // Playful two-stage spring-pop when the clear keycap snaps back
+      const pop1 = ctx.createOscillator()
+      pop1.type = 'triangle'
+      pop1.frequency.setValueAtTime(220, now)
+      pop1.frequency.exponentialRampToValueAtTime(490, now + 0.055)
+
+      const f1 = ctx.createBiquadFilter()
+      f1.type = 'bandpass'
+      f1.frequency.setValueAtTime(980, now)
+      f1.Q.value = 2.0
+
+      const g1 = ctx.createGain()
+      g1.gain.setValueAtTime(0.0005, now)
+      g1.gain.linearRampToValueAtTime(0.075, now + 0.008)
+      g1.gain.exponentialRampToValueAtTime(0.0005, now + 0.062)
+
+      pop1.connect(f1)
+      f1.connect(g1)
+      g1.connect(ctx.destination)
+      pop1.start(now)
+      pop1.stop(now + 0.068)
+
+      // Tiny rebound pop right after
+      const pop2 = ctx.createOscillator()
+      pop2.type = 'sine'
+      pop2.frequency.setValueAtTime(340, now + 0.055)
+      pop2.frequency.exponentialRampToValueAtTime(580, now + 0.105)
+
+      const g2 = ctx.createGain()
+      g2.gain.setValueAtTime(0.0004, now + 0.055)
+      g2.gain.linearRampToValueAtTime(0.052, now + 0.065)
+      g2.gain.exponentialRampToValueAtTime(0.0004, now + 0.115)
+
+      pop2.connect(g2)
+      g2.connect(ctx.destination)
+      pop2.start(now + 0.055)
+      pop2.stop(now + 0.12)
+    }
+  } catch {
+    // Ignore audio context restrictions gracefully
+  }
+}

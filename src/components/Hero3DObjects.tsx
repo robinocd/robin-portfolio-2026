@@ -2,11 +2,11 @@ import { useEffect, useRef } from 'react'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
-import { playClick } from '../lib/sfx'
+import { playKeycapSpringSound, playPuckExpressionSound } from '../lib/sfx'
 
 type PuckMood = 'normal' | 'happy' | 'wink' | 'sparkle'
 
-const MOOD_CYCLE: PuckMood[] = ['happy', 'wink', 'sparkle']
+const MOOD_CYCLE: ('happy' | 'wink' | 'sparkle')[] = ['happy', 'wink', 'sparkle']
 
 function drawDotMatrixFace(
   ctx: CanvasRenderingContext2D,
@@ -900,7 +900,7 @@ export function Hero3DObjects() {
       if (hit === 'keycap') {
         keyPressed = true
         keyLedFlash = 1.0
-        playClick('tick')
+        playKeycapSpringSound('press')
       }
     }
 
@@ -913,10 +913,14 @@ export function Hero3DObjects() {
       }
 
       if (target === 'keycap') {
+        if (keyPressed) {
+          playKeycapSpringSound('release')
+        }
         keyPressed = false
       } else if (target === 'puck' && !dragMoved) {
-        playClick('tick')
-        puckMood = MOOD_CYCLE[puckMoodIdx % MOOD_CYCLE.length]
+        const nextMood = MOOD_CYCLE[puckMoodIdx % MOOD_CYCLE.length]
+        playPuckExpressionSound(nextMood, puckMoodIdx)
+        puckMood = nextMood
         puckMoodIdx += 1
         puckMoodUntil = performance.now() + 1200
         puckEarPress = 1.0
