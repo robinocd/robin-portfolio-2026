@@ -165,7 +165,7 @@ export function AboutSection() {
     const sheenEl = sheenRef.current
     if (!sectionEl) return
 
-    const canDrag = typeof window !== 'undefined'
+    const canDrag = typeof window !== 'undefined' && window.innerWidth >= 1024 && window.matchMedia('(pointer: fine)').matches
     isDesktopDraggableRef.current = canDrag
     const cleanups: (() => void)[] = []
 
@@ -608,7 +608,7 @@ export function AboutSection() {
                   triggerFlip()
                 }
               }}
-              className="touch-draggable group/pass relative w-full overflow-visible [@media(pointer:fine)]:cursor-grab [@media(pointer:fine)]:active:cursor-grabbing focus-visible:outline-signal"
+              className="group/pass relative w-full overflow-visible lg:touch-draggable [@media(pointer:fine)]:cursor-grab [@media(pointer:fine)]:active:cursor-grabbing focus-visible:outline-signal"
               style={{ willChange: 'transform', touchAction: 'pan-y' }}
             >
               {/* Layer 2: 3D Perspective Stage */}
