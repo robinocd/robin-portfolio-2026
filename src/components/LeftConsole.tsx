@@ -13,73 +13,79 @@ interface LeftConsoleProps {
 
 /** Mathematically balanced Swiss architectural "R" monogram (26x26). */
 function Monogram() {
+  // Borderless symbolic "R" mark sitting directly on the red console panel
   return (
     <svg
-      width="26"
-      height="26"
-      viewBox="0 0 28 28"
+      viewBox="0 0 64 64"
       fill="none"
-      xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
-      className="shrink-0"
+      className="h-[30px] w-[30px] shrink-0 select-none"
     >
-      <rect x="4" y="4" width="4.5" height="20" rx="1" fill="#FAF8F2" />
-      <path
-        d="M11 4H17.5C21.09 4 24 6.69 24 10C24 13.31 21.09 16 17.5 16H11V12H17.2C18.75 12 19.8 11.15 19.8 10C19.8 8.85 18.75 8 17.2 8H11V4Z"
-        fill="#FAF8F2"
-      />
-      <path d="M13 17.6H18.1L24 24H18.8L13 17.6Z" fill="#FAF8F2" />
+      <defs>
+        <linearGradient id="leftMarkFillGrad" x1="18" y1="14" x2="48" y2="50" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FFFFFF" />
+          <stop offset="68%" stopColor="#FAF8F2" />
+          <stop offset="100%" stopColor="#ECE7DC" />
+        </linearGradient>
+
+        <filter id="leftMarkShadow" x="-20%" y="-20%" width="145%" height="150%">
+          <feDropShadow dx="0" dy="1.8" stdDeviation="1.6" floodColor="#7A160E" floodOpacity="0.38" />
+        </filter>
+      </defs>
+
+      <g filter="url(#leftMarkShadow)">
+        <rect
+          x="17.5"
+          y="15.5"
+          width="4.4"
+          height="33"
+          rx="2.2"
+          fill="url(#leftMarkFillGrad)"
+        />
+
+        <circle
+          cx="33.5"
+          cy="24.5"
+          r="8.8"
+          stroke="url(#leftMarkFillGrad)"
+          strokeWidth="4.2"
+        />
+
+        <circle cx="33.5" cy="24.5" r="2.1" fill="#E84133" />
+
+        <path
+          d="M 33.5 33.3 L 45.2 48.2"
+          stroke="url(#leftMarkFillGrad)"
+          strokeWidth="4.4"
+          strokeLinecap="round"
+        />
+      </g>
     </svg>
   )
 }
 
 export function LeftConsole({ onGoHome }: LeftConsoleProps) {
-  const { t } = useLanguage()
   const asideRef = useRef<HTMLElement>(null)
-  const copyTimerRef = useRef<number | null>(null)
   const [emailCopied, setEmailCopied] = useState(false)
+  const { t } = useLanguage()
 
   useEffect(() => {
-    return () => {
-      if (copyTimerRef.current !== null) {
-        window.clearTimeout(copyTimerRef.current)
-      }
-    }
-  }, [])
+    if (!emailCopied) return
+    const timer = window.setTimeout(() => setEmailCopied(false), 3000)
+    return () => window.clearTimeout(timer)
+  }, [emailCopied])
 
-  const handleEmailClick = () => {
-    playClick('tick')
-
-    const copyFallback = () => {
+  const handleEmailClick = async () => {
+    playClick('stamp')
+    const email = site.email
+    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
       try {
-        const textarea = document.createElement('textarea')
-        textarea.value = site.email
-        textarea.setAttribute('readonly', '')
-        textarea.style.position = 'fixed'
-        textarea.style.opacity = '0'
-        document.body.appendChild(textarea)
-        textarea.select()
-        document.execCommand('copy')
-        document.body.removeChild(textarea)
+        await navigator.clipboard.writeText(email)
       } catch {
-        // Ignore clipboard errors when unavailable; mailto link still fires natively
+        // Ignore clipboard errors safely
       }
     }
-
-    if (navigator.clipboard?.writeText) {
-      navigator.clipboard.writeText(site.email).catch(copyFallback)
-    } else {
-      copyFallback()
-    }
-
     setEmailCopied(true)
-    if (copyTimerRef.current !== null) {
-      window.clearTimeout(copyTimerRef.current)
-    }
-    copyTimerRef.current = window.setTimeout(() => {
-      setEmailCopied(false)
-      copyTimerRef.current = null
-    }, 2400)
   }
 
   return (

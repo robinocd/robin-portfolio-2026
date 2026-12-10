@@ -1,3 +1,4 @@
+import { playClick } from '../lib/sfx'
 import { useEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { useLanguage } from '../context/LanguageContext'
@@ -98,24 +99,29 @@ export function HeroSection() {
           </p>
 
           {/* Subtle Editorial Actions */}
-          <div className="mt-[20px] flex flex-wrap items-center gap-x-6 gap-y-2">
-            <a
-              href="#work"
-              className="group inline-flex items-center gap-1.5 text-[13.5px] font-medium text-[#141412] transition-colors duration-150 hover:text-[#E84133] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E84133]"
-            >
-              <span>{t.hero.primaryCta}</span>
-              <span
-                aria-hidden="true"
-                className="inline-block transition-transform duration-150 group-hover:translate-y-0.5 motion-reduce:transform-none"
-              >
-                ↓
-              </span>
-            </a>
+          <div className="mt-8 flex flex-wrap items-center gap-5">
             <a
               href="#contact"
-              className="inline-flex items-center gap-1 text-[13.5px] font-medium text-[#141412]/60 transition-colors duration-150 hover:text-[#141412] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E84133]"
+              onClick={() => {
+                try {
+                  playClick('tick')
+                } catch {
+                  // Respect audio state safely if unavailable
+                }
+              }}
+              className="group inline-flex select-none rounded-[18px] p-[5px] transition-all duration-150 [background:linear-gradient(180deg,#E2E0D8_0%,#ECEAE3_100%)] [box-shadow:inset_0_1.5px_3px_rgba(20,20,18,0.12),0_1px_0_rgba(255,255,255,0.92)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E84133]"
             >
-              <span>{t.hero.secondaryCta}</span>
+              <span
+                className="inline-flex items-center gap-2.5 rounded-[13px] border border-[#141412]/[0.16] px-6 py-[11px] text-[14.5px] font-semibold tracking-[-0.02em] text-[#1D1D1B] transition-all duration-150 ease-out [background:linear-gradient(180deg,#F1F0EB_0%,#FAF9F6_46%,#FFFFFF_100%)] [box-shadow:inset_0_0_0_1.5px_rgba(255,255,255,0.96),inset_0_1px_2px_rgba(255,255,255,1),0_2px_3px_rgba(20,20,18,0.14),0_5px_10px_rgba(20,20,18,0.07)] group-hover:border-[#141412]/[0.22] group-hover:[background:linear-gradient(180deg,#F4F3EE_0%,#FCFCFA_46%,#FFFFFF_100%)] group-active:translate-y-[1px] group-active:scale-[0.992] group-active:border-[#141412]/[0.18] group-active:[background:linear-gradient(180deg,#DDDBD4_0%,#ECEAE4_48%,#F9F8F5_100%)] group-active:[box-shadow:inset_0_2.5px_5px_rgba(20,20,18,0.17),inset_0_0_0_1.5px_rgba(255,255,255,0.72),0_1px_1px_rgba(20,20,18,0.08)]"
+              >
+                <span>{t.hero.secondaryCta}</span>
+                <span
+                  aria-hidden="true"
+                  className="font-mono text-[12.5px] text-[#141412]/60 transition-transform duration-150 group-hover:translate-x-[2px]"
+                >
+                  →
+                </span>
+              </span>
             </a>
           </div>
         </div>
