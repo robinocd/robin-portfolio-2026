@@ -1,4 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
+import * as THREE from 'three'
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { site } from '../data/projects'
 import { playClick } from '../lib/sfx'
 import { useLanguage } from '../context/LanguageContext'
@@ -85,6 +88,113 @@ function RobinMonogramIcon() {
   )
 }
 
+function createPodSurfaceTexture(baseHex: string, grainAlpha = 0.045): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas')
+  canvas.width = 256
+  canvas.height = 256
+  const ctx = canvas.getContext('2d')
+  if (ctx) {
+    ctx.fillStyle = baseHex
+    ctx.fillRect(0, 0, 256, 256)
+    const img = ctx.getImageData(0, 0, 256, 256)
+    const d = img.data
+    for (let i = 0; i < d.length; i += 4) {
+      const delta = (Math.random() - 0.5) * 255 * grainAlpha
+      d[i] = Math.max(0, Math.min(255, d[i] + delta))
+      d[i + 1] = Math.max(0, Math.min(255, d[i + 1] + delta))
+      d[i + 2] = Math.max(0, Math.min(255, d[i + 2] + delta))
+    }
+    ctx.putImageData(img, 0, 0)
+  }
+  const tex = new THREE.CanvasTexture(canvas)
+  tex.wrapS = THREE.RepeatWrapping
+  tex.wrapT = THREE.RepeatWrapping
+  tex.repeat.set(2, 2)
+  tex.colorSpace = THREE.SRGBColorSpace
+  return tex
+}
+
+function createMailScreenTexture(copied: boolean): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas')
+  canvas.width = 256
+  canvas.height = 256
+  const ctx = canvas.getContext('2d')
+  if (ctx) {
+    const grad = ctx.createRadialGradient(92, 62, 10, 128, 128, 136)
+    grad.addColorStop(0.0, '#2C2C29')
+    grad.addColorStop(0.62, '#151513')
+    grad.addColorStop(1.0, '#0B0B0A')
+    ctx.fillStyle = grad
+    ctx.fillRect(0, 0, 256, 256)
+
+    // Subtle glass reflection arc
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.08)'
+    ctx.beginPath()
+    ctx.ellipse(128, 36, 78, 22, 0, 0, Math.PI * 2)
+    ctx.fill()
+
+    if (copied) {
+      ctx.fillStyle = '#4ADE80'
+      const checkDots = [
+        [56, 136], [76, 156], [96, 176],
+        [116, 156], [136, 136], [156, 116], [176, 96],
+      ]
+      for (const [cx, cy] of checkDots) {
+        ctx.fillRect(cx - 8, cy - 8, 16, 16)
+      }
+    } else {
+      ctx.fillStyle = '#F7F6F2'
+      const envelopeDots = [
+        // Top row
+        [58, 76], [86, 76], [114, 76], [142, 76], [170, 76], [198, 76],
+        // Bottom row
+        [58, 180], [86, 180], [114, 180], [142, 180], [170, 180], [198, 180],
+        // Left & right edges
+        [58, 102], [58, 128], [58, 154],
+        [198, 102], [198, 128], [198, 154],
+        // Flap V
+        [86, 102], [114, 128], [142, 128], [170, 102],
+      ]
+      for (const [ex, ey] of envelopeDots) {
+        ctx.fillRect(ex - 7, ey - 7, 14, 14)
+      }
+    }
+  }
+  const tex = new THREE.CanvasTexture(canvas)
+  tex.colorSpace = THREE.SRGBColorSpace
+  return tex
+}
+
+function createArrowCapTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas')
+  canvas.width = 256
+  canvas.height = 256
+  const ctx = canvas.getContext('2d')
+  if (ctx) {
+    const grad = ctx.createLinearGradient(0, 0, 256, 256)
+    grad.addColorStop(0.0, '#FFFFFF')
+    grad.addColorStop(0.55, '#FCF3EE')
+    grad.addColorStop(1.0, '#FAD6C6')
+    ctx.fillStyle = grad
+    ctx.fillRect(0, 0, 256, 256)
+
+    // Dot-matrix up arrow in center
+    ctx.fillStyle = '#1D1D1A'
+    const arrowDots = [
+      [128, 62],
+      [104, 86], [152, 86],
+      [80, 110], [176, 110],
+      [128, 86], [128, 110], [128, 134], [128, 158], [128, 182],
+    ]
+    for (const [ax, ay] of arrowDots) {
+      ctx.fillRect(ax - 7.5, ay - 7.5, 15, 15)
+    }
+  }
+  const tex = new THREE.CanvasTexture(canvas)
+  tex.colorSpace = THREE.SRGBColorSpace
+  return tex
+}
+
 function TactileMailPod3D({
   copied,
   onClick,
@@ -96,7 +206,6 @@ function TactileMailPod3D({
   ariaLabel: string
   title: string
 }) {
-  // Inspired directly by the Hero's circular matte-white 3D pod with recessed black pixel screen
   return (
     <button
       type="button"
@@ -105,33 +214,37 @@ function TactileMailPod3D({
       title={title}
       className="group relative cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E84133]"
       style={{
-        animation: 'contactPodFloatA 6.5s ease-in-out infinite',
+        animation: 'contactPodFloatA 6.4s ease-in-out infinite',
       }}
     >
-      {/* Soft grounded shadow on dotted canvas */}
+      {/* Soft grounded cast shadow beneath the white hardware pod */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-3 left-1/2 h-4 w-[66px] -translate-x-1/2 rounded-full bg-[#141412]/[0.18] blur-[7px] transition-all duration-200 group-hover:w-[70px] group-hover:bg-[#141412]/[0.13] group-active:w-[60px] group-active:bg-[#141412]/[0.24]"
+        className="pointer-events-none absolute -bottom-3 left-1/2 h-4 w-[68px] -translate-x-1/2 rounded-full bg-[#141412]/[0.20] blur-[7px] transition-all duration-200 group-hover:w-[74px] group-hover:bg-[#141412]/[0.14] group-active:w-[62px]"
       />
 
-      {/* 3D Matte White Hardware Sphere-Pod */}
+      {/* Outer white rounded hardware shell */}
       <span
-        className="relative flex h-[78px] w-[78px] -rotate-[7deg] items-center justify-center rounded-full border border-[#141412]/[0.1] transition-all duration-200 ease-out group-hover:-translate-y-1 group-hover:-rotate-[4deg] group-active:translate-y-[2px] group-active:scale-[0.95]"
+        className="relative flex h-[76px] w-[76px] -rotate-[7deg] items-center justify-center rounded-[26px] border border-[#141412]/12 transition-all duration-200 ease-out group-hover:-translate-y-1 group-hover:-rotate-[4deg] group-active:translate-y-[2px] group-active:scale-[0.95]"
         style={{
           background:
-            'radial-gradient(circle at 34% 24%, #FFFFFF 0%, #F7F6F2 48%, #E4E1D8 82%, #D1CEC4 100%)',
+            'linear-gradient(155deg, #FFFFFF 0%, #F5F3EC 58%, #E5E0D4 100%)',
           boxShadow:
-            'inset 0 2px 3px rgba(255,255,255,0.98), inset 0 -6px 10px rgba(20,20,18,0.14), 0 10px 22px rgba(20,20,18,0.12), 0 2px 4px rgba(20,20,18,0.08)',
+            'inset 0 1.5px 1px rgba(255,255,255,0.95), inset 0 -4px 6px rgba(20,20,18,0.12), 0 6px 0 #D8D2C5, 0 12px 22px rgba(20,20,18,0.18)',
         }}
       >
-        {/* Two subtle coral-red hardware rim accents (echoing Hero pod ears) */}
+        {/* Subtle micro-dots around circular bezel */}
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute top-[6px] left-[13px] h-[5px] w-[14px] -rotate-[32deg] rounded-full bg-gradient-to-b from-[#F56A48] to-[#E84133] opacity-90 shadow-[inset_0_1px_1px_rgba(255,255,255,0.45)]"
+          className="pointer-events-none absolute top-[6px] left-1/2 h-[3px] w-[3px] -translate-x-1/2 rounded-full bg-[#141412]/25"
         />
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute top-[6px] right-[13px] h-[5px] w-[14px] rotate-[32deg] rounded-full bg-gradient-to-b from-[#F56A48] to-[#E84133] opacity-90 shadow-[inset_0_1px_1px_rgba(255,255,255,0.45)]"
+          className="pointer-events-none absolute top-1/2 left-[6px] h-[3px] w-[3px] -translate-y-1/2 rounded-full bg-[#141412]/25"
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute top-1/2 right-[6px] h-[3px] w-[3px] -translate-y-1/2 rounded-full bg-[#141412]/25"
         />
 
         {/* Recessed glossy obsidian circular screen */}
