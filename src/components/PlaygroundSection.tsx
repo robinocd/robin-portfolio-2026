@@ -28,6 +28,7 @@ import {
   undockFromRedPanel,
 } from '../utils/redPanelDock'
 import { attachTouchCaptureGuard } from '../utils/touchDrag'
+import { useLanguage } from '../context/LanguageContext'
 
 gsap.registerPlugin(Draggable)
 
@@ -108,6 +109,7 @@ function DrumDigit({ value }: { value: number }) {
  * stamp, flippable type specimen card, rotary dial cap, SW-01 detent switch, and knurled 01 weight.
  */
 export function PlaygroundSection() {
+  const { lang, t } = useLanguage()
   const sectionRef = useRef<HTMLElement>(null)
   const sandboxRef = useRef<HTMLDivElement>(null)
   const pouchRef = useRef<HTMLButtonElement>(null)
@@ -835,9 +837,7 @@ export function PlaygroundSection() {
       {/* Minimal Header matching WorksSection + Reset control */}
       <div className="mb-[36px] flex flex-wrap items-baseline justify-between gap-[24px]">
         <h2 className="leading-[1.06] text-[#141412]">
-          <span className="text-[32px] font-semibold tracking-[-0.03em] sm:text-[36px]">
-            Playground
-          </span>
+          <span className="text-[32px] font-semibold tracking-[-0.03em] sm:text-[36px]">{t.playground.headingMain}</span>
           <sup
             className="ml-[6px] align-super text-[11px] font-normal tracking-[0.02em] tnum"
             style={{ color: 'rgba(20, 20, 18, 0.42)' }}
@@ -857,7 +857,7 @@ export function PlaygroundSection() {
               : 'pointer-events-none opacity-0'
           }`}
         >
-          Reset
+          {t.playground.resetLabel}
         </button>
       </div>
 
@@ -883,9 +883,7 @@ export function PlaygroundSection() {
               }}
             >
               <span className="mb-[6px] size-[2.5px] rounded-full bg-signal/80" />
-              <span className="border-y border-signal/45 px-[5px] py-[3px] text-[10px] font-semibold leading-none tracking-[0.02em]">
-                Approved
-              </span>
+              <span className="border-y border-signal/45 px-[5px] py-[3px] text-[10px] font-semibold leading-none tracking-[0.02em]">{lang === 'ja' ? '承認済' : 'Approved'}</span>
               <span className="mt-[6px] size-[2.5px] rounded-full bg-signal/80" />
             </div>
           </div>
@@ -930,7 +928,7 @@ export function PlaygroundSection() {
                   title="Zero counter"
                   className="rounded-[4px] bg-[#141412]/[0.07] px-[6px] py-[1.5px] text-[9px] font-medium tracking-[-0.005em] text-[#141412]/60 transition-colors duration-150 hover:bg-[#141412]/[0.14] hover:text-[#141412]"
                 >
-                  Rst
+                  {lang === "ja" ? "戻す" : "Rst"}
                 </button>
               </div>
 
@@ -973,9 +971,7 @@ export function PlaygroundSection() {
                       'inset 0 1px 0 rgba(255, 255, 255, 0.34), inset 0 -1px 2px rgba(120, 22, 14, 0.35), 0 2.5px 0 #9E2318',
                   }}
                 >
-                  <span className="text-[10.5px] font-medium tracking-[-0.005em] text-[#FAF8F2]/92">
-                    Step
-                  </span>
+                  <span className="text-[10.5px] font-medium tracking-[-0.005em] text-[#FAF8F2]/92">{lang === 'ja' ? '押す' : 'Step'}</span>
                   <span
                     aria-hidden="true"
                     className="size-[7px] rounded-full"
@@ -985,7 +981,7 @@ export function PlaygroundSection() {
                     }}
                   />
                   <span className="text-[11px] font-semibold tracking-[0.01em] text-[#FAF8F2] tnum">
-                    +1
+                    {lang === "ja" ? "+1" : "+1"}
                   </span>
                 </button>
               </div>
@@ -1070,7 +1066,7 @@ export function PlaygroundSection() {
 
                 <div className="flex items-end justify-between border-t border-[#141412]/[0.09] pt-[8px]">
                   <div className="flex flex-col text-[8.5px] leading-[1.35] text-[#141412]/50 tnum">
-                    <span>Bangladesh</span>
+                    <span>{t.playground.tagOrigin}</span>
                     <span>2026</span>
                   </div>
                   <svg width="31" height="13" viewBox="0 0 31 13" fill="currentColor" aria-hidden="true" className="block text-[#141412]/68">
@@ -1112,9 +1108,7 @@ export function PlaygroundSection() {
                 }}
               >
                 <span aria-hidden="true" className="absolute top-[11px] size-[4px] rounded-full bg-signal" />
-                <span className="text-[10px] font-medium tracking-[0.01em] text-[#FAF8F2]/86">
-                  Approved
-                </span>
+                <span className="text-[10px] font-medium tracking-[0.01em] text-[#FAF8F2]/86">{lang === 'ja' ? '承認済' : 'Approved'}</span>
                 <span aria-hidden="true" className="absolute bottom-[13px] h-[1px] w-[14px] rounded-full bg-[#FAF8F2]/20" />
               </div>
             </div>
@@ -1257,7 +1251,7 @@ export function PlaygroundSection() {
             >
               <div className="flex items-center justify-between px-[1px]">
                 <span className="text-[9.5px] font-medium tracking-[-0.005em] text-[#141412]/62">
-                  Switch 01
+                  {lang === "ja" ? "スイッチ 01" : "Switch 01"}
                 </span>
                 <span
                   aria-hidden="true"
@@ -1405,9 +1399,7 @@ export function PlaygroundSection() {
               >
                 <div className="flex items-center gap-[4px]">
                   <span className="size-[4px] rounded-full bg-signal" />
-                  <span className="text-[8px] font-medium tracking-[-0.005em] text-[#141412]/64">
-                    Tally
-                  </span>
+                  <span className="text-[8px] font-medium tracking-[-0.005em] text-[#141412]/64">{t.playground.clickerCount}</span>
                 </div>
                 <div className="mt-[6px] h-[18px] w-full rounded-[4px] bg-[#161614]" />
               </div>
@@ -1437,9 +1429,7 @@ export function PlaygroundSection() {
                 }}
               >
                 <span className="absolute top-[9px] size-[3.5px] rounded-full bg-signal" />
-                <span className="text-[8px] font-medium tracking-[0.01em] text-[#FAF8F2]/80">
-                  Approved
-                </span>
+                <span className="text-[8px] font-medium tracking-[0.01em] text-[#FAF8F2]/80">{lang === 'ja' ? '承認済' : 'Approved'}</span>
               </div>
 
               <div

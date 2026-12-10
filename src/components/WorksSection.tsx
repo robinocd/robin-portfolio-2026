@@ -31,6 +31,7 @@ import {
   undockFromRedPanel,
 } from '../utils/redPanelDock'
 import { attachTouchCaptureGuard } from '../utils/touchDrag'
+import { useLanguage } from '../context/LanguageContext'
 
 gsap.registerPlugin(Draggable, ScrollTrigger)
 
@@ -229,6 +230,9 @@ function FolderEditorialArtwork({
  * falls back seamlessly to rich studio artwork if missing or on load error.
  */
 function FolderCoverMedia({ work, uid }: { work: WorkItem; uid: string }) {
+  const { t } = useLanguage()
+  const localized = work ? t.work.items[work.id] : undefined
+  const displayTitle = work?.comingSoon ? t.work.comingSoonTitle : (localized?.title ?? work?.title ?? '')
   const cached = imageExistsCache.get(work.previewImage)
   const [hasRealImage, setHasRealImage] = useState<boolean>(cached ?? false)
 
@@ -259,7 +263,7 @@ function FolderCoverMedia({ work, uid }: { work: WorkItem; uid: string }) {
     return (
       <img
         src={work.previewImage}
-        alt={work.title}
+        alt={displayTitle}
         loading="lazy"
         draggable={false}
         onError={() => {
@@ -314,6 +318,7 @@ function GlassFolderCard({
   isDesktopDraggableRef: React.MutableRefObject<boolean>
   onHoverEnter: () => void
 }) {
+  const { t } = useLanguage()
   const rawId = useId()
   const safeId = rawId.replace(/[^a-zA-Z0-9_-]/g, '')
   const clipId = `folder-clip-${work.id}-${safeId}`
@@ -322,6 +327,13 @@ function GlassFolderCard({
 
   const isDark = work.variant === 'dark'
   const isSoon = Boolean(work.comingSoon)
+  const localized = t.work.items[work.id]
+  const displayTitle = isSoon ? t.work.comingSoonTitle : (localized?.title ?? work.title)
+    const displayShortLabel = isSoon ? t.work.comingSoonSub : (localized?.shortLabel ?? work.shortLabel)
+  
+  
+  
+  
   const Wrapper = (isSoon ? 'div' : 'a') as React.ElementType
   const wrapperProps = isSoon
     ? {
@@ -342,7 +354,7 @@ function GlassFolderCard({
           }
           playClick('detent')
         },
-        'aria-label': `${work.title} — ${work.shortLabel}, ${work.year}. Drag to move or open on Behance.`,
+        'aria-label': `${displayTitle} — ${displayShortLabel}, ${work.year}. Drag to move or open on Behance.`,
       }
   const clipPathD = isDark ? RIGHT_TAB_CLIP_PATH : LEFT_TAB_CLIP_PATH
   const rimPathD = isDark ? RIGHT_TAB_RIM_PATH : LEFT_TAB_RIM_PATH
@@ -539,66 +551,43 @@ function GlassFolderCard({
                 className="truncate text-[14px] font-semibold leading-[1.15] tracking-[-0.02em]"
                 style={{ color: isSoon ? 'rgba(250, 248, 242, 0.72)' : '#FAF8F2' }}
               >
-                {work.title}
+                {displayTitle}
               </div>
               <div
                 className="mt-[2px] truncate text-[10px] font-normal leading-[1.2] tracking-[-0.005em]"
                 style={{ color: 'rgba(250, 248, 242, 0.54)' }}
               >
-                {work.shortLabel} · {work.year}
+                {displayShortLabel} · {work.year}
               </div>
             </div>
 
             {/* Subtle Smoked-Glass Squircle Brand Mark Badge bottom-right */}
-            {work.brandLogo && (
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute right-[14px] bottom-[14px] flex size-[30px] items-center justify-center rounded-[10px] text-[#FAF8F2] transition-transform duration-200 ease-out group-hover:scale-[1.06]"
-              style={{
-                background: 'rgba(255, 255, 255, 0.12)',
-                boxShadow:
-                  'inset 0 1px 0 rgba(255, 255, 255, 0.20), 0 6px 14px -6px rgba(0, 0, 0, 0.45)',
-              }}
-            >
-              <FolderBrandLogo brand={work.brandLogo as BrandLogoId} />
-            </span>
-            )}
+            <FolderExternalArrow />
           </>
         ) : (
           <>
             {/* Light Frosted Folder: Clean title + subtitle bottom-left */}
             <div
               className={`pointer-events-none absolute bottom-[15px] left-[16px] ${
-                work.brandLogo ? 'right-[54px]' : 'right-[16px]'
+                'right-[16px]'
               }`}
             >
               <div
                 className="truncate text-[15px] font-semibold leading-[1.16] tracking-[-0.02em]"
                 style={{ color: isSoon ? 'rgba(20, 20, 18, 0.58)' : '#141412' }}
               >
-                {work.title}
+                {displayTitle}
               </div>
               <div
                 className="mt-[2px] truncate text-[10.5px] font-normal leading-[1.25] tracking-[-0.005em]"
                 style={{ color: 'rgba(20, 20, 18, 0.52)' }}
               >
-                {work.shortLabel} · {work.year}
+                {displayShortLabel} · {work.year}
               </div>
             </div>
 
             {/* Matte Obsidian Squircle Brand Mark Badge bottom-right */}
-            {work.brandLogo && (
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute right-[14px] bottom-[14px] flex size-[30px] items-center justify-center rounded-[10px] bg-[#141412] text-[#FAF8F2] transition-transform duration-200 ease-out group-hover:scale-[1.06]"
-              style={{
-                boxShadow:
-                  'inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 8px 16px -6px rgba(20, 20, 18, 0.42)',
-              }}
-            >
-              <FolderExternalArrow />
-            </span>
-            )}
+            <FolderExternalArrow />
           </>
         )}
       </div>
@@ -613,6 +602,7 @@ function GlassFolderCard({
  * the document with 1:1 cursor tracking, velocity-reactive whoosh SFX, and persistent Reset.
  */
 export function WorksSection() {
+  const { t } = useLanguage()
   const sectionRef = useRef<HTMLElement>(null)
   const cardRefs = useRef<(HTMLDivElement | null)[]>([])
   const draggablesRef = useRef<(Draggable | null)[]>([])
@@ -883,12 +873,8 @@ export function WorksSection() {
       {/* Human-Crafted Editorial Header Matching Hero Typography (zero AI eyebrow) */}
       <div className="mb-[48px] flex flex-wrap items-baseline justify-between gap-[24px]">
         <h2 className="leading-[1.06] text-[#141412]">
-          <span className="text-[32px] font-semibold tracking-[-0.03em] sm:text-[36px]">
-            Selected
-          </span>{' '}
-          <span className="font-editorial text-[36px] font-normal tracking-[-0.01em] sm:text-[40px]">
-            work
-          </span>
+          <span className="text-[32px] font-semibold tracking-[-0.03em] sm:text-[36px]">{t.work.headingMain}</span>{' '}
+          <span className="font-editorial text-[36px] font-normal tracking-[-0.01em] sm:text-[40px]">{t.work.headingItalic}</span>
           <sup
             className="ml-[6px] align-super text-[11px] font-normal tracking-[0.02em] tnum"
             style={{ color: 'rgba(20, 20, 18, 0.42)' }}
@@ -913,14 +899,14 @@ export function WorksSection() {
           </button>
 
           <a
-            href={BEHANCE_PROFILE_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => playClick('tick')}
-            className="text-[13px] font-medium tracking-[-0.01em] text-[#141412] transition-colors duration-200 hover:text-signal"
-          >
-            Behance ↗
-          </a>
+          href={BEHANCE_PROFILE_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-[5px] text-[13px] font-medium tracking-[-0.01em] text-[#141412]/72 transition-colors duration-150 hover:text-[#E84133] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E84133]"
+        >
+          <span>{t.work.behanceLabel}</span>
+          <span aria-hidden="true">↗</span>
+        </a>
         </div>
       </div>
 

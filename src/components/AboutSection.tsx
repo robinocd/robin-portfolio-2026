@@ -29,33 +29,11 @@ import {
   undockFromRedPanel,
 } from '../utils/redPanelDock'
 import { attachTouchCaptureGuard } from '../utils/touchDrag'
+import { useLanguage } from '../context/LanguageContext'
 
 gsap.registerPlugin(Draggable, ScrollTrigger)
 
-const STORY_CHAPTERS = [
-  {
-    index: '01',
-    headline: 'How I started',
-    body: 'No design school or formal degree. I learned by studying real web products, rebuilding layouts in Figma, and paying close attention to grids, spacing, and type.',
-  },
-  {
-    index: '02',
-    headline: 'What I focus on',
-    body: 'At TarunSoft Pvt. Limited (Oct 2025 – Sep 2026), I designed web app dashboards and landing pages, built Figma design systems, and handed designs to developers with clear specs.',
-  },
-  {
-    index: '03',
-    headline: 'Outside Figma',
-    body: 'Away from client work, I spend time on monochrome photography, learning Japanese, drinking black coffee, and experimenting with tactile web interfaces.',
-  },
-]
 
-const FIELD_NOTES = [
-  { label: 'Principles', value: 'Clarity, 8px rhythm, honest craft' },
-  { label: 'Currently', value: 'Building tactile web interfaces' },
-  { label: 'Learning', value: 'Japanese (N5 → N4) & motion craft' },
-  { label: 'Fuel', value: 'Black coffee & 35mm cinema' },
-]
 
 /** Minimal Swiss precision barcode SVG for bottom of front Studio Pass */
 function PassBarcode() {
@@ -109,6 +87,7 @@ function MonolineSignature() {
  * Frosted Glass Studio ID Pass sitting transparently on warm cotton drafting paper.
  */
 export function AboutSection() {
+  const { t } = useLanguage()
   const sectionRef = useRef<HTMLElement>(null)
   const chapterRefs = useRef<(HTMLDivElement | null)[]>([])
   const railIndicatorRef = useRef<HTMLSpanElement>(null)
@@ -493,17 +472,13 @@ export function AboutSection() {
          ============================================================ */}
       <div className="mb-[48px] flex flex-wrap items-baseline justify-between gap-[24px]">
         <h2 className="leading-[1.06] text-[#141412]">
-          <span className="text-[32px] font-semibold tracking-[-0.03em] sm:text-[36px]">
-            About
-          </span>{' '}
-          <span className="font-about-serif text-[36px] font-normal tracking-[-0.01em] sm:text-[40px]">
-            me
-          </span>
+          <span className="text-[32px] font-semibold tracking-[-0.03em] sm:text-[36px]">{t.about.headingMain}</span>{' '}
+          <span className="font-about-serif text-[36px] font-normal tracking-[-0.01em] sm:text-[40px]">{t.about.headingItalic}</span>
           <sup
             className="ml-[6px] align-super text-[11px] font-normal tracking-[0.02em] tnum"
             style={{ color: 'rgba(20, 20, 18, 0.42)' }}
           >
-            0{STORY_CHAPTERS.length}
+            0{t.about.chapters.length}
           </sup>
         </h2>
 
@@ -519,7 +494,7 @@ export function AboutSection() {
                 : 'pointer-events-none opacity-0'
             }`}
           >
-            Reset pass
+            {t.about.resetPass}
           </button>
 
           <button
@@ -528,7 +503,7 @@ export function AboutSection() {
             className="inline-flex items-center gap-[6px] text-[12px] font-medium tracking-[-0.005em] text-[#141412]/56 transition-colors duration-200 hover:text-signal focus-visible:outline-signal"
           >
             <ArrowsClockwise size={13} weight="regular" aria-hidden="true" />
-            <span>Flip pass</span>
+            <span>{t.about.flipPass}</span>
           </button>
         </div>
       </div>
@@ -544,16 +519,15 @@ export function AboutSection() {
             className="mb-[44px] max-w-[600px] font-normal text-[#141412]"
             style={{
               fontSize: 'clamp(24px, 2.35vw, 32px)',
-              lineHeight: 1.24,
+              lineHeight: 1.32,
               letterSpacing: '-0.025em',
             }}
           >
-            I learned UI design by building, breaking, and refining interfaces
-            until they{' '}
+            {t.about.hookStart}
             <span className="font-about-serif text-[1.12em] font-normal tracking-[-0.01em] text-[#141412]">
-              felt right
-            </span>{' '}
-            to use.
+              {t.about.hookItalic}
+            </span>
+            {t.about.hookEnd}
           </p>
 
           {/* Interactive Editorial Story Rail (Left Vertical Track Only — ZERO horizontal borders) */}
@@ -572,7 +546,7 @@ export function AboutSection() {
             />
 
             <div className="space-y-[32px]">
-              {STORY_CHAPTERS.map((chapter, idx) => {
+              {t.about.chapters.map((chapter: { index: string; headline: string; body: string }, idx: number) => {
                 const isActive = activeChapter === idx
                 return (
                   <div
@@ -710,9 +684,7 @@ export function AboutSection() {
                       <div className="relative z-10 flex h-full flex-col justify-between p-[20px] pt-[36px]">
                         {/* Top Micro Header */}
                         <div className="flex items-center justify-between text-[11px] font-medium tracking-[-0.005em] tnum">
-                          <span style={{ color: 'rgba(20, 20, 18, 0.52)' }}>
-                            Studio Pass
-                          </span>
+                          <span style={{ color: 'rgba(20, 20, 18, 0.52)' }}>{t.about.pass.title}</span>
                           <span className="inline-flex items-center gap-[5px] text-[#141412]/72">
                             <span
                               aria-hidden="true"
@@ -760,7 +732,7 @@ export function AboutSection() {
                             className="mt-[2px] text-[12px] font-normal tracking-[-0.005em]"
                             style={{ color: 'rgba(20, 20, 18, 0.60)' }}
                           >
-                            Product Designer · Web &amp; Systems
+                            {t.about.pass.role}
                           </div>
                         </div>
 
@@ -768,7 +740,7 @@ export function AboutSection() {
                         <div className="mt-[16px] flex items-center justify-between border-t border-[#141412]/[0.08] pt-[12px]">
                           <PassBarcode />
                           <span className="inline-flex items-center gap-[5px] text-[11px] font-medium tracking-[-0.005em] text-[#141412]/48 transition-colors duration-200 group-hover/pass:text-signal">
-                            <span>Flip</span>
+                            <span>{t.about.pass.flip}</span>
                             <ArrowsClockwise size={12} weight="regular" aria-hidden="true" />
                           </span>
                         </div>
@@ -816,7 +788,7 @@ export function AboutSection() {
                         {/* Top Colophon Header */}
                         <div className="flex items-center justify-between text-[11px] font-medium tracking-[-0.005em] tnum">
                           <span className="text-signal">
-                            Field Notes · Robin
+                            {t.about.pass.backTitle}
                           </span>
                           <span style={{ color: 'rgba(250, 248, 242, 0.48)' }}>
                             2026
@@ -825,7 +797,7 @@ export function AboutSection() {
 
                         {/* 4 Concise Hairline Studio Field Notes */}
                         <div className="space-y-[14px]">
-                          {FIELD_NOTES.map((note) => (
+                          {t.about.pass.notes.map((note: { label: string; value: string }) => (
                             <div
                               key={note.label}
                               className="border-b border-white/[0.08] pb-[10px]"
@@ -847,7 +819,7 @@ export function AboutSection() {
                         <div className="flex items-end justify-between pt-[4px]">
                           <MonolineSignature />
                           <span className="inline-flex items-center gap-[5px] text-[11px] font-medium tracking-[-0.005em] text-[#FAF8F2]/56 transition-colors duration-200 group-hover/pass:text-signal">
-                            <span>Front</span>
+                            <span>{t.about.pass.frontBtn}</span>
                             <ArrowsClockwise size={12} weight="regular" aria-hidden="true" />
                           </span>
                         </div>
@@ -895,10 +867,10 @@ export function AboutSection() {
                 <rect x="2" y="9.5" width="4.5" height="4.5" rx="0.75" stroke="currentColor" strokeWidth="1.25" />
                 <rect x="9.5" y="9.5" width="4.5" height="4.5" rx="0.75" stroke="currentColor" strokeWidth="1.25" />
               </svg>
-              <span>Focus</span>
+              <span>{t.about.meta.focusLabel}</span>
             </div>
             <div className="text-[14.5px] font-semibold leading-[1.25] tracking-[-0.015em] text-[#141412]">
-              Web Apps &amp; Landing Pages
+              {t.about.meta.focusValue}
             </div>
           </div>
 
@@ -925,10 +897,10 @@ export function AboutSection() {
                 <path d="M2.5 8.5L8 11.5L13.5 8.5" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" />
                 <path d="M2.5 11.5L8 14.5L13.5 11.5" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
-              <span>Tools</span>
+              <span>{t.about.meta.toolsLabel}</span>
             </div>
             <div className="text-[13.5px] font-semibold leading-[1.35] tracking-[-0.015em] text-[#141412]">
-              Figma, Photoshop, Antigravity, VS Code
+              {t.about.meta.toolsValue}
             </div>
           </div>
 
@@ -946,9 +918,7 @@ export function AboutSection() {
               <span
                 className="text-[11px] font-medium tracking-[-0.005em]"
                 style={{ color: 'rgba(20, 20, 18, 0.48)' }}
-              >
-                Availability
-              </span>
+              >{t.about.meta.availabilityLabel}</span>
               <ArrowUpRight
                 size={15}
                 weight="regular"
@@ -968,7 +938,7 @@ export function AboutSection() {
                   className="relative inline-flex size-[7px] rounded-full bg-signal transition-colors duration-300"
                 />
               </span>
-              <span>Open to Product &amp; UI Roles</span>
+              <span>{t.about.meta.availabilityValue}</span>
             </div>
           </button>
         </div>

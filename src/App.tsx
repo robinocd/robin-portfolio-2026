@@ -28,6 +28,7 @@ export default function App() {
   // Neutral on initial Hero load — activates cleanly when scrolling into #work or clicking a tab
   const [activeTab, setActiveTab] = useState<NavTab | null>(null)
   const activeTabRef = useRef<NavTab | null>(null)
+  const navScrollLockUntilRef = useRef<number>(0)
   const [paperPattern, setPaperPattern] = useState<PaperPattern>('dots')
   const [grainUrl, setGrainUrl] = useState<string>('')
   const [sfxOn, setSfxOn] = useState(true)
@@ -92,6 +93,7 @@ export default function App() {
     }
 
     const syncActive = () => {
+      if (performance.now() < navScrollLockUntilRef.current) return
       if (window.scrollY <= 80) {
         if (
           activeTabRef.current === 'work' ||
@@ -138,6 +140,7 @@ export default function App() {
     )
 
     const onScrollTopCheck = () => {
+      if (performance.now() < navScrollLockUntilRef.current) return
       if (
         window.scrollY <= 80 &&
         (activeTabRef.current === 'work' ||
@@ -152,12 +155,19 @@ export default function App() {
     if (aboutEl) observer.observe(aboutEl)
     if (playgroundEl) observer.observe(playgroundEl)
     if (contactEl) observer.observe(contactEl)
+    const unlockOnManualScroll = () => {
+      navScrollLockUntilRef.current = 0
+    }
     window.addEventListener('scroll', syncActive, { passive: true })
     window.addEventListener('scroll', onScrollTopCheck, { passive: true })
+    window.addEventListener('wheel', unlockOnManualScroll, { passive: true })
+    window.addEventListener('touchstart', unlockOnManualScroll, { passive: true })
     return () => {
       observer.disconnect()
       window.removeEventListener('scroll', syncActive)
       window.removeEventListener('scroll', onScrollTopCheck)
+      window.removeEventListener('wheel', unlockOnManualScroll)
+      window.removeEventListener('touchstart', unlockOnManualScroll)
     }
   }, [])
 
@@ -178,6 +188,7 @@ export default function App() {
   }, [])
 
   const handleTabChange = (next: NavTab) => {
+    navScrollLockUntilRef.current = performance.now() + 900
     setActiveTabSafe(next)
     const sectionEl = document.getElementById(next) || document.getElementById(`section-${next}`)
     if (sectionEl) {
@@ -205,7 +216,7 @@ export default function App() {
       <CustomCursor />
 
       {/* Narrow Fixed Left Signal-Red Panel (300px lg / 340px xl) with Snowfall + Tonal Red Apple Clock */}
-      <LeftConsole onGoHome={() => setActiveTabSafe(null)} />
+      <LeftConsole onGoHome={() => { navScrollLockUntilRef.current = performance.now() + 800; setActiveTabSafe(null) }} />
 
       {/* Right Drafting Paper Canvas with Live 20px Precision Rulers */}
       <div

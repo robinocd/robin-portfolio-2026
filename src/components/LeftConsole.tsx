@@ -5,6 +5,7 @@ import { SnowfallCanvas } from './SnowfallCanvas'
 import { PortraitRubiksCube } from './PortraitRubiksCube'
 import { scrollToTarget } from '../lib/scroll'
 import { playClick } from '../lib/sfx'
+import { useLanguage } from '../context/LanguageContext'
 
 interface LeftConsoleProps {
   onGoHome?: () => void
@@ -33,6 +34,7 @@ function Monogram() {
 }
 
 export function LeftConsole({ onGoHome }: LeftConsoleProps) {
+  const { t } = useLanguage()
   const asideRef = useRef<HTMLElement>(null)
   const copyTimerRef = useRef<number | null>(null)
   const [emailCopied, setEmailCopied] = useState(false)
@@ -112,15 +114,15 @@ export function LeftConsole({ onGoHome }: LeftConsoleProps) {
                 {site.name}
               </span>
               <span className="mt-[4px] text-[11px] font-normal tracking-[-0.005em] text-[#FAF8F2]/75">
-                {site.label}
+                {t.console.craftDescriptor}
               </span>
             </div>
           </a>
 
           <div className="mt-[32px] space-y-[8px] text-[14.5px] leading-[1.55] tracking-[-0.01em] text-[#FAF8F2]">
-            <p className="font-semibold text-white">Product Designer</p>
+            <p className="font-semibold text-white">{t.console.role}</p>
             <p className="text-[#FAF8F2]/92">
-              Web applications, design systems, and tactile product interfaces.
+              {t.console.summary}
             </p>
             <p className="flex items-center gap-[6px] text-[#FAF8F2]/80">
               <MapPin
@@ -129,7 +131,7 @@ export function LeftConsole({ onGoHome }: LeftConsoleProps) {
                 aria-hidden="true"
                 className="shrink-0 text-[#FAF8F2]/80"
               />
-              <span>Based in Bangladesh.</span>
+              <span>{t.console.location}</span>
             </p>
           </div>
         </div>
@@ -229,7 +231,7 @@ export function LeftConsole({ onGoHome }: LeftConsoleProps) {
             </div>
 
               <span className="text-[12px] font-normal tracking-[-0.01em] text-[#FAF8F2]/75">
-                {emailCopied ? 'Copied' : '© Robin'}
+                {emailCopied ? t.contact.copied : '© Robin'}
               </span>
             </div>
           </div>

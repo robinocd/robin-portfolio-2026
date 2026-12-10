@@ -5,6 +5,7 @@ import { RotaryDial } from './RotaryDial'
 import { NAV_TABS, type NavTab } from '../data/projects'
 import { PAPER_PATTERNS, type PaperPattern } from '../lib/paper'
 import { playClick } from '../lib/sfx'
+import { useLanguage } from '../context/LanguageContext'
 
 interface TelemetryStripProps {
   activeTab: NavTab | null
@@ -63,6 +64,7 @@ export function TelemetryStrip({
   sfxOn,
   onToggleSfx,
 }: TelemetryStripProps) {
+  const { lang, setLang, t } = useLanguage()
   const indicatorRef = useRef<HTMLSpanElement>(null)
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([])
   const hadActiveRef = useRef(false)
@@ -76,48 +78,62 @@ export function TelemetryStrip({
 
     if (activeIdx < 0) {
       hadActiveRef.current = false
-      gsap.to(pill, { opacity: 0, duration: 0.2, ease: 'power2.out', overwrite: true })
+      gsap.to(pill, {
+        opacity: 0,
+        duration: 0.12,
+        ease: 'power2.out',
+        overwrite: true,
+      })
       return
     }
 
-    const activeBtn = tabRefs.current[activeIdx]
-    if (!activeBtn) return
+    let cancelled = false
+    let activeTween: gsap.core.Tween | null = null
 
-    const x = activeBtn.offsetLeft
-    const w = activeBtn.offsetWidth
+    const placeIndicator = (snap: boolean) => {
+      if (cancelled) return
+      const btn = tabRefs.current[activeIdx]
+      if (!btn) return
 
-    if (!hadActiveRef.current) {
-      hadActiveRef.current = true
-      gsap.set(pill, { x, width: w, force3D: true })
-      gsap.to(pill, { opacity: 1, duration: 0.22, ease: 'power2.out', overwrite: true })
-      return
+      const targetX = btn.offsetLeft
+      const targetW = btn.offsetWidth
+
+      if (!hadActiveRef.current || snap) {
+        hadActiveRef.current = true
+        gsap.set(pill, {
+          x: targetX,
+          width: targetW,
+          scaleX: 1,
+          opacity: 1,
+          force3D: true,
+          overwrite: true,
+        })
+        return
+      }
+
+      activeTween = gsap.to(pill, {
+        x: targetX,
+        width: targetW,
+        scaleX: 1,
+        opacity: 1,
+        duration: 0.22,
+        ease: 'power2.out',
+        force3D: true,
+        overwrite: true,
+      })
     }
 
-    const tween = gsap.to(pill, {
-      x,
-      width: w,
-      opacity: 1,
-      duration: 0.34,
-      ease: 'power3.out',
-      force3D: true,
-      overwrite: true,
-    })
-    return () => {
-      tween.kill()
-    }
-  }, [activeIdx])
+    placeIndicator(false)
 
-  useLayoutEffect(() => {
-    const onResize = () => {
-      if (activeIdx < 0) return
-      const activeBtn = tabRefs.current[activeIdx]
-      const pill = indicatorRef.current
-      if (!activeBtn || !pill) return
-      gsap.set(pill, { x: activeBtn.offsetLeft, width: activeBtn.offsetWidth, force3D: true })
-    }
+    const onResize = () => placeIndicator(true)
     window.addEventListener('resize', onResize, { passive: true })
-    return () => window.removeEventListener('resize', onResize)
-  }, [activeIdx])
+
+    return () => {
+      cancelled = true
+      if (activeTween) activeTween.kill()
+      window.removeEventListener('resize', onResize)
+    }
+  }, [activeIdx, lang])
 
   return (
     <header
@@ -140,10 +156,12 @@ export function TelemetryStrip({
             <span
               ref={indicatorRef}
               aria-hidden="true"
-              className="pointer-events-none absolute top-[4px] bottom-[4px] left-0 rounded-[6px] bg-signal transition-colors duration-300"
+              className="pointer-events-none absolute top-[4px] bottom-[4px] left-0 rounded-[6px] bg-signal duration-300"
               style={{ opacity: 0, willChange: 'transform, width, opacity' }}
             />
             {NAV_TABS.map((tab, idx) => {
+              const navLabels = [t.nav.work, t.nav.about, t.nav.playground, t.nav.contact];
+              const displayTabLabel = navLabels[idx] ?? tab.label;
               const isActive = tab.id === activeTab
               return (
                 <button
@@ -162,7 +180,7 @@ export function TelemetryStrip({
                     isActive ? 'text-white' : 'text-[#141412]/66 hover:text-signal'
                   }`}
                 >
-                  {tab.label}
+                  {displayTabLabel}
                 </button>
               )
             })}
@@ -171,6 +189,45 @@ export function TelemetryStrip({
 
         {/* Right: Paper Pattern Switcher + SFX Toggle + Borderless Download CV CTA */}
         <div className="flex shrink-0 items-center gap-[8px]">
+          {/* Option 01: Flat Borderless Slot-Roll Shutter (EN <-> JP) */}
+          <button
+            type="button"
+            onClick={() => {
+              playClick('tick')
+              setLang(lang === 'en' ? 'ja' : 'en')
+            }}
+            title={lang === 'en' ? 'Switch language to Japanese (日本語)' : 'Switch language to English'}
+            aria-label={`Language: ${lang === 'en' ? 'English' : 'Japanese'}. Click to toggle.`}
+            className="group/lang inline-flex items-center gap-[7px] rounded-[7px] bg-[#EAE7DE] px-[10px] py-[6px] text-[11.5px] font-medium tracking-[-0.01em] text-[#141412]/80 transition-colors duration-200 hover:text-signal active:scale-[0.97]"
+          >
+            {/* Precision detent pin */}
+            <span
+              aria-hidden="true"
+              className={`size-[5px] shrink-0 rounded-full transition-colors duration-200 ${
+                lang === 'ja' ? 'bg-signal' : 'bg-[#141412]/28'
+              }`}
+            />
+
+            {/* Vertical Slot-Roll Aperture */}
+            <span className="relative inline-block h-[15px] w-[20px] overflow-hidden tnum">
+              <span
+                className="flex flex-col transition-transform duration-300"
+                style={{
+                  transform: lang === 'en' ? 'translate3d(0, 0, 0)' : 'translate3d(0, -15px, 0)',
+                  transitionTimingFunction: 'cubic-bezier(0.22, 1.25, 0.36, 1)',
+                  willChange: 'transform',
+                }}
+              >
+                <span className="flex h-[15px] w-[20px] items-center justify-center font-semibold leading-none text-[#141412] group-hover/lang:text-signal">
+                  EN
+                </span>
+                <span className="flex h-[15px] w-[20px] items-center justify-center font-semibold leading-none text-signal">
+                  JP
+                </span>
+              </span>
+            </span>
+          </button>
+
           <button
             type="button"
             onClick={() => {
@@ -178,11 +235,11 @@ export function TelemetryStrip({
               onCyclePaperPattern()
             }}
             title="Switch paper background pattern"
-            aria-label={`Paper pattern: ${patternMeta.label}. Click to cycle.`}
+            aria-label={`Paper pattern: ${lang === 'ja' ? (paperPattern === 'dots' ? 'ドット' : paperPattern === 'grid' ? '方眼' : '無地') : patternMeta.label}. Click to cycle.`}
             className="inline-flex items-center gap-[8px] rounded-[7px] bg-[#EAE7DE] px-[12px] py-[6px] text-[11.5px] font-medium tracking-[-0.01em] text-[#141412]/72 transition-colors duration-200 hover:text-signal active:scale-[0.97]"
           >
             <PatternIcon pattern={paperPattern} />
-            <span className="hidden sm:inline">{patternMeta.label}</span>
+            <span className="hidden sm:inline">{lang === 'ja' ? (paperPattern === 'dots' ? 'ドット' : paperPattern === 'grid' ? '方眼' : '無地') : patternMeta.label}</span>
           </button>
 
           <button
@@ -227,7 +284,7 @@ export function TelemetryStrip({
               </g>
               <path d="M2.5 11.75V13C2.5 13.4142 2.83579 13.75 3.25 13.75H12.75C13.1642 13.75 13.5 13.4142 13.5 13V11.75" />
             </svg>
-            <span>Download CV</span>
+            <span>{t.nav.downloadCv}</span>
           </a>
         </div>
       </div>

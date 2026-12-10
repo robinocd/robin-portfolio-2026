@@ -2,8 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import { site } from '../data/projects'
 import { BEHANCE_PROFILE_URL } from '../data/works'
 import { playClick } from '../lib/sfx'
+import { useLanguage } from '../context/LanguageContext'
 
 export function ContactSection() {
+  const { t } = useLanguage()
   const [copied, setCopied] = useState(false)
   const resetTimerRef = useRef<number | null>(null)
 
@@ -71,20 +73,19 @@ export function ContactSection() {
       className="scroll-mt-24 border-t border-[#141412]/[0.10] px-6 pt-14 pb-10 sm:px-10 sm:pt-16"
     >
       <div className="mx-auto max-w-[780px]">
-        <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#141412]/50 tnum">
-          Contact
+        <p className="text-[12px] font-medium tracking-[0.02em] text-[#141412]/50 tnum">
+          {t.contact.label}
         </p>
 
         <h2
           id="contact-heading"
-          className="mt-3 text-[28px] font-semibold leading-[1.16] tracking-[-0.03em] text-[#141412] sm:text-[34px]"
+          className="mt-3 text-[28px] font-semibold leading-[1.2] tracking-[-0.03em] text-[#141412] sm:text-[34px]"
         >
-          Have a product role or project in mind?
+          {t.contact.headline}
         </h2>
 
-        <p className="mt-3 max-w-[600px] text-[15px] leading-[1.65] tracking-[-0.01em] text-[#141412]/75">
-          Open to Product Design and UI opportunities in Bangladesh, including remote, hybrid, and
-          on-site roles, and select web design collaborations.
+        <p className="mt-3 max-w-[600px] text-[15px] leading-[1.68] tracking-[-0.01em] text-[#141412]/75">
+          {t.contact.availability}
         </p>
 
         <div className="mt-7 flex flex-wrap items-center gap-2.5">
@@ -92,9 +93,9 @@ export function ContactSection() {
             type="button"
             onClick={handleCopyEmail}
             aria-label={`Copy email address ${site.email}`}
-            className="inline-flex items-center gap-2.5 rounded-[7px] border border-[#141412]/15 bg-[#FAF8F2] px-3.5 py-2 text-[13px] font-medium text-[#141412] transition-colors duration-150 hover:border-[#141412]/35 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E84133]"
+            className="inline-flex items-center gap-2.5 rounded-[7px] bg-[#FAF8F2] px-3.5 py-2 text-[13px] font-medium text-[#141412] transition-colors duration-150 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E84133]"
           >
-            <span>Copy email</span>
+            <span>{t.contact.copyEmail}</span>
             <span className="border-l border-[#141412]/12 pl-2.5 font-normal text-[#141412]/60">
               {site.email}
             </span>
@@ -104,8 +105,7 @@ export function ContactSection() {
             href={`mailto:${site.email}`}
             className="inline-flex items-center gap-1.5 rounded-[7px] bg-[#E84133] px-4 py-2 text-[13px] font-medium text-[#FAF8F2] transition-colors duration-150 hover:bg-[#d1372a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#141412]"
           >
-            <span>Send email</span>
-            <span aria-hidden="true">↗</span>
+            <span>{t.contact.sendEmail}</span>
           </a>
 
           <span
@@ -113,7 +113,7 @@ export function ContactSection() {
             aria-live="polite"
             className="min-h-[20px] pl-1 text-[12.5px] font-medium text-[#E84133]"
           >
-            {copied ? 'Copied' : ''}
+            {copied ? t.contact.copied : ''}
           </span>
         </div>
 
@@ -150,12 +150,12 @@ export function ContactSection() {
             download
             className="underline-offset-4 hover:text-[#141412] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E84133]"
           >
-            Download CV
+            {t.contact.downloadCv}
           </a>
         </nav>
 
         <footer className="mt-8 border-t border-[#141412]/[0.08] pt-4 text-[12px] text-[#141412]/50 tnum">
-          © 2026 Robin · Bangladesh · UTC+6
+          {t.contact.footer}
         </footer>
       </div>
     </section>
