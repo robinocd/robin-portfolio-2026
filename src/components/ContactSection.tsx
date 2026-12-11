@@ -981,7 +981,7 @@ export function ContactSection() {
 
             {/* Line 2: Option 1 Sculpted 3D Dome Squircle + Frosted Capsule */}
             <div
-              className="mt-2.5 inline-flex items-center gap-3.5 rounded-[23px] border border-[#141412]/[0.08] bg-white/88 p-[5px] pr-[24px] backdrop-blur-[4px] sm:gap-4 sm:pr-[28px]"
+              className="mt-2.5 inline-flex max-w-full items-center gap-2.5 rounded-[23px] border border-[#141412]/[0.08] bg-white/88 p-[5px] pr-[18px] backdrop-blur-[4px] sm:gap-4 sm:pr-[28px]"
               style={{
                 boxShadow:
                   '0 0 0 4.5px rgba(20, 20, 18, 0.03), inset 0 0 0 1.5px rgba(255, 255, 255, 0.98), 0 8px 24px rgba(20, 20, 18, 0.06), 0 2px 5px rgba(20, 20, 18, 0.04)',
@@ -989,7 +989,7 @@ export function ContactSection() {
             >
               <RobinMonogramIcon />
 
-              <span className="-mt-[2px] text-[36px] font-normal leading-none tracking-[-0.045em] text-[#171715] sm:text-[50px] lg:text-[56px]">
+              <span className="-mt-[2px] whitespace-nowrap text-[24px] font-normal leading-none tracking-[-0.04em] text-[#171715] sm:text-[50px] sm:tracking-[-0.045em] lg:text-[56px]">
                 {isJa ? 'チームと創る' : 'care about craft'}
               </span>
             </div>
