@@ -20,6 +20,7 @@ import { AboutSection } from './components/AboutSection'
 import { PlaygroundSection } from './components/PlaygroundSection'
 import { ContactSection } from './components/ContactSection'
 import { CustomCursor } from './components/CustomCursor'
+import { ConsoleBootIntro } from './components/ConsoleBootIntro'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -216,6 +217,7 @@ export default function App() {
   return (
     <div id="top" className="min-h-screen bg-[#F5F3EC] text-[#141412]">
       <CustomCursor />
+      <ConsoleBootIntro />
 
       {/* Narrow Fixed Left Signal-Red Panel (300px lg / 340px xl) with Snowfall + Tonal Red Apple Clock */}
       <LeftConsole onGoHome={() => { navScrollLockUntilRef.current = performance.now() + 800; setActiveTabSafe(null) }} />

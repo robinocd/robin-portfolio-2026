@@ -103,61 +103,50 @@ export function HeroSection() {
       window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
     const ctx = gsap.context(() => {
-      // Crisp GPU-only Hero line entrance
       const lines = heroEl.querySelectorAll<HTMLElement>('[data-hero-line]')
+      const leftCol = leftColRef.current
+      const right3D = right3DRef.current
+
       if (prefersReducedMotion) {
-        gsap.set(lines, { yPercent: 0, opacity: 1, clearProps: 'transform' })
-      } else {
+        gsap.set(lines, { yPercent: 0, opacity: 1, clearProps: 'transform,opacity' })
+        if (leftCol) gsap.set(leftCol, { y: 0, opacity: 1, clearProps: 'transform,opacity' })
+        if (right3D) gsap.set(right3D, { y: 0, scale: 1, opacity: 1, clearProps: 'transform,opacity' })
+        return
+      }
+
+      gsap.fromTo(
+        lines,
+        { yPercent: 100, opacity: 0 },
+        {
+          yPercent: 0,
+          opacity: 1,
+          duration: 0.65,
+          stagger: 0.05,
+          ease: 'power4.out',
+          force3D: true,
+          clearProps: 'transform,opacity',
+        }
+      )
+
+      if (right3D) {
         gsap.fromTo(
-          lines,
-          { yPercent: 100, opacity: 0 },
+          right3D,
+          { y: 10, scale: 0.98, opacity: 0.7 },
           {
-            yPercent: 0,
+            y: 0,
+            scale: 1,
             opacity: 1,
-            duration: 0.75,
-            stagger: 0.06,
-            ease: 'power4.out',
+            duration: 0.7,
+            delay: 0.08,
+            ease: 'power3.out',
             force3D: true,
-            clearProps: 'transform',
+            clearProps: 'transform,opacity',
           }
         )
       }
     }, heroRef)
 
     return () => {
-      const prefersReduced =
-        typeof window !== 'undefined' &&
-        window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
-      if (!prefersReduced && leftColRef.current) {
-        gsap.fromTo(
-          leftColRef.current,
-          { x: -34, opacity: 0.55 },
-          {
-            x: 0,
-            opacity: 1,
-            duration: 0.5,
-            ease: 'power3.out',
-            clearProps: 'transform,opacity',
-          }
-        )
-      }
-
-      if (!prefersReduced && right3DRef.current) {
-        gsap.fromTo(
-          right3DRef.current,
-          { x: 34, opacity: 0.55 },
-          {
-            x: 0,
-            opacity: 1,
-            duration: 0.5,
-            delay: 0.04,
-            ease: 'power3.out',
-            clearProps: 'transform,opacity',
-          }
-        )
-      }
-
       ctx.revert()
     }
   }, [])

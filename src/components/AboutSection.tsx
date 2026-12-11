@@ -81,6 +81,39 @@ function MonolineSignature() {
  * Storytelling Editorial About Section (`id="about"`) + Interactive Flippable
  * Frosted Glass Studio ID Pass sitting transparently on warm cotton drafting paper.
  */
+function RenderHookWords({
+  text,
+  italic = false,
+}: {
+  text: string
+  italic?: boolean
+}) {
+  const tokens = text.split(/(\s+)/).filter(Boolean)
+  return (
+    <>
+      {tokens.map((tok, i) => {
+        if (/^\s+$/.test(tok)) {
+          return <span key={i}>{tok}</span>
+        }
+        return (
+          <span
+            key={i}
+            data-about-word=""
+            className={
+              italic
+                ? 'inline-block font-about-serif text-[1.12em] font-normal tracking-[-0.01em] text-[#141412]'
+                : 'inline-block'
+            }
+            style={{ willChange: 'transform, opacity' }}
+          >
+            {tok}
+          </span>
+        )
+      })}
+    </>
+  )
+}
+
 export function AboutSection() {
   const { t } = useLanguage()
   const sectionRef = useRef<HTMLElement>(null)
@@ -166,6 +199,26 @@ export function AboutSection() {
     const cleanups: (() => void)[] = []
 
     const ctx = gsap.context(() => {
+      const hookEl = sectionEl.querySelector<HTMLElement>('[data-about-hook]')
+      if (hookEl) {
+        gsap.fromTo(
+          hookEl,
+          { y: 14, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.65,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity',
+            scrollTrigger: {
+              trigger: hookEl,
+              start: 'top 86%',
+              once: true,
+            },
+          }
+        )
+      }
+
       const chapters = chapterRefs.current.filter(
         (el): el is HTMLDivElement => el !== null
       )
@@ -559,6 +612,7 @@ export function AboutSection() {
         {/* LEFT COLUMN (7 cols) — PACED 3-CHAPTER EDITORIAL NARRATIVE */}
         <div className="lg:col-span-7">
           <p
+            data-about-hook=""
             className="mb-[48px] max-w-[600px] font-normal text-[#141412]"
             style={{
               fontSize: 'clamp(24px, 2.35vw, 32px)',
@@ -566,11 +620,9 @@ export function AboutSection() {
               letterSpacing: '-0.025em',
             }}
           >
-            {t.about.hookStart}
-            <span className="font-about-serif text-[1.12em] font-normal tracking-[-0.01em] text-[#141412]">
-              {t.about.hookItalic}
-            </span>
-            {t.about.hookEnd}
+            <RenderHookWords text={t.about.hookStart} />
+            <RenderHookWords text={t.about.hookItalic} italic />
+            <RenderHookWords text={t.about.hookEnd} />
           </p>
 
           <div className="relative pl-[24px]">
