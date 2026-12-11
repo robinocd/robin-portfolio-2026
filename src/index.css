@@ -31,9 +31,9 @@
   --color-bone: #faf8f2;
   --color-rule: rgba(20, 20, 18, 0.1);
 
-  --font-sans: 'SF Pro Display', 'SF Pro Text', -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
-  --font-display: 'SF Pro Display', 'SF Pro Text', -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
-  --font-mono: 'SF Pro Display', 'SF Pro Text', -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+  --font-sans: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+  --font-display: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+  --font-mono: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
 }
 
 @layer base {
@@ -94,12 +94,12 @@ html.lenis body {
     contain: layout paint style;
   }
   .font-editorial {
-    font-family: 'Newsreader', Georgia, 'Times New Roman', serif;
-    font-style: italic;
+    font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+    font-style: normal;
   }
   .font-about-serif {
-    font-family: 'Instrument Serif', 'Newsreader', Georgia, serif;
-    font-style: italic;
+    font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+    font-style: normal;
   }
   .font-handwritten {
     font-family: var(--font-sans);

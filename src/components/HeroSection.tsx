@@ -52,7 +52,7 @@ export function HeroSection() {
     >
       <div className="relative flex w-full max-w-[1216px] flex-col lg:flex-row lg:items-start lg:gap-[64px] xl:gap-[88px]">
         {/* Left Column: Editorial Headline Lockup + 2-Line Summary */}
-        <div className="min-w-0 shrink-0">
+        <div className="flex min-w-0 shrink-0 flex-col">
           {/* Upper 3-Line Editorial Statement */}
           <div
             className="relative z-10 font-medium text-[#1F2224]"
@@ -94,12 +94,12 @@ export function HeroSection() {
           </div>
 
           {/* Supporting Statement Distinct from Left Console */}
-          <p className="mt-[32px] max-w-[540px] text-[14.5px] leading-[1.68] tracking-[-0.01em] text-[#4A4843]">
+          <p className="mt-[24px] max-w-[540px] text-[14.5px] leading-[1.68] tracking-[-0.01em] text-[#4A4843]">
             {t.hero.summary}
           </p>
 
           {/* Subtle Editorial Actions */}
-          <div className="mt-8 flex flex-wrap items-center gap-5">
+          <div className="mt-[20px] flex flex-wrap items-center gap-5">
             <a
               href="#contact"
               onClick={() => {
