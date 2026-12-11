@@ -604,6 +604,7 @@ function GlassFolderCard({
 export function WorksSection() {
   const { t } = useLanguage()
   const sectionRef = useRef<HTMLElement>(null)
+  const worksHeadingRef = useRef<HTMLDivElement>(null)
   const cardRefs = useRef<(HTMLDivElement | null)[]>([])
   const draggablesRef = useRef<(Draggable | null)[]>([])
   const isDesktopDraggableRef = useRef(false)
@@ -871,7 +872,7 @@ export function WorksSection() {
       className="relative w-full overflow-visible pt-[48px] pb-[80px] lg:pt-[80px] lg:pb-[128px]"
     >
       {/* Human-Crafted Editorial Header Matching Hero Typography (zero AI eyebrow) */}
-      <div className="mb-[48px] flex flex-wrap items-baseline justify-between gap-[24px]">
+      <div ref={worksHeadingRef} className="mb-[48px] flex flex-wrap items-baseline justify-between gap-[24px]">
         <h2 className="leading-[1.06] text-[#141412]">
           <span className="text-[32px] font-semibold tracking-[-0.03em] sm:text-[36px]">{t.work.headingMain}</span>{' '}
           <span className="font-editorial text-[36px] font-normal tracking-[-0.01em] sm:text-[40px]">{t.work.headingItalic}</span>

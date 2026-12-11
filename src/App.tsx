@@ -51,7 +51,9 @@ export default function App() {
 
   useEffect(() => {
     const lenis = new Lenis({
-      lerp: 0.16,
+      lerp: 0.22,
+      wheelMultiplier: 1.45,
+      touchMultiplier: 1.5,
       smoothWheel: true,
     })
     scrollState.lenis = lenis

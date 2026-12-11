@@ -84,6 +84,7 @@ function MonolineSignature() {
 export function AboutSection() {
   const { t } = useLanguage()
   const sectionRef = useRef<HTMLElement>(null)
+  const metaBarRef = useRef<HTMLDivElement>(null)
   const chapterRefs = useRef<(HTMLDivElement | null)[]>([])
   const railIndicatorRef = useRef<HTMLSpanElement>(null)
   const lastChapterTickRef = useRef(0)
@@ -352,7 +353,59 @@ export function AboutSection() {
       }
     }, sectionRef)
 
+    const aboutTweens: gsap.core.Tween[] = []
+    const passEl = passDragRef.current
+    if (
+      sectionEl &&
+      typeof window !== 'undefined' &&
+      !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      if (passEl) {
+        aboutTweens.push(
+          gsap.fromTo(
+            passEl,
+            { x: 36, y: 16, opacity: 0.35 },
+            {
+              x: 0,
+              y: 0,
+              opacity: 1,
+              duration: 0.48,
+              ease: 'power3.out',
+              clearProps: 'transform,opacity',
+              scrollTrigger: {
+                trigger: passEl,
+                start: 'top 95%',
+                once: true,
+              },
+            }
+          )
+        )
+      }
+      if (metaBarRef.current) {
+        aboutTweens.push(
+          gsap.fromTo(
+            metaBarRef.current,
+            { x: -32, y: 14, opacity: 0.35 },
+            {
+              x: 0,
+              y: 0,
+              opacity: 1,
+              duration: 0.48,
+              ease: 'power3.out',
+              clearProps: 'transform,opacity',
+              scrollTrigger: {
+                trigger: metaBarRef.current,
+                start: 'top 96%',
+                once: true,
+              },
+            }
+          )
+        )
+      }
+    }
+
     return () => {
+      aboutTweens.forEach((tw) => tw.kill())
       cleanups.forEach((fn) => fn())
       undockFromRedPanel(dragEl)
       stopDragWhoosh(false)

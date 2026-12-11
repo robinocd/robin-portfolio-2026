@@ -804,7 +804,34 @@ export function PlaygroundSection() {
       draggablesRef.current = created
     }, sectionRef)
 
+    let pouchTween: gsap.core.Tween | null = null
+    if (
+      sectionEl &&
+      typeof window !== 'undefined' &&
+      !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
+      pouchRef.current
+    ) {
+      pouchTween = gsap.fromTo(
+        pouchRef.current,
+        { x: 34, y: 16, opacity: 0.35 },
+        {
+          x: 0,
+          y: 0,
+          opacity: 1,
+          duration: 0.48,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: pouchRef.current,
+            start: 'top 95%',
+            once: true,
+          },
+        }
+      )
+    }
+
     return () => {
+      pouchTween?.kill()
       cleanups.forEach((fn) => fn())
       specs.forEach(({ el }) => undockFromRedPanel(el))
       stopDragWhoosh(false)

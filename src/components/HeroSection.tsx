@@ -1,12 +1,17 @@
 import { playClick } from '../lib/sfx'
 import { useEffect, useRef } from 'react'
 import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+
+gsap.registerPlugin(ScrollTrigger)
 import { useLanguage } from '../context/LanguageContext'
 import { Hero3DObjects } from './Hero3DObjects'
 
 export function HeroSection() {
   const { lang, t } = useLanguage()
   const heroRef = useRef<HTMLElement>(null)
+  const leftColRef = useRef<HTMLDivElement>(null)
+  const right3DRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const heroEl = heroRef.current
@@ -39,6 +44,40 @@ export function HeroSection() {
     }, heroRef)
 
     return () => {
+      const heroEl = heroRef.current
+      const prefersReduced =
+        typeof window !== 'undefined' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+      if (!prefersReduced && leftColRef.current) {
+        gsap.fromTo(
+          leftColRef.current,
+          { x: -34, opacity: 0.55 },
+          {
+            x: 0,
+            opacity: 1,
+            duration: 0.5,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity',
+          }
+        )
+      }
+
+      if (!prefersReduced && right3DRef.current) {
+        gsap.fromTo(
+          right3DRef.current,
+          { x: 34, opacity: 0.55 },
+          {
+            x: 0,
+            opacity: 1,
+            duration: 0.5,
+            delay: 0.04,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity',
+          }
+        )
+      }
+
       ctx.revert()
     }
   }, [])
@@ -52,7 +91,7 @@ export function HeroSection() {
     >
       <div className="relative flex w-full max-w-[1216px] flex-col lg:flex-row lg:items-start lg:gap-[64px] xl:gap-[88px]">
         {/* Left Column: Editorial Headline Lockup + 2-Line Summary */}
-        <div className="flex min-w-0 shrink-0 flex-col">
+        <div ref={leftColRef} className="flex min-w-0 shrink-0 flex-col" style={{ willChange: 'transform' }}>
           {/* Upper 3-Line Editorial Statement */}
           <div
             className="relative z-10 font-medium text-[#1F2224]"
@@ -127,7 +166,7 @@ export function HeroSection() {
         </div>
 
         {/* Right Interactive 3D Hardware Stage */}
-        <Hero3DObjects />
+        <div ref={right3DRef} className="w-full lg:w-auto" style={{ willChange: 'transform' }}><Hero3DObjects /></div>
       </div>
     </section>
   )
