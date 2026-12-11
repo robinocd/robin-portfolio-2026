@@ -1,11 +1,12 @@
 import { playClick } from '../lib/sfx'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
 gsap.registerPlugin(ScrollTrigger)
 import { useLanguage } from '../context/LanguageContext'
 import { Hero3DObjects } from './Hero3DObjects'
+import { site } from '../data/projects'
 
 function HeroDotMatrixCat() {
   return (
@@ -56,6 +57,38 @@ function HeroDotMatrixCat() {
 }
 
 export function HeroSection() {
+  const [copied, setCopied] = useState(false)
+
+  const handleHeroCopyEmail = async () => {
+    try {
+      playClick('tick')
+    } catch {
+      // Respect audio state safely if unavailable
+    }
+
+    const email = site.email
+    if (!email) return
+
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(email)
+      } else {
+        const textarea = document.createElement('textarea')
+        textarea.value = email
+        textarea.style.position = 'fixed'
+        textarea.style.opacity = '0'
+        document.body.appendChild(textarea)
+        textarea.select()
+        document.execCommand('copy')
+        document.body.removeChild(textarea)
+      }
+      setCopied(true)
+      window.setTimeout(() => setCopied(false), 2000)
+    } catch {
+      // Ignore clipboard permission errors safely
+    }
+  }
+
   const { lang, t } = useLanguage()
   const heroRef = useRef<HTMLElement>(null)
   const leftColRef = useRef<HTMLDivElement>(null)
@@ -186,30 +219,28 @@ export function HeroSection() {
 
           {/* Subtle Editorial Actions */}
           <div className="mt-[20px] flex flex-wrap items-center gap-5">
-            <a
-              href="#contact"
-              onClick={() => {
-                try {
-                  playClick('tick')
-                } catch {
-                  // Respect audio state safely if unavailable
-                }
-              }}
+            <button
+              type="button"
+              onClick={handleHeroCopyEmail}
+              aria-label={lang === 'ja' ? `${site.email} をコピー` : `Copy ${site.email}`}
+              title={lang === 'ja' ? `${site.email} をコピー` : `Copy ${site.email}`}
               className="group inline-flex cursor-pointer select-none rounded-[18px] p-[5px] transition-all duration-150 [background:linear-gradient(180deg,#E2E0D8_0%,#ECEAE3_100%)] [box-shadow:inset_0_1.5px_3px_rgba(20,20,18,0.12),0_1px_0_rgba(255,255,255,0.92)] group-hover:[background:linear-gradient(180deg,#D6D3C9_0%,#E4E1D8_100%)] group-hover:[box-shadow:inset_0_2.5px_5px_rgba(20,20,18,0.18),0_1px_0_rgba(255,255,255,0.95)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E84133]"
             >
               <span
                 className="inline-flex items-center gap-2.5 rounded-[13px] border border-[#141412]/[0.16] px-5 py-[11px] text-[14.5px] font-semibold tracking-[-0.02em] text-[#1D1D1B] transition-all duration-150 ease-out [background:linear-gradient(180deg,#F1F0EB_0%,#FAF9F6_46%,#FFFFFF_100%)] [box-shadow:inset_0_0_0_1.5px_rgba(255,255,255,0.96),inset_0_1px_2px_rgba(255,255,255,1),0_2px_3px_rgba(20,20,18,0.14),0_5px_10px_rgba(20,20,18,0.07)] group-hover:scale-[0.982] group-hover:border-[#141412]/[0.24] group-hover:[background:linear-gradient(180deg,#E8E5DC_0%,#F4F1EA_48%,#FAF9F6_100%)] group-hover:[box-shadow:inset_0_2.5px_5px_rgba(20,20,18,0.15),inset_0_0_0_1.5px_rgba(255,255,255,0.85),0_1px_2px_rgba(20,20,18,0.10)] group-active:scale-[0.972] group-active:[box-shadow:inset_0_3px_6px_rgba(20,20,18,0.20),inset_0_0_0_1.5px_rgba(255,255,255,0.68)]"
               >
                 <HeroDotMatrixCat />
-                <span>{t.hero.secondaryCta}</span>
+                <span role="status" aria-live="polite">
+                  {copied ? (lang === 'ja' ? 'コピー済 ✓' : 'Copied ✓') : t.hero.secondaryCta}
+                </span>
                 <span
                   aria-hidden="true"
                   className="font-mono text-[12.5px] text-[#141412]/60 transition-transform duration-150 group-hover:translate-x-[2px]"
                 >
-                  →
+                  {copied ? '✓' : '→'}
                 </span>
               </span>
-            </a>
+            </button>
           </div>
         </div>
 
