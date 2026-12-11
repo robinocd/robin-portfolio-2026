@@ -197,3 +197,24 @@ html.lenis body {
     cursor: text !important;
   }
 }
+
+@keyframes dotCatTailWag {
+  0%, 100% {
+    transform: rotate(-16deg);
+  }
+  50% {
+    transform: rotate(18deg);
+  }
+}
+
+.dot-cat-tail-wag {
+  transform-origin: 2px 13px;
+  animation: dotCatTailWag 1.35s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dot-cat-tail-wag {
+    animation: none;
+    transform: rotate(0deg);
+  }
+}

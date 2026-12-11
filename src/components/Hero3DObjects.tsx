@@ -773,20 +773,21 @@ export function Hero3DObjects() {
     const updateLayout = (w: number, h: number) => {
       const aspect = w / Math.max(h, 1)
       camera.aspect = aspect
+            const isMobileViewport = w < 640
       if (aspect > 1.25) {
         // Horizontal mobile / tablet stage
-        camera.position.set(0, 0.04, 8.1)
-        puckRoot.position.set(-1.32, 0.08, 0.05)
-        puckRoot.scale.setScalar(0.98)
-        keycapRoot.position.set(1.34, -0.06, 0.2)
-        keycapRoot.scale.setScalar(0.9)
+        camera.position.set(0, 0.04, 11.8)
+        puckRoot.position.set(-2.14, isMobileViewport ? 0.04 : 0.08, 0.05)
+        puckRoot.scale.setScalar(isMobileViewport ? 0.98 * 2.15 : 0.98)
+        keycapRoot.position.set(2.2, isMobileViewport ? -0.78 : -0.06, 0.2)
+        keycapRoot.scale.setScalar(isMobileViewport ? 0.9 * 2.15 : 0.9)
       } else {
-        // Desktop vertical-diagonal showcase with generous separation
-        camera.position.set(0, 0.06, 9.0)
-        puckRoot.position.set(-0.74, 0.94, 0.05)
-        puckRoot.scale.setScalar(1.04)
-        keycapRoot.position.set(0.88, -1.04, 0.22)
-        keycapRoot.scale.setScalar(0.94)
+        // Desktop / portrait stage: keep 2.15x mobile scale and increase gap between puckRoot and keycapRoot
+        camera.position.set(0, 0.0, 15.6)
+        puckRoot.position.set(isMobileViewport ? -1.38 : -0.74, isMobileViewport ? 1.48 : 0.94, 0.05)
+        puckRoot.scale.setScalar(isMobileViewport ? 1.04 * 2.15 : 1.04)
+        keycapRoot.position.set(isMobileViewport ? 1.52 : 0.88, isMobileViewport ? -2.02 : -1.04, 0.22)
+        keycapRoot.scale.setScalar(isMobileViewport ? 0.94 * 2.15 : 0.94)
       }
       camera.updateProjectionMatrix()
     }

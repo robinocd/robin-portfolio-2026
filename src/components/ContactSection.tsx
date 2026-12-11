@@ -87,6 +87,60 @@ function RobinMonogramIcon() {
 
 const DOCK_MICRO_GRAIN = `url("data:image/svg+xml,%3Csvg viewBox='0 0 128 128' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.5' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='128' height='128' filter='url(%23n)' opacity='0.42'/%3E%3C/svg%3E")`
 
+function DotMatrixCat({ copied }: { copied: boolean }) {
+  const fill = copied ? '#16A34A' : '#171715'
+
+  return (
+    <span
+      aria-hidden="true"
+      className="relative inline-flex h-[28px] w-[32px] shrink-0 items-center justify-center"
+    >
+      <svg
+        viewBox="0 0 28 24"
+        className="h-[26px] w-[32px] overflow-visible transition-colors duration-150"
+      >
+        {/* Tail wagging smoothly in place */}
+        <g
+          className="dot-cat-tail-wag"
+          style={{
+            transformOrigin: '18px 16px',
+            animationDuration: '1.4s',
+          }}
+        >
+          <path
+            d="M17.8 16.4 C21.8 16.2, 23.8 13.3, 22.8 10.1 C22.2 8.2, 20.6 8.5, 20.5 10.1 C20.4 11.5, 21.8 12.1, 23.4 11.2"
+            fill="none"
+            stroke={fill}
+            strokeWidth="2.2"
+            strokeLinecap="round"
+          />
+        </g>
+
+        {/* Plump, clean black cat body & head */}
+        <path
+          d="M7.6 9.6 L6.5 5.4 L10.1 7.6 C11.3 7.1, 12.7 7.1, 13.9 7.6 L17.5 5.4 L16.4 9.6 C18.3 11.0, 19.2 13.5, 18.8 16.2 C18.5 18.4, 16.5 19.6, 12.8 19.6 C8.8 19.6, 7.0 18.3, 6.8 16.0 C6.6 13.3, 7.0 11.0, 7.6 9.6 Z"
+          fill={fill}
+        />
+
+        {/* Expressive round eyes */}
+        <circle cx="10.4" cy="11.9" r="1.45" fill="#F7F5EE" />
+        <circle cx="14.2" cy="11.9" r="1.45" fill="#F7F5EE" />
+        <circle cx="10.5" cy="12.0" r="0.68" fill={fill} />
+        <circle cx="14.3" cy="12.0" r="0.68" fill={fill} />
+
+        {/* Subtle nose & whiskers */}
+        <circle cx="12.3" cy="13.3" r="0.6" fill="#F7F5EE" />
+        <path
+          d="M7.2 13.2 L4.5 12.7 M7.2 14.2 L4.6 14.6 M17.4 13.2 L20.1 12.7 M17.4 14.2 L20.0 14.6"
+          stroke={fill}
+          strokeWidth="0.95"
+          strokeLinecap="round"
+        />
+      </svg>
+    </span>
+  )
+}
+
 function ContactHardwareDock({
   copied,
   email,
@@ -186,36 +240,21 @@ function ContactHardwareDock({
             />
 
             <span className="relative z-10 inline-flex items-center gap-2.5">
-              {/* Live Status Dot */}
-              <span className="relative flex h-2 w-2 shrink-0 items-center justify-center">
+                <DotMatrixCat copied={copied} />
                 <span
-                  aria-hidden="true"
-                  className={`absolute inline-flex h-full w-full rounded-full opacity-55 ${
-                    copied ? 'bg-[#16A34A]' : 'animate-ping bg-[#E84133]'
-                  }`}
-                />
-                <span
-                  aria-hidden="true"
-                  className={`relative inline-flex h-[7px] w-[7px] rounded-full transition-colors duration-150 ${
-                    copied ? 'bg-[#16A34A]' : 'bg-[#E84133]'
-                  }`}
-                />
+                  role="status"
+                  aria-live="polite"
+                  className="truncate text-[14px] font-semibold tracking-[-0.02em] text-[#1D1D1B]"
+                >
+                  {copied
+                    ? isJa
+                      ? 'コピー済 ✓'
+                      : 'Copied ✓'
+                    : isJa
+                      ? 'お問い合わせ'
+                      : 'Get in touch'}
+                </span>
               </span>
-
-              <span
-                role="status"
-                aria-live="polite"
-                className="truncate text-[14px] font-semibold tracking-[-0.02em] text-[#1D1D1B]"
-              >
-                {copied
-                  ? isJa
-                    ? 'コピー済 ✓'
-                    : 'Copied ✓'
-                  : isJa
-                    ? 'お問い合わせ'
-                    : 'Get in touch'}
-              </span>
-            </span>
           </button>
 
           {/* Subtle Milled Hardware Divider */}
