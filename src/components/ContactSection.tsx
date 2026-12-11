@@ -155,6 +155,7 @@ function ContactHardwareDock({
   onScrollTop: () => void
 }) {
   const [copyPressed, setCopyPressed] = useState(false)
+  const [copyHovered, setCopyHovered] = useState(false)
   const [topHovered, setTopHovered] = useState(false)
   const [topPressed, setTopPressed] = useState(false)
 
@@ -211,19 +212,31 @@ function ContactHardwareDock({
           <button
             type="button"
             onClick={handleCopyPress}
+            onPointerEnter={() => setCopyHovered(true)}
             onPointerDown={() => setCopyPressed(true)}
             onPointerUp={() => setCopyPressed(false)}
-            onPointerLeave={() => setCopyPressed(false)}
+            onPointerLeave={() => {
+              setCopyHovered(false)
+              setCopyPressed(false)
+            }}
             aria-label={`Copy email address ${email}`}
             title={isJa ? 'メールアドレスをコピー' : `Copy ${email}`}
-            className="group relative flex h-[54px] min-w-0 flex-1 cursor-pointer items-center justify-center overflow-hidden rounded-[12px] px-[18px] text-left transition-all duration-100 ease-out outline-none focus-visible:ring-2 focus-visible:ring-[#E84133]"
+            className="group relative flex h-[54px] min-w-0 flex-1 cursor-pointer items-center justify-center overflow-hidden rounded-[12px] px-[18px] text-left transition-all duration-150 ease-out outline-none hover:scale-[0.985] active:scale-[0.975] focus-visible:ring-2 focus-visible:ring-[#E84133]"
             style={{
-              transform: copyPressed ? 'translateY(3px) scale(0.985)' : 'translateY(0px) scale(1)',
-              background:
-                'linear-gradient(175deg, #FFFFFF 0%, #F7F5EE 44%, #EAE6DC 88%, #DFDBD0 100%)',
-              boxShadow: copyPressed
-                ? '0 1px 0 #B3ADA0, 0 2px 4px rgba(20, 20, 18, 0.14), inset 0 2.5px 5px rgba(20, 20, 18, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.75)'
-                : '0 4px 0 #BDB7AA, 0 7px 14px rgba(20, 20, 18, 0.14), inset 0 1.5px 1px #FFFFFF, inset 0 -2px 4px rgba(20, 20, 18, 0.06)',
+              transform: copyPressed
+                ? 'scale(0.975)'
+                : copyHovered
+                  ? 'scale(0.985)'
+                  : undefined,
+              background: copyHovered || copyPressed
+                ? 'linear-gradient(175deg, #F5F3EC 0%, #ECE8DE 46%, #E2DDD2 88%, #D8D3C7 100%)'
+                : 'linear-gradient(175deg, #FFFFFF 0%, #F7F5EE 44%, #EAE6DC 88%, #DFDBD0 100%)',
+              boxShadow:
+                copyPressed
+                  ? '0 2px 0 #B3ADA0, 0 3px 6px rgba(20, 20, 18, 0.14), inset 0 3px 6px rgba(20, 20, 18, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.78)'
+                  : copyHovered
+                    ? '0 3px 0 #BDB7AA, 0 5px 11px rgba(20, 20, 18, 0.14), inset 0 2px 5px rgba(20, 20, 18, 0.12), inset 0 0 0 1px rgba(255, 255, 255, 0.85)'
+                    : '0 4px 0 #BDB7AA, 0 7px 14px rgba(20, 20, 18, 0.14), inset 0 1.5px 1px #FFFFFF, inset 0 -2px 4px rgba(20, 20, 18, 0.06)',
               border: '1px solid rgba(20, 20, 18, 0.10)',
             }}
           >

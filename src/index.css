@@ -218,3 +218,17 @@ html.lenis body {
     transform: rotate(0deg);
   }
 }
+
+@keyframes dotCatTailWagFast {
+  0%, 100% {
+    transform: rotate(-22deg);
+  }
+  50% {
+    transform: rotate(24deg);
+  }
+}
+
+.group:hover .dot-cat-tail-wag,
+.group:focus-visible .dot-cat-tail-wag {
+  animation: dotCatTailWagFast 0.65s ease-in-out infinite;
+}
