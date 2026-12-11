@@ -92,7 +92,7 @@ function DrumDigit({ value }: { value: number }) {
         {DIGITS.map((d) => (
           <span
             key={d}
-            className="flex h-[32px] w-[24px] items-center justify-center text-[20px] font-semibold leading-none text-[#F5F3EC] tnum select-none"
+            className="flex h-[32px] w-[24px] items-center justify-center text-[20px] font-semibold leading-none text-[#F7F7F5] tnum select-none"
           >
             {d}
           </span>

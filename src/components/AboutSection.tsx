@@ -1,8 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import {
-  ArrowUpRight,
-  ArrowsClockwise,
-} from '@phosphor-icons/react'
+import { ArrowUpRight, ArrowsClockwise } from '@phosphor-icons/react'
 import gsap from 'gsap'
 import { Draggable } from 'gsap/Draggable'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -32,8 +29,6 @@ import { attachTouchCaptureGuard } from '../utils/touchDrag'
 import { useLanguage } from '../context/LanguageContext'
 
 gsap.registerPlugin(Draggable, ScrollTrigger)
-
-
 
 /** Minimal Swiss precision barcode SVG for bottom of front Studio Pass */
 function PassBarcode() {
@@ -93,7 +88,6 @@ export function AboutSection() {
   const railIndicatorRef = useRef<HTMLSpanElement>(null)
   const lastChapterTickRef = useRef(0)
 
-  // 4-layer separated refs for zero-drift Drag + 3D Hover Tilt + Click-to-Flip
   const passDragRef = useRef<HTMLDivElement>(null)
   const tiltHostRef = useRef<HTMLDivElement>(null)
   const tiltInnerRef = useRef<HTMLDivElement>(null)
@@ -141,7 +135,6 @@ export function AboutSection() {
     setIsFlipped(nextFlipped)
     isFlippingRef.current = true
 
-    // Neutralize hover tilt smoothly during flip so the 180deg spin feels rock-solid
     quickRotateXRef.current?.(0)
     quickRotateYRef.current?.(0)
 
@@ -157,7 +150,6 @@ export function AboutSection() {
     })
   }, [])
 
-  // Mount-only GSAP effect: chapter reveals, hover tilt quickTo, and bug-free site-wide Draggable
   useEffect(() => {
     const sectionEl = sectionRef.current
     const dragEl = passDragRef.current
@@ -165,12 +157,14 @@ export function AboutSection() {
     const sheenEl = sheenRef.current
     if (!sectionEl) return
 
-    const canDrag = typeof window !== 'undefined' && window.innerWidth >= 1024 && window.matchMedia('(pointer: fine)').matches
+    const canDrag =
+      typeof window !== 'undefined' &&
+      window.innerWidth >= 1024 &&
+      window.matchMedia('(pointer: fine)').matches
     isDesktopDraggableRef.current = canDrag
     const cleanups: (() => void)[] = []
 
     const ctx = gsap.context(() => {
-      // Calm chapter reveal + active chapter scroll tracking
       const chapters = chapterRefs.current.filter(
         (el): el is HTMLDivElement => el !== null
       )
@@ -205,7 +199,6 @@ export function AboutSection() {
         })
       }
 
-      // Cursor-reactive 3D hover tilt quickTo (pauses cleanly during drag/flip)
       if (tiltEl) {
         quickRotateXRef.current = gsap.quickTo(tiltEl, 'rotateX', {
           duration: 0.35,
@@ -227,7 +220,6 @@ export function AboutSection() {
         })
       }
 
-      // Plain outer Draggable host (NO bounds, autoScroll: 0, soft clamp ONLY on release)
       if (dragEl && canDrag) {
         dragEl.style.zIndex = '15'
         let pressStartX = 0
@@ -371,7 +363,6 @@ export function AboutSection() {
     }
   }, [selectChapter, triggerFlip])
 
-  // Precision Swiss slide-rule indicator gliding along the vertical story rail via GSAP
   useLayoutEffect(() => {
     const indicator = railIndicatorRef.current
     const target = chapterRefs.current[activeChapter]
@@ -408,8 +399,8 @@ export function AboutSection() {
     const host = tiltHostRef.current
     if (!host) return
     const rect = host.getBoundingClientRect()
-    const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1 // -1 .. +1
-    const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1 // -1 .. +1
+    const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1
+    const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1
 
     quickRotateYRef.current?.(nx * 6)
     quickRotateXRef.current?.(-ny * 6)
@@ -467,13 +458,15 @@ export function AboutSection() {
       aria-label="About me"
       className="relative w-full scroll-mt-[72px] overflow-visible bg-transparent pt-[64px] pb-[96px] text-[#141412] lg:pt-[112px] lg:pb-[128px]"
     >
-      {/* ============================================================
-          1. CLEAN SECTION HEADER (COHESIVE WITH "Selected work")
-         ============================================================ */}
+      {/* 1. CLEAN SECTION HEADER */}
       <div className="mb-[48px] flex flex-wrap items-baseline justify-between gap-[24px]">
         <h2 className="leading-[1.06] text-[#141412]">
-          <span className="text-[32px] font-semibold tracking-[-0.03em] sm:text-[36px]">{t.about.headingMain}</span>{' '}
-          <span className="font-about-serif text-[36px] font-normal tracking-[-0.01em] sm:text-[40px]">{t.about.headingItalic}</span>
+          <span className="text-[32px] font-semibold tracking-[-0.03em] sm:text-[36px]">
+            {t.about.headingMain}
+          </span>{' '}
+          <span className="font-about-serif text-[36px] font-normal tracking-[-0.01em] sm:text-[40px]">
+            {t.about.headingItalic}
+          </span>
           <sup
             className="ml-[6px] align-super text-[11px] font-normal tracking-[0.02em] tnum"
             style={{ color: 'rgba(20, 20, 18, 0.42)' }}
@@ -508,13 +501,10 @@ export function AboutSection() {
         </div>
       </div>
 
-      {/* ============================================================
-          2. TWO-COLUMN ASYMMETRIC STORYTELLING GRID (7 STORY / 5 PASS)
-         ============================================================ */}
+      {/* 2. TWO-COLUMN ASYMMETRIC STORYTELLING GRID (7 STORY / 5 PASS) */}
       <div className="grid grid-cols-1 items-start gap-x-[64px] gap-y-[56px] overflow-visible lg:grid-cols-12">
         {/* LEFT COLUMN (7 cols) — PACED 3-CHAPTER EDITORIAL NARRATIVE */}
         <div className="lg:col-span-7">
-          {/* Opening Narrative Hook */}
           <p
             className="mb-[44px] max-w-[600px] font-normal text-[#141412]"
             style={{
@@ -530,14 +520,11 @@ export function AboutSection() {
             {t.about.hookEnd}
           </p>
 
-          {/* Interactive Editorial Story Rail (Left Vertical Track Only — ZERO horizontal borders) */}
           <div className="relative pl-[28px]">
-            {/* Continuous 1px vertical hairline reading track */}
             <span
               aria-hidden="true"
               className="pointer-events-none absolute top-[2px] bottom-[2px] left-0 w-[1px] bg-[#141412]/[0.10]"
             />
-            {/* Gliding 2px #E84133 Signal Red precision indicator */}
             <span
               ref={railIndicatorRef}
               aria-hidden="true"
@@ -546,42 +533,47 @@ export function AboutSection() {
             />
 
             <div className="space-y-[32px]">
-              {t.about.chapters.map((chapter: { index: string; headline: string; body: string }, idx: number) => {
-                const isActive = activeChapter === idx
-                return (
-                  <div
-                    key={chapter.index}
-                    ref={(el) => {
-                      chapterRefs.current[idx] = el
-                    }}
-                    onPointerEnter={() => selectChapter(idx, true)}
-                    onClick={() => selectChapter(idx, true)}
-                    className={`cursor-pointer transition-opacity duration-300 ${
-                      isActive ? 'opacity-100' : 'opacity-[0.58] hover:opacity-100'
-                    }`}
-                  >
-                    <div className="mb-[8px] flex items-baseline gap-[12px]">
-                      <span
-                        className={`text-[11px] font-medium tracking-[0.01em] transition-colors duration-300 tnum ${
-                          isActive ? 'text-signal' : 'text-[#141412]/38'
-                        }`}
-                      >
-                        {chapter.index}
-                      </span>
-                      <h3 className="text-[17px] font-semibold leading-[1.24] tracking-[-0.02em] text-[#141412] sm:text-[18px]">
-                        {chapter.headline}
-                      </h3>
-                    </div>
-
-                    <p
-                      className="max-w-[520px] pl-[26px] text-[14.5px] font-normal leading-[1.68] tracking-[-0.005em]"
-                      style={{ color: 'rgba(20, 20, 18, 0.74)' }}
+              {t.about.chapters.map(
+                (
+                  chapter: { index: string; headline: string; body: string },
+                  idx: number
+                ) => {
+                  const isActive = activeChapter === idx
+                  return (
+                    <div
+                      key={chapter.index}
+                      ref={(el) => {
+                        chapterRefs.current[idx] = el
+                      }}
+                      onPointerEnter={() => selectChapter(idx, true)}
+                      onClick={() => selectChapter(idx, true)}
+                      className={`cursor-pointer transition-opacity duration-300 ${
+                        isActive ? 'opacity-100' : 'opacity-[0.58] hover:opacity-100'
+                      }`}
                     >
-                      {chapter.body}
-                    </p>
-                  </div>
-                )
-              })}
+                      <div className="mb-[8px] flex items-baseline gap-[12px]">
+                        <span
+                          className={`text-[11px] font-medium tracking-[0.01em] transition-colors duration-300 tnum ${
+                            isActive ? 'text-signal' : 'text-[#141412]/38'
+                          }`}
+                        >
+                          {chapter.index}
+                        </span>
+                        <h3 className="text-[17px] font-semibold leading-[1.24] tracking-[-0.02em] text-[#141412] sm:text-[18px]">
+                          {chapter.headline}
+                        </h3>
+                      </div>
+
+                      <p
+                        className="max-w-[520px] pl-[26px] text-[14.5px] font-normal leading-[1.68] tracking-[-0.005em]"
+                        style={{ color: 'rgba(20, 20, 18, 0.74)' }}
+                      >
+                        {chapter.body}
+                      </p>
+                    </div>
+                  )
+                }
+              )}
             </div>
           </div>
         </div>
@@ -589,7 +581,6 @@ export function AboutSection() {
         {/* RIGHT COLUMN (5 cols) — INTERACTIVE FLIPPABLE FROSTED GLASS STUDIO ID PASS */}
         <div className="flex flex-col items-center overflow-visible lg:col-span-5 lg:mt-[8px] lg:items-end">
           <div className="mx-auto w-full max-w-[272px] overflow-visible sm:max-w-[320px] lg:mr-0 lg:ml-auto">
-            {/* Layer 1: Plain Outer GSAP Draggable Host (NO perspective, NO preserve-3d -> zero drift) */}
             <div
               ref={passDragRef}
               role="button"
@@ -597,7 +588,6 @@ export function AboutSection() {
               aria-pressed={isFlipped}
               aria-label="Interactive Studio ID Pass for Robin. Click or press Enter to flip between front pass and back field notes, or drag anywhere on the page."
               onClick={() => {
-                // Fallback when Draggable isn't attached
                 if (!isDesktopDraggableRef.current) {
                   triggerFlip()
                 }
@@ -611,26 +601,23 @@ export function AboutSection() {
               className="group/pass relative w-full overflow-visible lg:touch-draggable [@media(pointer:fine)]:cursor-grab [@media(pointer:fine)]:active:cursor-grabbing focus-visible:outline-signal"
               style={{ willChange: 'transform', touchAction: 'pan-y' }}
             >
-              {/* Layer 2: 3D Perspective Stage */}
               <div
                 ref={tiltHostRef}
                 onPointerMove={handlePassTiltMove}
                 onPointerLeave={handlePassTiltLeave}
                 className="relative aspect-[3/4.35] w-full [perspective:1200px]"
               >
-                {/* Layer 3: Cursor-Reactive Hover Tilt Wrapper (±6deg via GSAP quickTo) */}
                 <div
                   ref={tiltInnerRef}
                   className="relative h-full w-full [transform-style:preserve-3d]"
                   style={{ willChange: 'transform' }}
                 >
-                  {/* Layer 4: Click-to-Flip Wrapper (0deg <-> 180deg rotateY) */}
                   <div
                     ref={flipInnerRef}
                     className="relative h-full w-full [transform-style:preserve-3d]"
                     style={{ willChange: 'transform' }}
                   >
-                    {/* Minimal Matte #E84133 Signal Red Lanyard Clasp Tab Protruding Top Center */}
+                    {/* Minimal Matte #E84133 Signal Red Lanyard Clasp Tab */}
                     <div
                       aria-hidden="true"
                       className="pointer-events-none absolute -top-[8px] left-1/2 z-30 flex h-[20px] w-[22px] -translate-x-1/2 flex-col items-center justify-end rounded-t-[6px] rounded-b-[4px] bg-signal pb-[4px] transition-colors duration-300"
@@ -642,7 +629,7 @@ export function AboutSection() {
                       <span className="size-[3.5px] rounded-full bg-[#FAF8F2]/80" />
                     </div>
 
-                    {/* ==================== FRONT FACE — FROSTED CLEAR ACRYLIC ==================== */}
+                    {/* FRONT FACE — FROSTED CLEAR ACRYLIC */}
                     <div
                       className="absolute inset-0 overflow-hidden rounded-[22px]"
                       style={{
@@ -658,7 +645,6 @@ export function AboutSection() {
                           'inset 0 0 0 1px rgba(255, 255, 255, 0.85), 0 28px 56px -22px rgba(20, 20, 18, 0.22)',
                       }}
                     >
-                      {/* Soft moving diagonal specular white sheen */}
                       <div
                         ref={sheenRef}
                         aria-hidden="true"
@@ -670,7 +656,6 @@ export function AboutSection() {
                         }}
                       />
 
-                      {/* Molded Recessed Horizontal Die-Cut Lanyard Slot */}
                       <div
                         aria-hidden="true"
                         className="pointer-events-none absolute top-[11px] left-1/2 h-[9px] w-[48px] -translate-x-1/2 rounded-full bg-[#E8E5DC]/90"
@@ -680,11 +665,11 @@ export function AboutSection() {
                         }}
                       />
 
-                      {/* Front Pass Content */}
                       <div className="relative z-10 flex h-full flex-col justify-between p-[20px] pt-[36px]">
-                        {/* Top Micro Header */}
                         <div className="flex items-center justify-between text-[11px] font-medium tracking-[-0.005em] tnum">
-                          <span style={{ color: 'rgba(20, 20, 18, 0.52)' }}>{t.about.pass.title}</span>
+                          <span style={{ color: 'rgba(20, 20, 18, 0.52)' }}>
+                            {t.about.pass.title}
+                          </span>
                           <span className="inline-flex items-center gap-[5px] text-[#141412]/72">
                             <span
                               aria-hidden="true"
@@ -694,7 +679,6 @@ export function AboutSection() {
                           </span>
                         </div>
 
-                        {/* Clean Inset Studio Portrait Aperture */}
                         <div
                           className="relative my-[16px] flex-1 overflow-hidden rounded-[12px] bg-[#E6E3DA]"
                           style={{
@@ -709,7 +693,6 @@ export function AboutSection() {
                             draggable={false}
                             className="pointer-events-none block h-full w-full object-cover object-top select-none"
                           />
-                          {/* Subtle warm vignette + unobtrusive studio coordinates */}
                           <div
                             aria-hidden="true"
                             className="pointer-events-none absolute inset-0"
@@ -723,7 +706,6 @@ export function AboutSection() {
                           </span>
                         </div>
 
-                        {/* Identity Block */}
                         <div>
                           <div className="text-[22px] font-semibold leading-[1.12] tracking-[-0.025em] text-[#141412]">
                             Robin
@@ -736,7 +718,6 @@ export function AboutSection() {
                           </div>
                         </div>
 
-                        {/* Bottom Pass Footer */}
                         <div className="mt-[16px] flex items-center justify-between border-t border-[#141412]/[0.08] pt-[12px]">
                           <PassBarcode />
                           <span className="inline-flex items-center gap-[5px] text-[11px] font-medium tracking-[-0.005em] text-[#141412]/48 transition-colors duration-200 group-hover/pass:text-signal">
@@ -747,7 +728,7 @@ export function AboutSection() {
                       </div>
                     </div>
 
-                    {/* ==================== BACK FACE — SMOKED OBSIDIAN DARK GLASS ==================== */}
+                    {/* BACK FACE — SMOKED OBSIDIAN DARK GLASS */}
                     <div
                       className="absolute inset-0 overflow-hidden rounded-[22px] text-[#FAF8F2]"
                       style={{
@@ -763,7 +744,6 @@ export function AboutSection() {
                           'inset 0 0 0 1px rgba(255, 255, 255, 0.10), 0 28px 56px -22px rgba(10, 10, 10, 0.42)',
                       }}
                     >
-                      {/* Subtle diffused Signal Red ambient corner glow behind smoked glass */}
                       <div
                         aria-hidden="true"
                         className="pointer-events-none absolute -right-[36px] -bottom-[36px] size-[200px] rounded-full opacity-[0.14]"
@@ -773,7 +753,6 @@ export function AboutSection() {
                         }}
                       />
 
-                      {/* Matching Recessed Horizontal Die-Cut Lanyard Slot */}
                       <div
                         aria-hidden="true"
                         className="pointer-events-none absolute top-[11px] left-1/2 h-[9px] w-[48px] -translate-x-1/2 rounded-full bg-[#090908]/90"
@@ -783,39 +762,33 @@ export function AboutSection() {
                         }}
                       />
 
-                      {/* Back Colophon / Field Notes Content */}
                       <div className="relative z-10 flex h-full flex-col justify-between p-[24px] pt-[40px]">
-                        {/* Top Colophon Header */}
                         <div className="flex items-center justify-between text-[11px] font-medium tracking-[-0.005em] tnum">
-                          <span className="text-signal">
-                            {t.about.pass.backTitle}
-                          </span>
-                          <span style={{ color: 'rgba(250, 248, 242, 0.48)' }}>
-                            2026
-                          </span>
+                          <span className="text-signal">{t.about.pass.backTitle}</span>
+                          <span style={{ color: 'rgba(250, 248, 242, 0.48)' }}>2026</span>
                         </div>
 
-                        {/* 4 Concise Hairline Studio Field Notes */}
                         <div className="space-y-[14px]">
-                          {t.about.pass.notes.map((note: { label: string; value: string }) => (
-                            <div
-                              key={note.label}
-                              className="border-b border-white/[0.08] pb-[10px]"
-                            >
+                          {t.about.pass.notes.map(
+                            (note: { label: string; value: string }) => (
                               <div
-                                className="text-[10.5px] font-medium tracking-[-0.005em]"
-                                style={{ color: 'rgba(250, 248, 242, 0.48)' }}
+                                key={note.label}
+                                className="border-b border-white/[0.08] pb-[10px]"
                               >
-                                {note.label}
+                                <div
+                                  className="text-[10.5px] font-medium tracking-[-0.005em]"
+                                  style={{ color: 'rgba(250, 248, 242, 0.48)' }}
+                                >
+                                  {note.label}
+                                </div>
+                                <div className="mt-[4px] text-[13px] font-normal leading-[1.35] tracking-[-0.005em] text-[#FAF8F2]/92">
+                                  {note.value}
+                                </div>
                               </div>
-                              <div className="mt-[4px] text-[13px] font-normal leading-[1.35] tracking-[-0.005em] text-[#FAF8F2]/92">
-                                {note.value}
-                              </div>
-                            </div>
-                          ))}
+                            )
+                          )}
                         </div>
 
-                        {/* Bottom Monoline Signature + Front Flip Cue */}
                         <div className="flex items-end justify-between pt-[4px]">
                           <MonolineSignature />
                           <span className="inline-flex items-center gap-[5px] text-[11px] font-medium tracking-[-0.005em] text-[#FAF8F2]/56 transition-colors duration-200 group-hover/pass:text-signal">
@@ -833,9 +806,7 @@ export function AboutSection() {
         </div>
       </div>
 
-      {/* ============================================================
-          3. REFINED 3-COLUMN MATTE FROSTED SPEC BAR (BORDERLESS CAPSULE)
-         ============================================================ */}
+      {/* 3. REFINED 3-COLUMN MATTE FROSTED SPEC BAR */}
       <div
         className="mx-auto mt-[56px] w-full max-w-[780px] overflow-hidden rounded-[16px]"
         style={{
@@ -847,7 +818,6 @@ export function AboutSection() {
         }}
       >
         <div className="grid grid-cols-1 md:grid-cols-3">
-          {/* Cell 1 — Focus */}
           <div className="relative flex flex-col gap-[6px] px-[24px] py-[20px]">
             <div
               className="flex items-center gap-[7px] text-[11px] font-medium tracking-[-0.005em]"
@@ -874,7 +844,6 @@ export function AboutSection() {
             </div>
           </div>
 
-          {/* Cell 2 — Tools */}
           <div className="relative flex flex-col gap-[6px] px-[24px] py-[20px]">
             <span
               aria-hidden="true"
@@ -904,7 +873,6 @@ export function AboutSection() {
             </div>
           </div>
 
-          {/* Cell 3 — Availability (Clickable -> Smooth Scroll to #contact, ZERO hover border) */}
           <button
             type="button"
             onClick={handleContactScroll}
@@ -918,7 +886,9 @@ export function AboutSection() {
               <span
                 className="text-[11px] font-medium tracking-[-0.005em]"
                 style={{ color: 'rgba(20, 20, 18, 0.48)' }}
-              >{t.about.meta.availabilityLabel}</span>
+              >
+                {t.about.meta.availabilityLabel}
+              </span>
               <ArrowUpRight
                 size={15}
                 weight="regular"
@@ -943,8 +913,6 @@ export function AboutSection() {
           </button>
         </div>
       </div>
-
-      {/* Dedicated Experience sub-container will be added here next */}
     </section>
   )
 }

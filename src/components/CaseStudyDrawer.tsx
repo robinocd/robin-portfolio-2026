@@ -76,12 +76,12 @@ export function CaseStudyDrawer({ project, onClose, onSelectProject }: CaseStudy
       <div
         ref={panelRef}
         data-lenis-prevent
-        className="relative z-10 flex h-full w-full max-w-[740px] flex-col bg-[#F5F3EC] text-[#141412]"
+        className="relative z-10 flex h-full w-full max-w-[740px] flex-col bg-[#F7F7F5] text-[#141412]"
         style={{ boxShadow: '-16px 0 40px -12px rgba(20, 20, 18, 0.22)' }}
       >
         {/* Top Bar */}
         <div
-          className="flex h-[64px] shrink-0 items-center justify-between border-b bg-[#F5F3EC] px-6 sm:px-9"
+          className="flex h-[64px] shrink-0 items-center justify-between border-b bg-[#F7F7F5] px-6 sm:px-9"
           style={{ borderColor: 'rgba(20, 20, 18, 0.10)' }}
         >
           <div className="flex items-center gap-2.5 text-[13px] font-medium tracking-[-0.01em] tnum">

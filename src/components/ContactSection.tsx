@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { site } from '../data/projects'
-import { playClick } from '../lib/sfx'
+import { playClick, playKeycapSpringSound } from '../lib/sfx'
 import { useLanguage } from '../context/LanguageContext'
 
 function RobinMonogramIcon() {
@@ -85,228 +85,222 @@ function RobinMonogramIcon() {
   )
 }
 
-function TactileMailPod3D({
+const DOCK_MICRO_GRAIN = `url("data:image/svg+xml,%3Csvg viewBox='0 0 128 128' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.5' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='128' height='128' filter='url(%23n)' opacity='0.42'/%3E%3C/svg%3E")`
+
+function ContactHardwareDock({
   copied,
-  onClick,
-  ariaLabel,
-  title,
+  email,
+  isJa,
+  onCopyEmail,
+  onScrollTop,
 }: {
   copied: boolean
-  onClick: () => void
-  ariaLabel: string
-  title: string
+  email: string
+  isJa: boolean
+  onCopyEmail: () => void
+  onScrollTop: () => void
 }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label={ariaLabel}
-      title={title}
-      className="group relative cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E84133]"
-      style={{
-        animation: 'contactPodFloatA 6.4s ease-in-out infinite',
-      }}
-    >
-      {/* Soft grounded cast shadow beneath the white hardware pod */}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-3 left-1/2 h-4 w-[68px] -translate-x-1/2 rounded-full bg-[#141412]/[0.20] blur-[7px] transition-all duration-200 group-hover:w-[74px] group-hover:bg-[#141412]/[0.14] group-active:w-[62px]"
-      />
+  const [copyPressed, setCopyPressed] = useState(false)
+  const [topHovered, setTopHovered] = useState(false)
+  const [topPressed, setTopPressed] = useState(false)
 
-      {/* Outer white rounded hardware shell */}
-      <span
-        className="relative flex h-[76px] w-[76px] -rotate-[7deg] items-center justify-center rounded-[26px] border border-[#141412]/12 transition-all duration-200 ease-out group-hover:-translate-y-1 group-hover:-rotate-[4deg] group-active:translate-y-[2px] group-active:scale-[0.95]"
+  const playTactileKey = () => {
+    try {
+      playKeycapSpringSound('press')
+    } catch {
+      try {
+        playClick('tick')
+      } catch {
+        // Respect audio state safely
+      }
+    }
+  }
+
+  const handleCopyPress = () => {
+    playTactileKey()
+    onCopyEmail()
+  }
+
+  const handleTopPress = () => {
+    playTactileKey()
+    onScrollTop()
+  }
+
+  return (
+    <div className="mt-7 w-full max-w-[380px] select-none">
+      {/* Slim Precision-Milled Aluminum-Porcelain Hardware Tray */}
+      <div
+        className="relative rounded-[20px] p-[6px]"
         style={{
-          background:
-            'linear-gradient(155deg, #FFFFFF 0%, #F5F3EC 58%, #E5E0D4 100%)',
+          background: 'linear-gradient(180deg, #ECEAE2 0%, #E1DDD4 100%)',
+          border: '1px solid rgba(20, 20, 18, 0.085)',
           boxShadow:
-            'inset 0 1.5px 1px rgba(255,255,255,0.95), inset 0 -4px 6px rgba(20,20,18,0.12), 0 6px 0 #D8D2C5, 0 12px 22px rgba(20,20,18,0.18)',
+            'inset 0 1px 0 rgba(255, 255, 255, 0.94), inset 0 -1px 1.5px rgba(20, 20, 18, 0.08), 0 12px 28px -12px rgba(20, 20, 18, 0.15), 0 2px 6px rgba(20, 20, 18, 0.05)',
         }}
       >
-        {/* Subtle micro-dots around circular bezel */}
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute top-[6px] left-1/2 h-[3px] w-[3px] -translate-x-1/2 rounded-full bg-[#141412]/25"
-        />
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 left-[6px] h-[3px] w-[3px] -translate-y-1/2 rounded-full bg-[#141412]/25"
-        />
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 right-[6px] h-[3px] w-[3px] -translate-y-1/2 rounded-full bg-[#141412]/25"
+          className="pointer-events-none absolute inset-0 rounded-[20px] opacity-[0.04] mix-blend-multiply"
+          style={{ backgroundImage: DOCK_MICRO_GRAIN, backgroundSize: '96px 96px' }}
         />
 
-        {/* Recessed glossy obsidian circular screen */}
-        <span
-          className="relative flex h-[48px] w-[48px] items-center justify-center overflow-hidden rounded-full border border-black/55"
+        {/* Single Recessed Milled Key Channel */}
+        <div
+          className="relative flex items-center gap-[5px] rounded-[14px] p-[4px]"
           style={{
-            background:
-              'radial-gradient(circle at 35% 22%, #2B2B28 0%, #151513 62%, #0C0C0B 100%)',
+            background: '#D4CFC4',
             boxShadow:
-              'inset 0 2.5px 6px rgba(0,0,0,0.85), 0 1px 0 rgba(255,255,255,0.92)',
+              'inset 0 1.5px 3.5px rgba(20, 20, 18, 0.16), 0 1px 0 rgba(255, 255, 255, 0.86)',
           }}
         >
-          {/* Crisp glass reflection arc */}
+          {/* KEY 1: Sculpted 3D Tactile Porcelain "Get in touch" Copy Keycap */}
+          <button
+            type="button"
+            onClick={handleCopyPress}
+            onPointerDown={() => setCopyPressed(true)}
+            onPointerUp={() => setCopyPressed(false)}
+            onPointerLeave={() => setCopyPressed(false)}
+            aria-label={`Copy email address ${email}`}
+            title={isJa ? 'メールアドレスをコピー' : `Copy ${email}`}
+            className="group relative flex h-[54px] min-w-0 flex-1 cursor-pointer items-center justify-center overflow-hidden rounded-[12px] px-[18px] text-left transition-all duration-100 ease-out outline-none focus-visible:ring-2 focus-visible:ring-[#E84133]"
+            style={{
+              transform: copyPressed ? 'translateY(3px) scale(0.985)' : 'translateY(0px) scale(1)',
+              background:
+                'linear-gradient(175deg, #FFFFFF 0%, #F7F5EE 44%, #EAE6DC 88%, #DFDBD0 100%)',
+              boxShadow: copyPressed
+                ? '0 1px 0 #B3ADA0, 0 2px 4px rgba(20, 20, 18, 0.14), inset 0 2.5px 5px rgba(20, 20, 18, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.75)'
+                : '0 4px 0 #BDB7AA, 0 7px 14px rgba(20, 20, 18, 0.14), inset 0 1.5px 1px #FFFFFF, inset 0 -2px 4px rgba(20, 20, 18, 0.06)',
+              border: '1px solid rgba(20, 20, 18, 0.10)',
+            }}
+          >
+            {/* Subtle Sculpted Concave Keycap Dish */}
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-[4px] rounded-[9px]"
+              style={{
+                background:
+                  'radial-gradient(ellipse at 50% 45%, rgba(20, 20, 18, 0.025) 0%, rgba(255, 255, 255, 0.36) 72%, rgba(255, 255, 255, 0.72) 100%)',
+                boxShadow:
+                  'inset 0 1.5px 3px rgba(20, 20, 18, 0.06), inset 0 -1px 2px rgba(255, 255, 255, 0.9)',
+              }}
+            />
+
+            <span className="relative z-10 inline-flex items-center gap-2.5">
+              {/* Live Status Dot */}
+              <span className="relative flex h-2 w-2 shrink-0 items-center justify-center">
+                <span
+                  aria-hidden="true"
+                  className={`absolute inline-flex h-full w-full rounded-full opacity-55 ${
+                    copied ? 'bg-[#16A34A]' : 'animate-ping bg-[#E84133]'
+                  }`}
+                />
+                <span
+                  aria-hidden="true"
+                  className={`relative inline-flex h-[7px] w-[7px] rounded-full transition-colors duration-150 ${
+                    copied ? 'bg-[#16A34A]' : 'bg-[#E84133]'
+                  }`}
+                />
+              </span>
+
+              <span
+                role="status"
+                aria-live="polite"
+                className="truncate text-[14px] font-semibold tracking-[-0.02em] text-[#1D1D1B]"
+              >
+                {copied
+                  ? isJa
+                    ? 'コピー済 ✓'
+                    : 'Copied ✓'
+                  : isJa
+                    ? 'お問い合わせ'
+                    : 'Get in touch'}
+              </span>
+            </span>
+          </button>
+
+          {/* Subtle Milled Hardware Divider */}
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute -top-2 left-1/2 h-5 w-9 -translate-x-1/2 rounded-full bg-gradient-to-b from-white/[0.2] to-transparent"
+            className="mx-[1px] h-[26px] w-[1px] shrink-0 bg-[#141412]/[0.10]"
           />
 
-          {/* Pixel-Matrix Mail Icon / Glowing Copied Checkmark */}
-          {copied ? (
-            <svg viewBox="0 0 20 20" fill="none" className="relative z-10 h-5 w-5">
-              {[
-                [3.5, 10.5],
-                [6, 13],
-                [8.5, 15.5],
-                [11, 13],
-                [13.5, 10.5],
-                [16, 8],
-                [18.5, 5.5],
-              ].map(([x, y], i) => (
-                <rect
-                  key={i}
-                  x={x - 1.4}
-                  y={y - 1.4}
-                  width="2.4"
-                  height="2.4"
-                  rx="0.5"
-                  fill="#4ADE80"
-                />
-              ))}
-            </svg>
-          ) : (
-            <svg
-              viewBox="0 0 22 18"
-              fill="none"
-              className="relative z-10 h-[18px] w-[22px] transition-transform duration-150 group-hover:scale-110"
-            >
-              {/* Pixel-grid envelope glyph */}
-              {[
-                // Top border
-                [2, 2], [5, 2], [8, 2], [11, 2], [14, 2], [17, 2],
-                // Bottom border
-                [2, 14], [5, 14], [8, 14], [11, 14], [14, 14], [17, 14],
-                // Left & right sides
-                [2, 5], [2, 8], [2, 11],
-                [17, 5], [17, 8], [17, 11],
-                // Envelope flap V
-                [5, 5], [8, 8], [11, 8], [14, 5],
-              ].map(([x, y], i) => (
-                <rect
-                  key={i}
-                  x={x}
-                  y={y}
-                  width="2.2"
-                  height="2.2"
-                  rx="0.45"
-                  fill="#F7F6F2"
-                />
-              ))}
-            </svg>
-          )}
-        </span>
-
-        {/* Tiny hardware micro-dot at bottom rim */}
-        <span
-          aria-hidden="true"
-          className={`pointer-events-none absolute bottom-[6px] h-[4px] w-[4px] rounded-full transition-colors duration-200 ${
-            copied
-              ? 'bg-[#22C55E] shadow-[0_0_5px_rgba(34,197,94,0.8)]'
-              : 'bg-[#141412]/25 group-hover:bg-[#E84133]'
-          }`}
-        />
-      </span>
-    </button>
-  )
-}
-
-function TactileTopDock3D({
-  onClick,
-  ariaLabel,
-  title,
-}: {
-  onClick: () => void
-  ariaLabel: string
-  title: string
-}) {
-  // Inspired directly by the Hero's tilted matte-black 3D dock with warm-lit frosted glass cap
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label={ariaLabel}
-      title={title}
-      className="group relative cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E84133]"
-      style={{
-        animation: 'contactPodFloatB 7.2s ease-in-out infinite',
-      }}
-    >
-      {/* Grounded soft cast shadow */}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-3 left-1/2 h-4 w-[66px] -translate-x-1/2 rounded-full bg-[#141412]/[0.22] blur-[7px] transition-all duration-200 group-hover:w-[70px] group-hover:bg-[#141412]/[0.16] group-active:w-[60px]"
-      />
-
-      {/* Tilted Matte-Black 3D Extruded Hardware Dock */}
-      <span
-        className="relative flex h-[74px] w-[74px] rotate-[8deg] items-center justify-center rounded-[21px] border border-black/65 transition-all duration-200 ease-out group-hover:-translate-y-1 group-hover:rotate-[5deg] group-active:translate-y-[2px] group-active:scale-[0.95]"
-        style={{
-          background:
-            'linear-gradient(155deg, #3B3B38 0%, #1F1F1D 52%, #111110 100%)',
-          boxShadow:
-            'inset 0 1.5px 1px rgba(255,255,255,0.22), inset 0 -4px 6px rgba(0,0,0,0.65), 0 6px 0 #161614, 0 12px 22px rgba(20,20,18,0.24)',
-        }}
-      >
-        {/* Warm orange-coral internal glow radiating under frosted glass cap */}
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-[8px] rounded-[14px] opacity-85 blur-[5px] transition-opacity duration-200 group-hover:opacity-100"
-          style={{
-            background:
-              'radial-gradient(circle at 50% 62%, #FF825C 0%, #E84133 55%, rgba(232,65,51,0) 100%)',
-          }}
-        />
-
-        {/* Raised Translucent Frosted Glass Key Cap */}
-        <span
-          className="relative flex h-[50px] w-[50px] -translate-y-[2px] items-center justify-center rounded-[13px] border border-white/80 transition-transform duration-150 ease-out group-hover:-translate-y-[3.5px] group-active:translate-y-[1px]"
-          style={{
-            background:
-              'linear-gradient(165deg, rgba(255,255,255,0.94) 0%, rgba(252,243,238,0.86) 55%, rgba(250,214,198,0.82) 100%)',
-            boxShadow:
-              'inset 0 1.5px 2px rgba(255,255,255,1), inset 0 -2px 4px rgba(232,65,51,0.18), 0 4px 10px rgba(0,0,0,0.34)',
-          }}
-        >
-          {/* Crisp dot-matrix Up Arrow */}
-          <svg
-            viewBox="0 0 20 20"
-            fill="none"
-            className="h-[20px] w-[20px] transition-transform duration-200 group-hover:-translate-y-[2px]"
+          {/* KEY 3: Anodized Matte Obsidian Return-to-Top Keycap */}
+          <button
+            type="button"
+            onClick={handleTopPress}
+            onPointerEnter={() => setTopHovered(true)}
+            onPointerLeave={() => {
+              setTopHovered(false)
+              setTopPressed(false)
+            }}
+            onPointerDown={() => setTopPressed(true)}
+            onPointerUp={() => setTopPressed(false)}
+            aria-label={isJa ? 'トップへ戻る' : 'Return to top'}
+            title={isJa ? 'トップへ戻る' : 'Return to top'}
+            className="group relative flex h-[52px] w-[78px] shrink-0 cursor-pointer items-center justify-center gap-[5px] overflow-hidden rounded-[11px] pr-[3px] transition-all duration-100 ease-out outline-none focus-visible:ring-2 focus-visible:ring-[#E84133] sm:w-[86px]"
+            style={{
+              transform: topPressed ? 'translateY(2px)' : 'translateY(0px)',
+              background:
+                'linear-gradient(180deg, #2D2D31 0%, #1E1E22 58%, #151518 100%)',
+              boxShadow: topPressed
+                ? '0 0.5px 0 #09090B, inset 0 2px 4px rgba(0, 0, 0, 0.78)'
+                : '0 2.5px 0 #0A0A0C, 0 5px 10px rgba(10, 10, 12, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.16)',
+              border: '1px solid rgba(255, 255, 255, 0.06)',
+            }}
           >
-            {[
-              // Arrowhead
-              [10, 4],
-              [7.2, 6.8], [12.8, 6.8],
-              [4.4, 9.6], [15.6, 9.6],
-              // Stem
-              [10, 6.8], [10, 9.6], [10, 12.4], [10, 15.2],
-            ].map(([x, y], i) => (
-              <rect
-                key={i}
-                x={x - 1.15}
-                y={y - 1.15}
-                width="2.3"
-                height="2.3"
-                rx="0.5"
-                fill="#1D1D1A"
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 opacity-[0.06] mix-blend-overlay"
+              style={{ backgroundImage: DOCK_MICRO_GRAIN, backgroundSize: '84px 84px' }}
+            />
+
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute top-1/2 right-[2.5px] h-[16px] w-[2.5px] -translate-y-1/2 rounded-[1px]"
+              style={{
+                background:
+                  'linear-gradient(180deg, #65D44B 0%, #65D44B 20%, #FACC15 20%, #FACC15 40%, #F97316 40%, #F97316 60%, #EC4899 60%, #EC4899 80%, #3B82F6 80%, #3B82F6 100%)',
+              }}
+            />
+
+            <svg
+              viewBox="0 0 18 18"
+              fill="none"
+              className="relative z-10 h-[14px] w-[14px] transition-all duration-150"
+              style={{
+                color: topHovered ? '#FAF9F5' : 'rgba(255, 255, 255, 0.58)',
+                transform: topHovered ? 'translateY(-1.5px)' : 'translateY(0)',
+              }}
+            >
+              <path
+                d="M9 14.2V4.2M9 4.2L4.8 8.4M9 4.2L13.2 8.4"
+                stroke="currentColor"
+                strokeWidth="1.65"
+                strokeLinecap="round"
+                strokeLinejoin="round"
               />
-            ))}
-          </svg>
-        </span>
-      </span>
-    </button>
+            </svg>
+            <span
+              className="relative z-10 text-[12px] font-medium tracking-[-0.02em] transition-colors duration-150"
+              style={{
+                color: topHovered ? '#FAF9F5' : 'rgba(255, 255, 255, 0.54)',
+              }}
+            >
+              {isJa ? 'トップ' : 'top'}
+            </span>
+
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-[3.5px] left-1/2 h-[2.5px] w-[2.5px] -translate-x-1/2 rounded-full transition-all duration-200"
+              style={{
+                background: topHovered || topPressed ? '#E84133' : 'rgba(255, 255, 255, 0.14)',
+                boxShadow: topHovered || topPressed ? '0 0 6px rgba(232, 65, 51, 0.95)' : 'none',
+              }}
+            />
+          </button>
+        </div>
+      </div>
+    </div>
   )
 }
 
@@ -803,7 +797,7 @@ function HangingCableWithBirds() {
                 )}
 
                 {/* Tiny eye highlight */}
-                <circle cx="28.3" cy="14.6" r="0.65" fill="#F5F3EC" />
+                <circle cx="28.3" cy="14.6" r="0.65" fill="#F7F7F5" />
 
                 {/* Near wing (warmer tone + live dynamic flap path) */}
                 <path
@@ -851,7 +845,7 @@ function HangingCableWithBirds() {
                 />
 
                 {/* Crisp eye glint */}
-                <circle cx="26.7" cy="15.0" r="0.7" fill="#F5F3EC" />
+                <circle cx="26.7" cy="15.0" r="0.7" fill="#F7F7F5" />
               </g>
             </svg>
           </div>
@@ -978,25 +972,6 @@ export function ContactSection() {
             }}
           />
 
-          {/* Left 3D Hero-Style Tactile Pod: Copy Email */}
-          <div className="contact-pod-wrap absolute top-[54%] left-[5.5%] z-10 hidden -translate-y-1/2 md:block lg:left-[8%]">
-            <TactileMailPod3D
-              copied={copied}
-              onClick={() => void handleCopyEmail()}
-              ariaLabel={`Copy email address ${site.email}`}
-              title={isJa ? 'メールアドレスをコピー' : `Copy ${site.email}`}
-            />
-          </div>
-
-          {/* Right 3D Hero-Style Tactile Dock: Return to Top */}
-          <div className="contact-pod-wrap absolute top-[44%] right-[5.5%] z-10 hidden -translate-y-1/2 md:block lg:right-[8%]">
-            <TactileTopDock3D
-              onClick={handleScrollTop}
-              ariaLabel={isJa ? 'トップへ戻る' : 'Return to top'}
-              title={isJa ? 'トップへ戻る' : 'Return to top'}
-            />
-          </div>
-
           {/* Center Lockup */}
           <div className="relative z-10 mx-auto flex w-full max-w-[740px] flex-col items-center text-center">
             {/* Line 1 */}
@@ -1031,69 +1006,15 @@ export function ContactSection() {
               )}
             </p>
 
-            {/* Upgraded Hero-Style Recessed Tactile CTA */}
-            <div className="mt-7 flex flex-col items-center">
-              <button
-                type="button"
-                onClick={() => void handleCopyEmail()}
-                aria-label={`Copy email address ${site.email}`}
-                className="group inline-flex cursor-pointer select-none rounded-[18px] p-[5px] transition-all duration-150 [background:linear-gradient(180deg,#E2E0D8_0%,#ECEAE3_100%)] [box-shadow:inset_0_1.5px_3px_rgba(20,20,18,0.12),0_1px_0_rgba(255,255,255,0.92)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E84133]"
-              >
-                <span
-                  className="inline-flex items-center gap-3 rounded-[13px] border border-[#141412]/[0.16] px-6 py-[11px] text-[14.5px] font-semibold tracking-[-0.02em] text-[#1D1D1B] transition-all duration-150 ease-out [background:linear-gradient(180deg,#F1F0EB_0%,#FAF9F6_46%,#FFFFFF_100%)] [box-shadow:inset_0_0_0_1.5px_rgba(255,255,255,0.96),inset_0_1px_2px_rgba(255,255,255,1),0_2px_3px_rgba(20,20,18,0.14),0_5px_10px_rgba(20,20,18,0.07)] group-hover:border-[#141412]/[0.24] group-hover:[background:linear-gradient(180deg,#F4F3EE_0%,#FCFCFA_46%,#FFFFFF_100%)] group-active:translate-y-[1px] group-active:scale-[0.992] group-active:border-[#141412]/[0.18] group-active:[background:linear-gradient(180deg,#DDDBD4_0%,#ECEAE4_48%,#F9F8F5_100%)] group-active:[box-shadow:inset_0_2.5px_5px_rgba(20,20,18,0.17),inset_0_0_0_1.5px_rgba(255,255,255,0.72),0_1px_1px_rgba(20,20,18,0.08)]"
-                >
-                  {/* Live Status Dot */}
-                  <span className="relative flex h-2 w-2 shrink-0 items-center justify-center">
-                    <span
-                      aria-hidden="true"
-                      className={`absolute inline-flex h-full w-full rounded-full opacity-55 ${
-                        copied ? 'bg-[#16A34A]' : 'animate-ping bg-[#E84133]'
-                      }`}
-                    />
-                    <span
-                      aria-hidden="true"
-                      className={`relative inline-flex h-[7px] w-[7px] rounded-full transition-colors duration-150 ${
-                        copied ? 'bg-[#16A34A]' : 'bg-[#E84133]'
-                      }`}
-                    />
-                  </span>
-
-                  <span role="status" aria-live="polite">
-                    {copied
-                      ? isJa
-                        ? `コピー済 · ${site.email}`
-                        : `Copied · ${site.email}`
-                      : isJa
-                        ? 'お問い合わせ'
-                        : 'Get in touch'}
-                  </span>
-
-                  <span
-                    aria-hidden="true"
-                    className="font-mono text-[13px] text-[#141412]/58 transition-transform duration-150 group-hover:translate-x-[2px] group-hover:text-[#141412]"
-                  >
-                    {copied ? '✓' : '→'}
-                  </span>
-                </span>
-              </button>
-
-              <div className="mt-2.5 h-5">
-                {copied && (
-                  <a
-                    href={`mailto:${site.email}`}
-                    onClick={() => {
-                      try {
-                        playClick('tick')
-                      } catch {
-                        // Respect audio state safely if unavailable
-                      }
-                    }}
-                    className="font-mono text-[11px] text-[#141412]/58 transition-colors hover:text-[#E84133]"
-                  >
-                    {isJa ? 'メールアプリで開く ↗' : 'Open mail app ↗'}
-                  </a>
-                )}
-              </div>
+            {/* Unified Tactile Hardware Contact Dock */}
+            <div className="flex w-full flex-col items-center">
+              <ContactHardwareDock
+                copied={copied}
+                email={site.email}
+                isJa={isJa}
+                onCopyEmail={() => void handleCopyEmail()}
+                onScrollTop={handleScrollTop}
+              />
             </div>
           </div>
         </div>

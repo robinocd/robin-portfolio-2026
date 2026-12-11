@@ -76,7 +76,7 @@ export function AboutDrawer({ open, onClose }: AboutDrawerProps) {
       <div
         ref={panelRef}
         data-lenis-prevent
-        className="relative z-10 flex h-full w-full max-w-[560px] flex-col bg-[#F5F3EC] text-[#141412]"
+        className="relative z-10 flex h-full w-full max-w-[560px] flex-col bg-[#F7F7F5] text-[#141412]"
         style={{ boxShadow: '-16px 0 40px -12px rgba(20, 20, 18, 0.22)' }}
       >
         <div
