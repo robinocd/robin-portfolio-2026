@@ -2,7 +2,6 @@ import { useLayoutEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { VUMeter } from './VUMeter'
 import { RotaryDial } from './RotaryDial'
-import { ScrollProgressPill } from './ScrollProgressPill'
 import { NAV_TABS, type NavTab } from '../data/projects'
 import { PAPER_PATTERNS, type PaperPattern } from '../lib/paper'
 import { playClick } from '../lib/sfx'
@@ -190,7 +189,6 @@ export function TelemetryStrip({
 
         {/* Right: Paper Pattern Switcher + SFX Toggle + Borderless Download CV CTA */}
         <div className="flex shrink-0 items-center gap-[8px]">
-          <ScrollProgressPill />
           {/* Option 01: Flat Borderless Slot-Roll Shutter (EN <-> JP) */}
           <button
             type="button"
