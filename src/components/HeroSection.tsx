@@ -167,7 +167,7 @@ export function HeroSection() {
       id="top"
       ref={heroRef}
       aria-label="Introduction"
-      className="relative w-full overflow-visible pt-[40px] pb-[48px] md:pt-[48px] md:pb-[48px] lg:pt-[64px] lg:pb-[80px]"
+      className="relative w-full overflow-visible pt-[40px] pb-[48px] md:pt-[48px] md:pb-[64px] lg:pt-[64px] lg:pb-[80px]"
     >
       <div className="relative flex w-full max-w-[1216px] flex-col lg:flex-row lg:items-start lg:gap-[64px] xl:gap-[88px]">
         {/* Left Column: Editorial Headline Lockup + 2-Line Summary */}
@@ -181,10 +181,10 @@ export function HeroSection() {
               letterSpacing: '-0.03em',
             }}
           >
-            <div className="overflow-x-visible overflow-y-clip pb-0.5">
+            <div className="overflow-x-visible overflow-y-clip pb-[4px]">
               <div data-hero-line className="pr-[8px]">{t.hero.line1}</div>
             </div>
-            <div className="overflow-x-visible overflow-y-clip pb-0.5">
+            <div className="overflow-x-visible overflow-y-clip pb-[4px]">
               <div data-hero-line className="pr-[8px]">
                 <span className="font-editorial font-normal tracking-[-0.01em] text-[#141412]">
                   {t.hero.line2Italic}
@@ -192,7 +192,7 @@ export function HeroSection() {
                 {t.hero.line2Rest}
               </div>
             </div>
-            <div className="overflow-x-visible overflow-y-clip pb-1">
+            <div className="overflow-x-visible overflow-y-clip pb-[4px]">
               <div data-hero-line className="pr-[8px]">{t.hero.line3}</div>
             </div>
           </div>
@@ -218,16 +218,16 @@ export function HeroSection() {
           </p>
 
           {/* Subtle Editorial Actions */}
-          <div className="mt-[20px] flex flex-wrap items-center gap-5">
+          <div className="mt-[24px] flex flex-wrap items-center gap-[24px]">
             <button
               type="button"
               onClick={handleHeroCopyEmail}
               aria-label={lang === 'ja' ? `${site.email} をコピー` : `Copy ${site.email}`}
               title={lang === 'ja' ? `${site.email} をコピー` : `Copy ${site.email}`}
-              className="group inline-flex cursor-pointer select-none rounded-[18px] p-[5px] transition-all duration-150 [background:linear-gradient(180deg,#E2E0D8_0%,#ECEAE3_100%)] [box-shadow:inset_0_1.5px_3px_rgba(20,20,18,0.12),0_1px_0_rgba(255,255,255,0.92)] group-hover:[background:linear-gradient(180deg,#D6D3C9_0%,#E4E1D8_100%)] group-hover:[box-shadow:inset_0_2.5px_5px_rgba(20,20,18,0.18),0_1px_0_rgba(255,255,255,0.95)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E84133]"
+              className="group inline-flex cursor-pointer select-none rounded-[16px] p-[4px] transition-all duration-150 [background:linear-gradient(180deg,#E2E0D8_0%,#ECEAE3_100%)] [box-shadow:inset_0_1.5px_3px_rgba(20,20,18,0.12),0_1px_0_rgba(255,255,255,0.92)] group-hover:[background:linear-gradient(180deg,#D6D3C9_0%,#E4E1D8_100%)] group-hover:[box-shadow:inset_0_2.5px_5px_rgba(20,20,18,0.18),0_1px_0_rgba(255,255,255,0.95)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E84133]"
             >
               <span
-                className="inline-flex items-center gap-2.5 rounded-[13px] border border-[#141412]/[0.16] px-5 py-[11px] text-[14.5px] font-semibold tracking-[-0.02em] text-[#1D1D1B] transition-all duration-150 ease-out [background:linear-gradient(180deg,#F1F0EB_0%,#FAF9F6_46%,#FFFFFF_100%)] [box-shadow:inset_0_0_0_1.5px_rgba(255,255,255,0.96),inset_0_1px_2px_rgba(255,255,255,1),0_2px_3px_rgba(20,20,18,0.14),0_5px_10px_rgba(20,20,18,0.07)] group-hover:scale-[0.982] group-hover:border-[#141412]/[0.24] group-hover:[background:linear-gradient(180deg,#E8E5DC_0%,#F4F1EA_48%,#FAF9F6_100%)] group-hover:[box-shadow:inset_0_2.5px_5px_rgba(20,20,18,0.15),inset_0_0_0_1.5px_rgba(255,255,255,0.85),0_1px_2px_rgba(20,20,18,0.10)] group-active:scale-[0.972] group-active:[box-shadow:inset_0_3px_6px_rgba(20,20,18,0.20),inset_0_0_0_1.5px_rgba(255,255,255,0.68)]"
+                className="inline-flex items-center gap-[8px] rounded-[12px] border border-[#141412]/[0.16] px-[24px] py-[12px] text-[14.5px] font-semibold tracking-[-0.02em] text-[#1D1D1B] transition-all duration-150 ease-out [background:linear-gradient(180deg,#F1F0EB_0%,#FAF9F6_46%,#FFFFFF_100%)] [box-shadow:inset_0_0_0_1.5px_rgba(255,255,255,0.96),inset_0_1px_2px_rgba(255,255,255,1),0_2px_3px_rgba(20,20,18,0.14),0_5px_10px_rgba(20,20,18,0.07)] group-hover:scale-[0.982] group-hover:border-[#141412]/[0.24] group-hover:[background:linear-gradient(180deg,#E8E5DC_0%,#F4F1EA_48%,#FAF9F6_100%)] group-hover:[box-shadow:inset_0_2.5px_5px_rgba(20,20,18,0.15),inset_0_0_0_1.5px_rgba(255,255,255,0.85),0_1px_2px_rgba(20,20,18,0.10)] group-active:scale-[0.972] group-active:[box-shadow:inset_0_3px_6px_rgba(20,20,18,0.20),inset_0_0_0_1.5px_rgba(255,255,255,0.68)]"
               >
                 <HeroDotMatrixCat />
                 <span role="status" aria-live="polite">
@@ -245,7 +245,7 @@ export function HeroSection() {
         </div>
 
         {/* Right Interactive 3D Hardware Stage */}
-        <div ref={right3DRef} className="w-full lg:w-auto" style={{ willChange: 'transform' }}><Hero3DObjects /></div>
+        <div ref={right3DRef} className="mb-2 w-full sm:mb-4 lg:mb-0 lg:w-auto" style={{ willChange: 'transform' }}><Hero3DObjects /></div>
       </div>
     </section>
   )

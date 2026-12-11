@@ -773,21 +773,69 @@ export function Hero3DObjects() {
     const updateLayout = (w: number, h: number) => {
       const aspect = w / Math.max(h, 1)
       camera.aspect = aspect
-            const isMobileViewport = w < 640
-      if (aspect > 1.25) {
-        // Horizontal mobile / tablet stage
-        camera.position.set(0, 0.04, 11.8)
-        puckRoot.position.set(-2.14, isMobileViewport ? 0.04 : 0.08, 0.05)
-        puckRoot.scale.setScalar(isMobileViewport ? 0.98 * 2.15 : 0.98)
-        keycapRoot.position.set(2.2, isMobileViewport ? -0.78 : -0.06, 0.2)
-        keycapRoot.scale.setScalar(isMobileViewport ? 0.9 * 2.15 : 0.9)
+      const vw = typeof window !== 'undefined' ? window.innerWidth : w
+
+      // Compute exact visible frustum bounds at z = 0 so objects stay large with zero clipping
+      const camZ = 12.0
+      camera.position.set(0, 0, camZ)
+      const halfH = camZ * Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5))
+      const fullH = halfH * 2
+      const halfW = halfH * aspect
+      const fullW = halfW * 2
+
+      const PUCK_BASE = 2.085
+      const KEYCAP_BASE = 1.55
+
+      if (vw < 640) {
+        // Mobile: large diagonal stagger matching Figma proportions (~52% puck, ~38% keycap)
+        const stageRef = Math.min(fullW, fullH * 0.96)
+        const puckDiam = stageRef * 0.52
+        const keycapSize = stageRef * 0.38
+        const puckR = puckDiam * 0.5
+        const keycapR = keycapSize * 0.5
+
+        puckRoot.scale.setScalar(puckDiam / PUCK_BASE)
+        puckRoot.position.set(
+          -halfW + puckR + stageRef * 0.03,
+          halfH - puckR - fullH * 0.055,
+          0.05
+        )
+
+        keycapRoot.scale.setScalar(keycapSize / KEYCAP_BASE)
+        keycapRoot.position.set(
+          halfW - keycapR - stageRef * 0.045,
+          -halfH + keycapR + fullH * 0.13,
+          0.22
+        )
+      } else if (vw < 1024) {
+        // Tablet: large side-by-side layout
+        const puckDiam = Math.min(fullH * 0.62, fullW * 0.42)
+        const keycapSize = Math.min(fullH * 0.48, fullW * 0.34)
+        puckRoot.scale.setScalar(puckDiam / PUCK_BASE)
+        keycapRoot.scale.setScalar(keycapSize / KEYCAP_BASE)
+        puckRoot.position.set(-fullW * 0.22, fullH * 0.03, 0.05)
+        keycapRoot.position.set(fullW * 0.22, -fullH * 0.05, 0.22)
       } else {
-        // Desktop / portrait stage: keep 2.15x mobile scale and increase gap between puckRoot and keycapRoot
-        camera.position.set(0, 0.0, 15.6)
-        puckRoot.position.set(isMobileViewport ? -1.38 : -0.74, isMobileViewport ? 1.48 : 0.94, 0.05)
-        puckRoot.scale.setScalar(isMobileViewport ? 1.04 * 2.15 : 1.04)
-        keycapRoot.position.set(isMobileViewport ? 1.52 : 0.88, isMobileViewport ? -2.02 : -1.04, 0.22)
-        keycapRoot.scale.setScalar(isMobileViewport ? 0.94 * 2.15 : 0.94)
+        // Desktop (lg/xl): bold staggered framing with safe margins for hop & shadow
+        const stageRef = Math.min(fullW, fullH * 0.96)
+        const puckDiam = stageRef * 0.52
+        const keycapSize = stageRef * 0.38
+        const puckR = puckDiam * 0.5
+        const keycapR = keycapSize * 0.5
+
+        puckRoot.scale.setScalar(puckDiam / PUCK_BASE)
+        puckRoot.position.set(
+          -halfW + puckR + stageRef * 0.035,
+          halfH - puckR - fullH * 0.05,
+          0.05
+        )
+
+        keycapRoot.scale.setScalar(keycapSize / KEYCAP_BASE)
+        keycapRoot.position.set(
+          halfW - keycapR - stageRef * 0.045,
+          -halfH + keycapR + fullH * 0.125,
+          0.22
+        )
       }
       camera.updateProjectionMatrix()
     }
@@ -1124,7 +1172,7 @@ export function Hero3DObjects() {
       ref={containerRef}
       style={{ touchAction: 'pan-y' }}
       aria-label="Interactive 3D tactile companion puck and mechanical keycap"
-      className="relative mt-[12px] h-[276px] w-full shrink-0 select-none overflow-visible sm:h-[308px] lg:mt-[-20px] lg:h-[420px] lg:w-[404px] xl:w-[440px]"
+      className="relative mt-[12px] h-[396px] w-full shrink-0 select-none overflow-visible sm:h-[308px] lg:mt-[-24px] lg:h-[440px] lg:w-[440px] xl:h-[460px] xl:w-[480px]"
     />
   )
 }

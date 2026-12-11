@@ -10,7 +10,7 @@ function RobinMonogramIcon() {
       viewBox="0 0 64 64"
       fill="none"
       aria-hidden="true"
-      className="h-[54px] w-[54px] shrink-0 select-none sm:h-[62px] sm:w-[62px]"
+      className="h-[56px] w-[56px] shrink-0 select-none sm:h-[64px] sm:w-[64px]"
     >
       <defs>
         <linearGradient id="contactRedTileGrad" x1="10" y1="4" x2="54" y2="60" gradientUnits="userSpaceOnUse">
@@ -182,10 +182,10 @@ function ContactHardwareDock({
   }
 
   return (
-    <div className="mt-7 w-full max-w-[380px] select-none">
+    <div className="mt-[32px] w-full max-w-[384px] select-none">
       {/* Slim Precision-Milled Aluminum-Porcelain Hardware Tray */}
       <div
-        className="relative rounded-[20px] p-[6px]"
+        className="relative rounded-[24px] p-[8px]"
         style={{
           background: 'linear-gradient(180deg, #ECEAE2 0%, #E1DDD4 100%)',
           border: '1px solid rgba(20, 20, 18, 0.085)',
@@ -195,13 +195,13 @@ function ContactHardwareDock({
       >
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 rounded-[20px] opacity-[0.04] mix-blend-multiply"
+          className="pointer-events-none absolute inset-0 rounded-[24px] opacity-[0.04] mix-blend-multiply"
           style={{ backgroundImage: DOCK_MICRO_GRAIN, backgroundSize: '96px 96px' }}
         />
 
         {/* Single Recessed Milled Key Channel */}
         <div
-          className="relative flex items-center gap-[5px] rounded-[14px] p-[4px]"
+          className="relative flex items-center gap-[4px] rounded-[16px] p-[4px]"
           style={{
             background: '#D4CFC4',
             boxShadow:
@@ -221,7 +221,7 @@ function ContactHardwareDock({
             }}
             aria-label={`Copy email address ${email}`}
             title={isJa ? 'メールアドレスをコピー' : `Copy ${email}`}
-            className="group relative flex h-[54px] min-w-0 flex-1 cursor-pointer items-center justify-center overflow-hidden rounded-[12px] px-[18px] text-left transition-all duration-150 ease-out outline-none hover:scale-[0.985] active:scale-[0.975] focus-visible:ring-2 focus-visible:ring-[#E84133]"
+            className="group relative flex h-[56px] min-w-0 flex-1 cursor-pointer items-center justify-center overflow-hidden rounded-[12px] px-[16px] text-left transition-all duration-150 ease-out outline-none hover:scale-[0.985] active:scale-[0.975] focus-visible:ring-2 focus-visible:ring-[#E84133]"
             style={{
               transform: copyPressed
                 ? 'scale(0.975)'
@@ -243,7 +243,7 @@ function ContactHardwareDock({
             {/* Subtle Sculpted Concave Keycap Dish */}
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute inset-[4px] rounded-[9px]"
+              className="pointer-events-none absolute inset-[4px] rounded-[8px]"
               style={{
                 background:
                   'radial-gradient(ellipse at 50% 45%, rgba(20, 20, 18, 0.025) 0%, rgba(255, 255, 255, 0.36) 72%, rgba(255, 255, 255, 0.72) 100%)',
@@ -252,7 +252,7 @@ function ContactHardwareDock({
               }}
             />
 
-            <span className="relative z-10 inline-flex items-center gap-2.5">
+            <span className="relative z-10 inline-flex items-center gap-[8px]">
                 <DotMatrixCat copied={copied} />
                 <span
                   role="status"
@@ -273,7 +273,7 @@ function ContactHardwareDock({
           {/* Subtle Milled Hardware Divider */}
           <span
             aria-hidden="true"
-            className="mx-[1px] h-[26px] w-[1px] shrink-0 bg-[#141412]/[0.10]"
+            className="h-[24px] w-[1px] shrink-0 bg-[#141412]/[0.10]"
           />
 
           {/* KEY 3: Anodized Matte Obsidian Return-to-Top Keycap */}
@@ -289,7 +289,7 @@ function ContactHardwareDock({
             onPointerUp={() => setTopPressed(false)}
             aria-label={isJa ? 'トップへ戻る' : 'Return to top'}
             title={isJa ? 'トップへ戻る' : 'Return to top'}
-            className="group relative flex h-[52px] w-[78px] shrink-0 cursor-pointer items-center justify-center gap-[5px] overflow-hidden rounded-[11px] pr-[3px] transition-all duration-100 ease-out outline-none focus-visible:ring-2 focus-visible:ring-[#E84133] sm:w-[86px]"
+            className="group relative flex h-[56px] w-[80px] shrink-0 cursor-pointer items-center justify-center gap-[4px] overflow-hidden rounded-[12px] pr-[4px] transition-all duration-100 ease-out outline-none focus-visible:ring-2 focus-visible:ring-[#E84133] sm:w-[88px]"
             style={{
               transform: topPressed ? 'translateY(2px)' : 'translateY(0px)',
               background:
@@ -308,7 +308,7 @@ function ContactHardwareDock({
 
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute top-1/2 right-[2.5px] h-[16px] w-[2.5px] -translate-y-1/2 rounded-[1px]"
+              className="pointer-events-none absolute top-1/2 right-[2.5px] h-[16px] w-[2.5px] -translate-y-1/2 rounded-full"
               style={{
                 background:
                   'linear-gradient(180deg, #65D44B 0%, #65D44B 20%, #FACC15 20%, #FACC15 40%, #F97316 40%, #F97316 60%, #EC4899 60%, #EC4899 80%, #3B82F6 80%, #3B82F6 100%)',
@@ -731,7 +731,7 @@ function HangingCableWithBirds() {
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       aria-hidden="true"
-      className="relative mx-auto h-[128px] w-full max-w-[1180px] select-none px-4"
+      className="relative mx-auto h-[128px] w-full max-w-[1216px] select-none px-[16px]"
     >
       {/* Left recessed metallic eyelet pin */}
       <span className="pointer-events-none absolute top-[60px] left-4 z-10 flex h-[13px] w-[13px] items-center justify-center rounded-full border border-[#141412]/30 bg-gradient-to-b from-[#EAE7DF] to-[#CFCBC0] shadow-[inset_0_1px_1px_rgba(255,255,255,0.95),0_2px_4px_rgba(20,20,18,0.18)]">
@@ -746,7 +746,7 @@ function HangingCableWithBirds() {
       {/* Shared coordinate stage for cable & live songbirds */}
       <div
         ref={cableStageRef}
-        className="pointer-events-none relative mx-[6px] h-[128px] w-[calc(100%-12px)]"
+        className="pointer-events-none relative mx-[8px] h-[128px] w-[calc(100%-16px)]"
       >
         <svg
           viewBox="0 0 1000 128"
@@ -984,7 +984,7 @@ export function ContactSection() {
     <section
       id="contact"
       aria-label="Contact"
-      className="scroll-mt-24 relative w-full overflow-x-clip pb-[64px] lg:pb-[84px]"
+      className="scroll-mt-[80px] relative w-full overflow-x-clip pb-[64px] lg:pb-[96px]"
     >
       <style>{`
         @keyframes contactPodFloatA {
@@ -1006,12 +1006,12 @@ export function ContactSection() {
       <HangingCableWithBirds />
 
       {/* Architectural 70px Fading-Stroke Frame (Transparent interior preserves dot grid) */}
-      <div className="mx-auto mt-0 w-full max-w-[1260px]">
-        <div className="relative flex min-h-[450px] w-full items-center justify-center overflow-hidden rounded-[44px] px-6 py-[76px] sm:rounded-[70px] lg:min-h-[490px] lg:py-[92px]">
+      <div className="mx-auto mt-0 w-full max-w-[1216px]">
+        <div className="relative flex min-h-[448px] w-full items-center justify-center overflow-hidden rounded-[32px] px-[24px] py-[64px] sm:rounded-[48px] lg:min-h-[480px] lg:py-[96px]">
           {/* 4px Fading Gradient Stroke (#FFFFFF 80% -> #F5F0E9 0%) */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 rounded-[44px] sm:rounded-[70px]"
+            className="pointer-events-none absolute inset-0 rounded-[32px] sm:rounded-[48px]"
             style={{
               padding: '4px',
               background:
@@ -1025,7 +1025,7 @@ export function ContactSection() {
           />
 
           {/* Center Lockup */}
-          <div className="relative z-10 mx-auto flex w-full max-w-[740px] flex-col items-center text-center">
+          <div className="relative z-10 mx-auto flex w-full max-w-[768px] flex-col items-center text-center">
             {/* Line 1 */}
             <h2 className="text-[36px] font-normal leading-[1.06] tracking-[-0.045em] text-[#171715] sm:text-[50px] lg:text-[56px]">
               {isJa ? 'クラフトを大切にする' : 'Open for teams that'}
@@ -1033,7 +1033,7 @@ export function ContactSection() {
 
             {/* Line 2: Option 1 Sculpted 3D Dome Squircle + Frosted Capsule */}
             <div
-              className="mt-2.5 inline-flex max-w-full items-center gap-2.5 rounded-[23px] border border-[#141412]/[0.08] bg-white/88 p-[5px] pr-[18px] backdrop-blur-[4px] sm:gap-4 sm:pr-[28px]"
+              className="mt-[12px] inline-flex max-w-full items-center gap-[12px] rounded-[24px] border border-[#141412]/[0.08] bg-white/88 p-[4px] pr-[16px] backdrop-blur-[4px] sm:gap-[16px] sm:pr-[24px]"
               style={{
                 boxShadow:
                   '0 0 0 4.5px rgba(20, 20, 18, 0.03), inset 0 0 0 1.5px rgba(255, 255, 255, 0.98), 0 8px 24px rgba(20, 20, 18, 0.06), 0 2px 5px rgba(20, 20, 18, 0.04)',
@@ -1041,13 +1041,13 @@ export function ContactSection() {
             >
               <RobinMonogramIcon />
 
-              <span className="-mt-[2px] whitespace-nowrap text-[24px] font-normal leading-none tracking-[-0.04em] text-[#171715] sm:text-[50px] sm:tracking-[-0.045em] lg:text-[56px]">
+              <span className="mt-0 whitespace-nowrap text-[24px] font-normal leading-none tracking-[-0.04em] text-[#171715] sm:text-[50px] sm:tracking-[-0.045em] lg:text-[56px]">
                 {isJa ? 'チームと創る' : 'care about craft'}
               </span>
             </div>
 
             {/* Copy B Subtext */}
-            <p className="mt-5 max-w-[460px] text-[13.5px] leading-[1.54] tracking-[-0.015em] text-[#454540] sm:text-[14px]">
+            <p className="mt-[24px] max-w-[464px] text-[13.5px] leading-[1.54] tracking-[-0.015em] text-[#454540] sm:text-[14px]">
               {isJa ? (
                 t.contact.availability
               ) : (

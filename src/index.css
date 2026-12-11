@@ -36,6 +36,34 @@
   --font-mono: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
 }
 
+/* Apple HIG + Material 3 Spatial & Concentric Radius System */
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-24: 96px;
+  --space-28: 112px;
+  --space-32: 128px;
+
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-pill: 9999px;
+
+  --sidebar-lg: 304px;
+  --sidebar-xl: 336px;
+  --content-max: 1216px;
+}
+
 @layer base {
   html {
     background: var(--color-paper);

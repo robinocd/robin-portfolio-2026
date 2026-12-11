@@ -76,15 +76,15 @@ export function CaseStudyDrawer({ project, onClose, onSelectProject }: CaseStudy
       <div
         ref={panelRef}
         data-lenis-prevent
-        className="relative z-10 flex h-full w-full max-w-[740px] flex-col bg-[#F7F7F5] text-[#141412]"
+        className="relative z-10 flex h-full w-full max-w-[736px] flex-col bg-[#F7F7F5] text-[#141412]"
         style={{ boxShadow: '-16px 0 40px -12px rgba(20, 20, 18, 0.22)' }}
       >
         {/* Top Bar */}
         <div
-          className="flex h-[64px] shrink-0 items-center justify-between border-b bg-[#F7F7F5] px-6 sm:px-9"
+          className="flex h-[64px] shrink-0 items-center justify-between border-b bg-[#F7F7F5] px-6 sm:px-8"
           style={{ borderColor: 'rgba(20, 20, 18, 0.10)' }}
         >
-          <div className="flex items-center gap-2.5 text-[13px] font-medium tracking-[-0.01em] tnum">
+          <div className="flex items-center gap-2 text-[13px] font-medium tracking-[-0.01em] tnum">
             <span className="text-[#E84133]">{project.index} / 04</span>
             <span className="text-[#141412]/30">—</span>
             <span>{project.title}</span>
@@ -95,14 +95,14 @@ export function CaseStudyDrawer({ project, onClose, onSelectProject }: CaseStudy
               playClick('tick')
               onClose()
             }}
-            className="rounded-[6px] bg-[#EAE7DE] px-3.5 py-1.5 text-[12px] font-medium tracking-[-0.01em] text-[#141412] transition-colors duration-200 hover:bg-[#E84133] hover:text-white"
+            className="inline-flex h-[32px] items-center rounded-[8px] bg-[#EAE7DE] px-3 text-[12px] font-medium tracking-[-0.01em] text-[#141412] transition-colors duration-200 hover:bg-[#E84133] hover:text-white"
           >
             Close
           </button>
         </div>
 
         {/* Scrollable Body */}
-        <div ref={scrollAreaRef} className="flex-1 overflow-y-auto px-6 py-8 sm:px-9 sm:py-10">
+        <div ref={scrollAreaRef} className="flex-1 overflow-y-auto px-6 py-8 sm:px-8 sm:py-10">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 className="text-[32px] font-semibold leading-tight tracking-[-0.035em] text-[#141412] sm:text-[38px]">
               {project.title}
@@ -112,26 +112,26 @@ export function CaseStudyDrawer({ project, onClose, onSelectProject }: CaseStudy
             </span>
           </div>
 
-          <p className="mt-2.5 max-w-[58ch] text-[15.5px] leading-[1.6] tracking-[-0.01em] text-[#141412]/72">
+          <p className="mt-3 max-w-[58ch] text-[15.5px] leading-[1.6] tracking-[-0.01em] text-[#141412]/72">
             {project.summary}
           </p>
 
           {/* Role / Discipline / Year / Deliverables */}
           <div
-            className="mt-7 grid grid-cols-2 gap-6 border-y py-5 sm:grid-cols-4"
+            className="mt-8 grid grid-cols-2 gap-6 border-y py-6 sm:grid-cols-4"
             style={{ borderColor: 'rgba(20, 20, 18, 0.10)' }}
           >
             <div>
               <div className="text-[11px] font-medium tracking-[-0.005em] text-[#141412]/48">
                 Role
               </div>
-              <div className="mt-1.5 text-[13.5px] font-medium text-[#141412]">{project.role}</div>
+              <div className="mt-2 text-[13.5px] font-medium text-[#141412]">{project.role}</div>
             </div>
             <div>
               <div className="text-[11px] font-medium tracking-[-0.005em] text-[#141412]/48">
                 Discipline
               </div>
-              <div className="mt-1.5 text-[13.5px] font-medium text-[#141412]">
+              <div className="mt-2 text-[13.5px] font-medium text-[#141412]">
                 {project.discipline}
               </div>
             </div>
@@ -139,7 +139,7 @@ export function CaseStudyDrawer({ project, onClose, onSelectProject }: CaseStudy
               <div className="text-[11px] font-medium tracking-[-0.005em] text-[#141412]/48">
                 Year
               </div>
-              <div className="mt-1.5 text-[13.5px] font-medium text-[#141412] tnum">
+              <div className="mt-2 text-[13.5px] font-medium text-[#141412] tnum">
                 {project.year}
               </div>
             </div>
@@ -147,14 +147,14 @@ export function CaseStudyDrawer({ project, onClose, onSelectProject }: CaseStudy
               <div className="text-[11px] font-medium tracking-[-0.005em] text-[#141412]/48">
                 Deliverables
               </div>
-              <div className="mt-1.5 text-[13px] leading-[1.45] text-[#141412]/80">
+              <div className="mt-2 text-[13px] leading-[1.45] text-[#141412]/80">
                 {project.deliverables.join(', ')}
               </div>
             </div>
           </div>
 
           {/* 16:10 Archival Visual Showcase Slot */}
-          <div className="mt-7 aspect-[16/10] w-full overflow-hidden rounded-[10px] bg-[#EBE8DF] shadow-[0_2px_10px_rgba(20,18,14,0.05)]">
+          <div className="mt-8 aspect-[16/10] w-full overflow-hidden rounded-[12px] bg-[#EBE8DF] shadow-[0_2px_10px_rgba(20,18,14,0.05)]">
             {project.coverImage ? (
               <img
                 src={project.coverImage}
@@ -166,7 +166,7 @@ export function CaseStudyDrawer({ project, onClose, onSelectProject }: CaseStudy
                 <span className="text-[13px] font-medium tracking-[-0.01em] text-[#141412]/52 tnum">
                   {project.index} — {project.title}
                 </span>
-                <span className="mt-1.5 text-[11px] text-[#141412]/36 tnum">
+                <span className="mt-2 text-[11px] text-[#141412]/36 tnum">
                   16:10 · Case study visual slot
                 </span>
               </div>
@@ -178,28 +178,28 @@ export function CaseStudyDrawer({ project, onClose, onSelectProject }: CaseStudy
             <div className="text-[12px] font-semibold tracking-[-0.01em] text-[#E84133]">
               Overview
             </div>
-            <p className="mt-2.5 text-[15px] leading-[1.68] tracking-[-0.01em] text-[#141412]/80">
+            <p className="mt-3 text-[15px] leading-[1.68] tracking-[-0.01em] text-[#141412]/80">
               {project.overview}
             </p>
           </div>
 
           {/* Key UI Focus Bullets */}
-          <div className="mt-9">
+          <div className="mt-8">
             <div className="text-[12px] font-semibold tracking-[-0.01em] text-[#E84133]">
               Key UI Focus
             </div>
-            <div className="mt-4 grid gap-5 sm:grid-cols-3">
+            <div className="mt-4 grid gap-6 sm:grid-cols-3">
               {project.focusPoints.map((pt, i) => (
                 <div
                   key={pt.title}
-                  className="border-t pt-3.5"
+                  className="border-t pt-4"
                   style={{ borderColor: 'rgba(20, 20, 18, 0.12)' }}
                 >
                   <span className="text-[11px] font-medium text-[#E84133] tnum">0{i + 1}</span>
-                  <h3 className="mt-1.5 text-[14.5px] font-semibold tracking-[-0.02em] text-[#141412]">
+                  <h3 className="mt-2 text-[14.5px] font-semibold tracking-[-0.02em] text-[#141412]">
                     {pt.title}
                   </h3>
-                  <p className="mt-1.5 text-[13.5px] leading-[1.58] tracking-[-0.005em] text-[#141412]/70">
+                  <p className="mt-2 text-[13.5px] leading-[1.58] tracking-[-0.005em] text-[#141412]/70">
                     {pt.body}
                   </p>
                 </div>

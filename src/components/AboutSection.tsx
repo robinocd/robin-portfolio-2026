@@ -509,7 +509,7 @@ export function AboutSection() {
       ref={sectionRef}
       id="about"
       aria-label="About me"
-      className="relative w-full scroll-mt-[72px] overflow-visible bg-transparent pt-[64px] pb-[96px] text-[#141412] lg:pt-[112px] lg:pb-[128px]"
+      className="relative w-full scroll-mt-[80px] overflow-visible bg-transparent pt-[64px] pb-[80px] text-[#141412] lg:pt-[96px] lg:pb-[128px]"
     >
       {/* 1. CLEAN SECTION HEADER */}
       <div className="mb-[48px] flex flex-wrap items-baseline justify-between gap-[24px]">
@@ -521,14 +521,14 @@ export function AboutSection() {
             {t.about.headingItalic}
           </span>
           <sup
-            className="ml-[6px] align-super text-[11px] font-normal tracking-[0.02em] tnum"
+            className="ml-[8px] align-super text-[11px] font-normal tracking-[0.02em] tnum"
             style={{ color: 'rgba(20, 20, 18, 0.42)' }}
           >
             0{t.about.chapters.length}
           </sup>
         </h2>
 
-        <div className="flex items-center gap-[20px]">
+        <div className="flex items-center gap-[24px]">
           <button
             type="button"
             onClick={handleResetPass}
@@ -546,7 +546,7 @@ export function AboutSection() {
           <button
             type="button"
             onClick={triggerFlip}
-            className="inline-flex items-center gap-[6px] text-[12px] font-medium tracking-[-0.005em] text-[#141412]/56 transition-colors duration-200 hover:text-signal focus-visible:outline-signal"
+            className="inline-flex items-center gap-[8px] text-[12px] font-medium tracking-[-0.005em] text-[#141412]/56 transition-colors duration-200 hover:text-signal focus-visible:outline-signal"
           >
             <ArrowsClockwise size={13} weight="regular" aria-hidden="true" />
             <span>{t.about.flipPass}</span>
@@ -555,11 +555,11 @@ export function AboutSection() {
       </div>
 
       {/* 2. TWO-COLUMN ASYMMETRIC STORYTELLING GRID (7 STORY / 5 PASS) */}
-      <div className="grid grid-cols-1 items-start gap-x-[64px] gap-y-[56px] overflow-visible lg:grid-cols-12">
+      <div className="grid grid-cols-1 items-start gap-x-[64px] gap-y-[48px] overflow-visible lg:grid-cols-12">
         {/* LEFT COLUMN (7 cols) — PACED 3-CHAPTER EDITORIAL NARRATIVE */}
         <div className="lg:col-span-7">
           <p
-            className="mb-[44px] max-w-[600px] font-normal text-[#141412]"
+            className="mb-[48px] max-w-[600px] font-normal text-[#141412]"
             style={{
               fontSize: 'clamp(24px, 2.35vw, 32px)',
               lineHeight: 1.32,
@@ -573,7 +573,7 @@ export function AboutSection() {
             {t.about.hookEnd}
           </p>
 
-          <div className="relative pl-[28px]">
+          <div className="relative pl-[24px]">
             <span
               aria-hidden="true"
               className="pointer-events-none absolute top-[2px] bottom-[2px] left-0 w-[1px] bg-[#141412]/[0.10]"
@@ -618,7 +618,7 @@ export function AboutSection() {
                       </div>
 
                       <p
-                        className="max-w-[520px] pl-[26px] text-[14.5px] font-normal leading-[1.68] tracking-[-0.005em]"
+                        className="max-w-[520px] pl-[24px] text-[14.5px] font-normal leading-[1.68] tracking-[-0.005em]"
                         style={{ color: 'rgba(20, 20, 18, 0.74)' }}
                       >
                         {chapter.body}
@@ -673,7 +673,7 @@ export function AboutSection() {
                     {/* Minimal Matte #E84133 Signal Red Lanyard Clasp Tab */}
                     <div
                       aria-hidden="true"
-                      className="pointer-events-none absolute -top-[8px] left-1/2 z-30 flex h-[20px] w-[22px] -translate-x-1/2 flex-col items-center justify-end rounded-t-[6px] rounded-b-[4px] bg-signal pb-[4px] transition-colors duration-300"
+                      className="pointer-events-none absolute -top-[8px] left-1/2 z-30 flex h-[20px] w-[24px] -translate-x-1/2 flex-col items-center justify-end rounded-t-[8px] rounded-b-[4px] bg-signal pb-[4px] transition-colors duration-300"
                       style={{
                         boxShadow:
                           'inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 6px 12px -4px rgba(20, 20, 18, 0.32)',
@@ -684,7 +684,7 @@ export function AboutSection() {
 
                     {/* FRONT FACE — FROSTED CLEAR ACRYLIC */}
                     <div
-                      className="absolute inset-0 overflow-hidden rounded-[22px]"
+                      className="absolute inset-0 overflow-hidden rounded-[24px]"
                       style={{
                         transform: 'rotateY(0deg) translateZ(1px)',
                         backfaceVisibility: 'hidden',
@@ -718,12 +718,12 @@ export function AboutSection() {
                         }}
                       />
 
-                      <div className="relative z-10 flex h-full flex-col justify-between p-[20px] pt-[36px]">
+                      <div className="relative z-10 flex h-full flex-col justify-between p-[24px] pt-[40px]">
                         <div className="flex items-center justify-between text-[11px] font-medium tracking-[-0.005em] tnum">
                           <span style={{ color: 'rgba(20, 20, 18, 0.52)' }}>
                             {t.about.pass.title}
                           </span>
-                          <span className="inline-flex items-center gap-[5px] text-[#141412]/72">
+                          <span className="inline-flex items-center gap-[8px] text-[#141412]/72">
                             <span
                               aria-hidden="true"
                               className="size-[5px] rounded-full bg-signal transition-colors duration-300"
@@ -754,7 +754,7 @@ export function AboutSection() {
                                 'linear-gradient(180deg, rgba(20, 20, 18, 0) 56%, rgba(20, 20, 18, 0.38) 100%)',
                             }}
                           />
-                          <span className="pointer-events-none absolute bottom-[8px] left-[10px] text-[10px] font-normal tracking-[0.01em] text-white/75 tnum">
+                          <span className="pointer-events-none absolute bottom-[8px] left-[12px] text-[10px] font-normal tracking-[0.01em] text-white/75 tnum">
                             BD · UTC+6
                           </span>
                         </div>
@@ -764,7 +764,7 @@ export function AboutSection() {
                             Robin
                           </div>
                           <div
-                            className="mt-[2px] text-[12px] font-normal tracking-[-0.005em]"
+                            className="mt-[4px] text-[12px] font-normal tracking-[-0.005em]"
                             style={{ color: 'rgba(20, 20, 18, 0.60)' }}
                           >
                             {t.about.pass.role}
@@ -773,7 +773,7 @@ export function AboutSection() {
 
                         <div className="mt-[16px] flex items-center justify-between border-t border-[#141412]/[0.08] pt-[12px]">
                           <PassBarcode />
-                          <span className="inline-flex items-center gap-[5px] text-[11px] font-medium tracking-[-0.005em] text-[#141412]/48 transition-colors duration-200 group-hover/pass:text-signal">
+                          <span className="inline-flex items-center gap-[8px] text-[11px] font-medium tracking-[-0.005em] text-[#141412]/48 transition-colors duration-200 group-hover/pass:text-signal">
                             <span>{t.about.pass.flip}</span>
                             <ArrowsClockwise size={12} weight="regular" aria-hidden="true" />
                           </span>
@@ -783,7 +783,7 @@ export function AboutSection() {
 
                     {/* BACK FACE — SMOKED OBSIDIAN DARK GLASS */}
                     <div
-                      className="absolute inset-0 overflow-hidden rounded-[22px] text-[#FAF8F2]"
+                      className="absolute inset-0 overflow-hidden rounded-[24px] text-[#FAF8F2]"
                       style={{
                         transform: 'rotateY(180deg) translateZ(1px)',
                         backfaceVisibility: 'hidden',
@@ -821,12 +821,12 @@ export function AboutSection() {
                           <span style={{ color: 'rgba(250, 248, 242, 0.48)' }}>2026</span>
                         </div>
 
-                        <div className="space-y-[14px]">
+                        <div className="space-y-[16px]">
                           {t.about.pass.notes.map(
                             (note: { label: string; value: string }) => (
                               <div
                                 key={note.label}
-                                className="border-b border-white/[0.08] pb-[10px]"
+                                className="border-b border-white/[0.08] pb-[12px]"
                               >
                                 <div
                                   className="text-[10.5px] font-medium tracking-[-0.005em]"
@@ -844,7 +844,7 @@ export function AboutSection() {
 
                         <div className="flex items-end justify-between pt-[4px]">
                           <MonolineSignature />
-                          <span className="inline-flex items-center gap-[5px] text-[11px] font-medium tracking-[-0.005em] text-[#FAF8F2]/56 transition-colors duration-200 group-hover/pass:text-signal">
+                          <span className="inline-flex items-center gap-[8px] text-[11px] font-medium tracking-[-0.005em] text-[#FAF8F2]/56 transition-colors duration-200 group-hover/pass:text-signal">
                             <span>{t.about.pass.frontBtn}</span>
                             <ArrowsClockwise size={12} weight="regular" aria-hidden="true" />
                           </span>
@@ -861,7 +861,7 @@ export function AboutSection() {
 
       {/* 3. REFINED 3-COLUMN MATTE FROSTED SPEC BAR */}
       <div
-        className="mx-auto mt-[56px] w-full max-w-[780px] overflow-hidden rounded-[16px]"
+        className="mx-auto mt-[64px] w-full max-w-[768px] overflow-hidden rounded-[16px]"
         style={{
           backdropFilter: 'blur(18px) saturate(140%)',
           WebkitBackdropFilter: 'blur(18px) saturate(140%)',
@@ -871,9 +871,9 @@ export function AboutSection() {
         }}
       >
         <div className="grid grid-cols-1 md:grid-cols-3">
-          <div className="relative flex flex-col gap-[6px] px-[24px] py-[20px]">
+          <div className="relative flex flex-col gap-[8px] px-[24px] py-[24px]">
             <div
-              className="flex items-center gap-[7px] text-[11px] font-medium tracking-[-0.005em]"
+              className="flex items-center gap-[8px] text-[11px] font-medium tracking-[-0.005em]"
               style={{ color: 'rgba(20, 20, 18, 0.48)' }}
             >
               <svg
@@ -897,13 +897,13 @@ export function AboutSection() {
             </div>
           </div>
 
-          <div className="relative flex flex-col gap-[6px] px-[24px] py-[20px]">
+          <div className="relative flex flex-col gap-[8px] px-[24px] py-[24px]">
             <span
               aria-hidden="true"
               className="pointer-events-none absolute top-1/2 left-0 hidden h-[28px] w-[1px] -translate-y-1/2 bg-[#141412]/[0.08] md:block"
             />
             <div
-              className="flex items-center gap-[7px] text-[11px] font-medium tracking-[-0.005em]"
+              className="flex items-center gap-[8px] text-[11px] font-medium tracking-[-0.005em]"
               style={{ color: 'rgba(20, 20, 18, 0.48)' }}
             >
               <svg
@@ -929,7 +929,7 @@ export function AboutSection() {
           <button
             type="button"
             onClick={handleContactScroll}
-            className="group/avail relative flex w-full flex-col gap-[6px] px-[24px] py-[20px] text-left transition-colors duration-200 hover:bg-[#141412]/[0.02] focus-visible:outline-signal"
+            className="group/avail relative flex w-full flex-col gap-[8px] px-[24px] py-[24px] text-left transition-colors duration-200 hover:bg-[#141412]/[0.02] focus-visible:outline-signal"
           >
             <span
               aria-hidden="true"
@@ -951,14 +951,14 @@ export function AboutSection() {
             </div>
 
             <div className="flex items-center gap-[8px] text-[14.5px] font-semibold leading-[1.25] tracking-[-0.015em] text-[#141412]">
-              <span className="relative flex size-[7px] shrink-0 items-center justify-center">
+              <span className="relative flex size-[8px] shrink-0 items-center justify-center">
                 <span
                   aria-hidden="true"
                   className="absolute inline-flex h-full w-full animate-ping rounded-full bg-signal opacity-65"
                 />
                 <span
                   aria-hidden="true"
-                  className="relative inline-flex size-[7px] rounded-full bg-signal transition-colors duration-300"
+                  className="relative inline-flex size-[8px] rounded-full bg-signal transition-colors duration-300"
                 />
               </span>
               <span>{t.about.meta.availabilityValue}</span>

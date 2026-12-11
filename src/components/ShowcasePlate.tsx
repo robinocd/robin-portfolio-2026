@@ -85,10 +85,10 @@ export function ShowcasePlate({ project, onOpen }: ShowcasePlateProps) {
     >
       {/* Unified Header Row */}
       <div
-        className="mb-4 flex flex-wrap items-end justify-between gap-3 border-b pb-3.5"
+        className="mb-4 flex flex-wrap items-end justify-between gap-3 border-b pb-4"
         style={{ borderColor: 'rgba(20, 20, 18, 0.10)' }}
       >
-        <div className="flex items-baseline gap-2.5">
+        <div className="flex items-baseline gap-2">
           <span className="text-[13px] font-semibold tracking-[-0.01em] text-[#141412]/48 transition-colors duration-200 group-hover/plate:text-[#E84133] tnum">
             {project.index}
           </span>
@@ -106,7 +106,7 @@ export function ShowcasePlate({ project, onOpen }: ShowcasePlateProps) {
           <button
             type="button"
             onClick={handleOpen}
-            className="group/cta inline-flex items-center gap-1.5 rounded-[6px] bg-[#EAE7DE] px-3.5 py-1.5 text-[12px] font-medium tracking-[-0.01em] text-[#141412] transition-colors duration-200 group-hover/plate:text-[#E84133] hover:!bg-[#E84133] hover:!text-white active:scale-[0.97]"
+            className="group/cta inline-flex items-center h-[32px] gap-2 rounded-[8px] bg-[#EAE7DE] px-3 text-[12px] font-medium tracking-[-0.01em] text-[#141412] transition-colors duration-200 group-hover/plate:text-[#E84133] hover:!bg-[#E84133] hover:!text-white active:scale-[0.97]"
           >
             <span>Case Study</span>
             <span
@@ -135,14 +135,14 @@ export function ShowcasePlate({ project, onOpen }: ShowcasePlateProps) {
           }
         }}
         aria-label={`Open ${project.title} case study`}
-        className="relative aspect-[16/10] w-full cursor-pointer overflow-hidden rounded-[10px] bg-[#EBE8DF] shadow-[0_2px_10px_rgba(20,18,14,0.05)] transition-[transform,box-shadow] duration-300 ease-out hover:-translate-y-[3px] hover:shadow-[0_14px_30px_-10px_rgba(20,18,14,0.12)]"
+        className="relative aspect-[16/10] w-full cursor-pointer overflow-hidden rounded-[12px] bg-[#EBE8DF] shadow-[0_2px_10px_rgba(20,18,14,0.05)] transition-[transform,box-shadow] duration-300 ease-out hover:-translate-y-[3px] hover:shadow-[0_14px_30px_-10px_rgba(20,18,14,0.12)]"
         style={{ willChange: 'transform' }}
       >
         {/* Tiny corner + registration hairlines */}
-        <CornerCrosshair className="top-3.5 left-3.5" />
-        <CornerCrosshair className="top-3.5 right-3.5" />
-        <CornerCrosshair className="bottom-3.5 left-3.5" />
-        <CornerCrosshair className="right-3.5 bottom-3.5" />
+        <CornerCrosshair className="top-4 left-4" />
+        <CornerCrosshair className="top-4 right-4" />
+        <CornerCrosshair className="bottom-4 left-4" />
+        <CornerCrosshair className="right-4 bottom-4" />
 
         {project.coverImage ? (
           <img
@@ -156,7 +156,7 @@ export function ShowcasePlate({ project, onOpen }: ShowcasePlateProps) {
             <span className="text-[13px] font-medium tracking-[-0.01em] text-[#141412]/52 transition-colors duration-200 group-hover/plate:text-[#E84133] tnum">
               {project.index} — {project.title}
             </span>
-            <span className="mt-1.5 text-[11px] font-normal tracking-[0.01em] text-[#141412]/36 tnum">
+            <span className="mt-2 text-[11px] font-normal tracking-[0.01em] text-[#141412]/36 tnum">
               16:10 · Project visual slot
             </span>
           </div>
@@ -166,7 +166,7 @@ export function ShowcasePlate({ project, onOpen }: ShowcasePlateProps) {
         <div
           ref={pillRef}
           aria-hidden="true"
-          className="pointer-events-none absolute top-0 left-0 z-20 inline-flex items-center gap-1 rounded-full bg-[#E84133] px-3.5 py-1.5 text-[12px] font-medium tracking-[-0.01em] text-white shadow-[0_8px_20px_-6px_rgba(232,65,51,0.45)]"
+          className="pointer-events-none absolute top-0 left-0 z-20 inline-flex items-center gap-1 rounded-full bg-[#E84133] px-4 py-2 text-[12px] font-medium tracking-[-0.01em] text-white shadow-[0_8px_20px_-6px_rgba(232,65,51,0.45)]"
           style={{ opacity: 0, willChange: 'transform, opacity' }}
         >
           <span>Inspect</span>
@@ -175,7 +175,7 @@ export function ShowcasePlate({ project, onOpen }: ShowcasePlateProps) {
       </div>
 
       {/* Refined Single-Line Architectural Caption */}
-      <div className="mt-3.5 flex items-baseline justify-between gap-4">
+      <div className="mt-4 flex items-baseline justify-between gap-4">
         <p className="text-[14px] leading-snug tracking-[-0.01em] text-[#141412]/66">
           {project.summary}
         </p>

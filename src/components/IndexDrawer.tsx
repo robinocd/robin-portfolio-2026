@@ -69,7 +69,7 @@ export function IndexDrawer({ open, onClose, onSelectProject }: IndexDrawerProps
         style={{ boxShadow: '-16px 0 40px -12px rgba(20, 20, 18, 0.22)' }}
       >
         <div
-          className="flex h-[64px] shrink-0 items-center justify-between border-b px-6 sm:px-9"
+          className="flex h-[64px] shrink-0 items-center justify-between border-b px-6 sm:px-8"
           style={{ borderColor: 'rgba(20, 20, 18, 0.10)' }}
         >
           <span className="text-[13px] font-semibold tracking-[-0.01em]">Index</span>
@@ -79,13 +79,13 @@ export function IndexDrawer({ open, onClose, onSelectProject }: IndexDrawerProps
               playClick('tick')
               onClose()
             }}
-            className="rounded-[6px] bg-[#EAE7DE] px-3.5 py-1.5 text-[12px] font-medium tracking-[-0.01em] text-[#141412] transition-colors duration-200 hover:bg-[#E84133] hover:text-white"
+            className="inline-flex h-[32px] items-center rounded-[8px] bg-[#EAE7DE] px-3 text-[12px] font-medium tracking-[-0.01em] text-[#141412] transition-colors duration-200 hover:bg-[#E84133] hover:text-white"
           >
             Close
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-6 py-8 sm:px-9 sm:py-10">
+        <div className="flex-1 overflow-y-auto px-6 py-8 sm:px-8 sm:py-10">
           <h2 className="text-[28px] font-semibold tracking-[-0.03em] text-[#141412]">
             Complete Work Directory
           </h2>
@@ -109,7 +109,7 @@ export function IndexDrawer({ open, onClose, onSelectProject }: IndexDrawerProps
                     playClick('tick')
                     onSelectProject(p)
                   }}
-                  className="group -mx-3 grid w-[calc(100%+24px)] grid-cols-[34px_1fr_auto_auto] items-center gap-3 rounded-[6px] border-b px-3 py-4 text-left transition-colors duration-150 hover:bg-[#EAE7DE]/60"
+                  className="group -mx-3 grid w-[calc(100%+24px)] grid-cols-[34px_1fr_auto_auto] items-center gap-3 rounded-[8px] border-b px-3 py-4 text-left transition-colors duration-150 hover:bg-[#EAE7DE]/60"
                   style={{ borderColor: 'rgba(20, 20, 18, 0.08)' }}
                 >
                   <span className="text-[12px] font-medium text-[#141412]/45 transition-colors group-hover:text-[#E84133] tnum">
@@ -140,7 +140,7 @@ export function IndexDrawer({ open, onClose, onSelectProject }: IndexDrawerProps
               {archiveWorks.map((item, idx) => (
                 <div
                   key={item.id}
-                  className="group -mx-3 grid w-[calc(100%+24px)] grid-cols-[34px_1fr_auto_auto] items-center gap-3 rounded-[6px] border-b px-3 py-4 transition-colors duration-150 hover:bg-[#EAE7DE]/60"
+                  className="group -mx-3 grid w-[calc(100%+24px)] grid-cols-[34px_1fr_auto_auto] items-center gap-3 rounded-[8px] border-b px-3 py-4 transition-colors duration-150 hover:bg-[#EAE7DE]/60"
                   style={{ borderColor: 'rgba(20, 20, 18, 0.08)' }}
                 >
                   <span className="text-[12px] font-medium text-[#141412]/40 transition-colors group-hover:text-[#E84133] tnum">

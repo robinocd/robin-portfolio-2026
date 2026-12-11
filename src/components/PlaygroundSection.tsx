@@ -859,14 +859,14 @@ export function PlaygroundSection() {
       ref={sectionRef}
       id="playground"
       aria-label="Playground"
-      className="relative w-full overflow-visible pt-[64px] pb-[112px] lg:pt-[96px] lg:pb-[160px]"
+      className="relative w-full overflow-visible pt-[64px] pb-[80px] lg:pt-[96px] lg:pb-[128px]"
     >
       {/* Minimal Header matching WorksSection + Reset control */}
-      <div className="mb-[36px] flex flex-wrap items-baseline justify-between gap-[24px]">
+      <div className="mb-[48px] flex flex-wrap items-baseline justify-between gap-[24px]">
         <h2 className="leading-[1.06] text-[#141412]">
           <span className="text-[32px] font-semibold tracking-[-0.03em] sm:text-[36px]">{t.playground.headingMain}</span>
           <sup
-            className="ml-[6px] align-super text-[11px] font-normal tracking-[0.02em] tnum"
+            className="ml-[8px] align-super text-[11px] font-normal tracking-[0.02em] tnum"
             style={{ color: 'rgba(20, 20, 18, 0.42)' }}
           >
             07
@@ -909,9 +909,9 @@ export function PlaygroundSection() {
                 boxShadow: 'inset 0 0 0 1.25px rgba(232, 65, 51, 0.88)',
               }}
             >
-              <span className="mb-[6px] size-[2.5px] rounded-full bg-signal/80" />
-              <span className="border-y border-signal/45 px-[5px] py-[3px] text-[10px] font-semibold leading-none tracking-[0.02em]">{lang === 'ja' ? '承認済' : 'Approved'}</span>
-              <span className="mt-[6px] size-[2.5px] rounded-full bg-signal/80" />
+              <span className="mb-[4px] size-[2.5px] rounded-full bg-signal/80" />
+              <span className="border-y border-signal/45 px-[8px] py-[4px] text-[10px] font-semibold leading-none tracking-[0.02em]">{lang === 'ja' ? '承認済' : 'Approved'}</span>
+              <span className="mt-[4px] size-[2.5px] rounded-full bg-signal/80" />
             </div>
           </div>
         ))}
@@ -921,7 +921,7 @@ export function PlaygroundSection() {
            ============================================================ */}
         <div className="relative flex w-full flex-col gap-[32px] overflow-visible py-[16px]">
           {/* ROW 1 — 3 Signature Hero Pieces Centered Above the Pouch */}
-          <div className="relative flex flex-wrap items-center justify-center gap-x-[40px] gap-y-[28px] overflow-visible sm:gap-x-[56px] lg:gap-x-[72px]">
+          <div className="relative flex flex-wrap items-center justify-center gap-x-[40px] gap-y-[32px] overflow-visible sm:gap-x-[56px] lg:gap-x-[72px]">
             {/* 1. BRAUN / TE MECHANICAL TALLY COUNTER (TC-01) */}
             <div
               ref={clickerRef}
@@ -932,7 +932,7 @@ export function PlaygroundSection() {
                 boxShadow:
                   'inset 0 1px 0 rgba(255, 255, 255, 0.90), inset 0 -1.5px 0 rgba(20, 20, 18, 0.14), inset 0 0 0 1px rgba(20, 20, 18, 0.08), 0 22px 36px -20px rgba(13, 13, 13, 0.34), 0 4px 10px -4px rgba(13, 13, 13, 0.14)',
               }}
-              className="touch-draggable relative flex w-[166px] shrink-0 flex-col rounded-[14px] p-[14px] text-[#141412] cursor-grab active:cursor-grabbing"
+              className="touch-draggable relative flex w-[168px] shrink-0 flex-col rounded-[16px] p-[12px] text-[#141412] cursor-grab active:cursor-grabbing"
               title="Click red keycap to count, or drag instrument"
             >
               <span aria-hidden="true" className="pointer-events-none absolute top-[7px] left-[7px] size-[3.5px] rounded-full bg-[#141412]/20 shadow-[inset_0_0.5px_0.5px_rgba(0,0,0,0.35)]" />
@@ -940,8 +940,8 @@ export function PlaygroundSection() {
               <span aria-hidden="true" className="pointer-events-none absolute bottom-[7px] left-[7px] size-[3.5px] rounded-full bg-[#141412]/20 shadow-[inset_0_0.5px_0.5px_rgba(0,0,0,0.35)]" />
               <span aria-hidden="true" className="pointer-events-none absolute right-[7px] bottom-[7px] size-[3.5px] rounded-full bg-[#141412]/20 shadow-[inset_0_0.5px_0.5px_rgba(0,0,0,0.35)]" />
 
-              <div className="flex items-center justify-between px-[2px] pt-[2px]">
-                <div className="flex items-center gap-[5px]">
+              <div className="flex items-center justify-between px-[4px] pt-0">
+                <div className="flex items-center gap-[4px]">
                   <span aria-hidden="true" className="size-[4.5px] rounded-full bg-signal" />
                   <span className="text-[9.5px] font-medium tracking-[-0.005em] text-[#141412]/66">
                     Tally · 01
@@ -953,7 +953,7 @@ export function PlaygroundSection() {
                   onClick={handleClickerZero}
                   aria-label="Reset tally counter to 000"
                   title="Zero counter"
-                  className="rounded-[4px] bg-[#141412]/[0.07] px-[6px] py-[1.5px] text-[9px] font-medium tracking-[-0.005em] text-[#141412]/60 transition-colors duration-150 hover:bg-[#141412]/[0.14] hover:text-[#141412]"
+                  className="rounded-[4px] bg-[#141412]/[0.07] px-[8px] py-[2px] text-[9px] font-medium tracking-[-0.005em] text-[#141412]/60 transition-colors duration-150 hover:bg-[#141412]/[0.14] hover:text-[#141412]"
                 >
                   {lang === "ja" ? "戻す" : "Rst"}
                 </button>
@@ -962,7 +962,7 @@ export function PlaygroundSection() {
               <div className="mt-[8px] h-px w-full bg-[#141412]/[0.08]" />
 
               <div
-                className="relative mt-[10px] flex w-full items-center justify-center gap-[3px] overflow-hidden rounded-[6px] bg-[#161614] px-[10px] py-[8px]"
+                className="relative mt-[8px] flex w-full items-center justify-center gap-[4px] overflow-hidden rounded-[8px] bg-[#161614] px-[8px] py-[8px]"
                 style={{
                   boxShadow:
                     'inset 0 2px 6px rgba(0, 0, 0, 0.78), inset 0 0 0 1px rgba(0, 0, 0, 0.38), 0 1px 0 rgba(255, 255, 255, 0.65)',
@@ -982,7 +982,7 @@ export function PlaygroundSection() {
               </div>
 
               <div
-                className="mt-[12px] rounded-[8px] bg-[#22211E] p-[3px] pb-[5px]"
+                className="mt-[12px] rounded-[8px] bg-[#22211E] p-[4px]"
                 style={{ boxShadow: 'inset 0 1.5px 3px rgba(0, 0, 0, 0.65), 0 1px 0 rgba(255, 255, 255, 0.72)' }}
               >
                 <button
@@ -990,7 +990,7 @@ export function PlaygroundSection() {
                   type="button"
                   onClick={handleClickerIncrement}
                   aria-label={`Increment tally counter (current count ${count})`}
-                  className="relative flex h-[38px] w-full items-center justify-between rounded-[6px] px-[12px] text-[#FAF8F2] focus-visible:outline-[#141412]"
+                  className="relative flex h-[40px] w-full items-center justify-between rounded-[4px] px-[12px] text-[#FAF8F2] focus-visible:outline-[#141412]"
                   style={{
                     willChange: 'transform',
                     background: 'linear-gradient(180deg, #EE4C3D 0%, #E84133 52%, #DA3628 100%)',
@@ -1013,8 +1013,8 @@ export function PlaygroundSection() {
                 </button>
               </div>
 
-              <div className="mt-[10px] flex items-center justify-between px-[2px]">
-                <div className="flex items-center gap-[3px]" aria-hidden="true">
+              <div className="mt-[8px] flex items-center justify-between px-[4px]">
+                <div className="flex items-center gap-[4px]" aria-hidden="true">
                   {[0, 1, 2, 3, 4].map((slot) => (
                     <span key={slot} className="block h-[5px] w-[1.5px] rounded-full bg-[#141412]/22" />
                   ))}
@@ -1060,7 +1060,7 @@ export function PlaygroundSection() {
                 }}
                 title="Pull & release"
                 aria-label="Spring-tethered studio hang tag"
-                className="touch-draggable absolute flex h-[196px] w-[136px] flex-col justify-between rounded-[8px] px-[14px] py-[12px] cursor-grab active:cursor-grabbing"
+                className="touch-draggable absolute flex h-[196px] w-[136px] flex-col justify-between rounded-[12px] px-[12px] py-[12px] cursor-grab active:cursor-grabbing"
               >
                 <div className="flex flex-col items-center">
                   <div className="flex items-center justify-center">
@@ -1073,13 +1073,13 @@ export function PlaygroundSection() {
                     </span>
                   </div>
 
-                  <div className="mt-[12px] flex w-full items-center justify-between border-b border-[#141412]/[0.09] pb-[6px] text-[9px] font-medium tracking-[-0.005em] text-[#141412]/54 tnum">
+                  <div className="mt-[12px] flex w-full items-center justify-between border-b border-[#141412]/[0.09] pb-[8px] text-[9px] font-medium tracking-[-0.005em] text-[#141412]/54 tnum">
                     <span>Robin</span>
                     <span>No. 01</span>
                   </div>
                 </div>
 
-                <div className="my-auto py-[6px]">
+                <div className="my-auto py-[8px]">
                   <div className="text-[9.5px] font-medium tracking-[-0.005em] text-signal">
                     Edition 26
                   </div>
@@ -1143,7 +1143,7 @@ export function PlaygroundSection() {
           </div>
 
           {/* ROW 2 — 4 Compact Matching-Height Controls Centered Directly Over the Pouch */}
-          <div className="relative flex flex-wrap items-center justify-center gap-x-[28px] gap-y-[24px] overflow-visible sm:gap-x-[40px] lg:gap-x-[52px]">
+          <div className="relative flex flex-wrap items-center justify-center gap-x-[32px] gap-y-[24px] overflow-visible sm:gap-x-[40px] lg:gap-x-[56px]">
             {/* 4. FLIPPABLE UNCOATED TYPE SPECIMEN CARD (Click to 180° Flip) */}
             <div
               ref={flipCardRef}
@@ -1166,7 +1166,7 @@ export function PlaygroundSection() {
                 >
                   {/* Front Face — Flat Matte Uncoated Cotton Paper */}
                   <div
-                    className="absolute inset-0 flex flex-col justify-between overflow-hidden rounded-[7px] bg-[#F7F5EE] p-[12px] [backface-visibility:hidden]"
+                    className="absolute inset-0 flex flex-col justify-between overflow-hidden rounded-[8px] bg-[#F7F5EE] p-[12px] [backface-visibility:hidden]"
                     style={{
                       boxShadow:
                         'inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 0 0 1px rgba(20, 20, 18, 0.08), 0 14px 24px -16px rgba(20, 20, 18, 0.22), 0 2px 5px -2px rgba(20, 20, 18, 0.08)',
@@ -1189,7 +1189,7 @@ export function PlaygroundSection() {
 
                   {/* Back Face — Flat Matte Charcoal Grid Card */}
                   <div
-                    className="absolute inset-0 flex flex-col justify-between overflow-hidden rounded-[7px] p-[12px] text-[#FAF8F2] [backface-visibility:hidden] [transform:rotateY(180deg)]"
+                    className="absolute inset-0 flex flex-col justify-between overflow-hidden rounded-[8px] p-[12px] text-[#FAF8F2] [backface-visibility:hidden] [transform:rotateY(180deg)]"
                     style={{
                       backgroundColor: '#1C1B19',
                       backgroundImage:
@@ -1274,9 +1274,9 @@ export function PlaygroundSection() {
                   'inset 0 1px 0 rgba(255, 255, 255, 0.92), inset 0 -1.5px 0 rgba(20, 20, 18, 0.12), inset 0 0 0 1px rgba(20, 20, 18, 0.08), 0 18px 28px -16px rgba(13, 13, 13, 0.30), 0 3px 8px -3px rgba(13, 13, 13, 0.12)',
               }}
               title="Flip toggle switch, or drag casing"
-              className="touch-draggable relative flex w-[108px] shrink-0 flex-col gap-[10px] rounded-[12px] p-[11px] cursor-grab active:cursor-grabbing"
+              className="touch-draggable relative flex w-[108px] shrink-0 flex-col gap-[8px] rounded-[12px] p-[12px] cursor-grab active:cursor-grabbing"
             >
-              <div className="flex items-center justify-between px-[1px]">
+              <div className="flex items-center justify-between">
                 <span className="text-[9.5px] font-medium tracking-[-0.005em] text-[#141412]/62">
                   {lang === "ja" ? "スイッチ 01" : "Switch 01"}
                 </span>
@@ -1296,11 +1296,11 @@ export function PlaygroundSection() {
                 aria-checked={switchOn}
                 aria-label="Toggle pocket detent switch"
                 onClick={handleToggleSwitch}
-                className="relative flex h-[32px] w-full items-center rounded-[7px] bg-[#181715] p-[3px] focus-visible:outline-signal"
+                className="relative flex h-[32px] w-full items-center rounded-[8px] bg-[#181715] p-[4px] focus-visible:outline-signal"
                 style={{ boxShadow: 'inset 0 2px 4px rgba(0, 0, 0, 0.72), 0 1px 0 rgba(255, 255, 255, 0.72)' }}
               >
                 <span
-                  className="flex h-[26px] w-[42px] items-center justify-center rounded-[5px]"
+                  className="flex h-[24px] w-[40px] items-center justify-center rounded-[4px]"
                   style={{
                     background: 'linear-gradient(180deg, #FAF8F2 0%, #E7E3D8 100%)',
                     transform: switchOn ? 'translate3d(38px, 0, 0)' : 'translate3d(0px, 0, 0)',
@@ -1402,7 +1402,7 @@ export function PlaygroundSection() {
 
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute top-[20px] right-[4px] left-[4px] z-[2] h-[152px] overflow-hidden rounded-t-[26px] rounded-b-[20px]"
+              className="pointer-events-none absolute top-[20px] right-[4px] left-[4px] z-[2] h-[152px] overflow-hidden rounded-t-[24px] rounded-b-[24px]"
               style={{
                 background: 'linear-gradient(180deg, #9C6940 0%, #6F4426 16%, #3B2212 42%, #24140A 100%)',
                 boxShadow:
@@ -1414,11 +1414,11 @@ export function PlaygroundSection() {
             <div
               ref={peekingRef}
               aria-hidden="true"
-              className="pointer-events-none absolute top-[6px] right-[12px] left-[12px] z-[6] flex h-[120px] items-end justify-between overflow-hidden px-[8px] pb-[14px] sm:right-[26px] sm:left-[26px] sm:px-[14px]"
+              className="pointer-events-none absolute top-[6px] right-[12px] left-[12px] z-[6] flex h-[120px] items-end justify-between overflow-hidden px-[8px] pb-[16px] sm:right-[24px] sm:left-[24px] sm:px-[16px]"
               style={{ willChange: 'transform, opacity' }}
             >
               <div
-                className="flex h-[74px] w-[82px] -rotate-[6deg] flex-col rounded-t-[10px] p-[8px] transition-transform duration-300 ease-out group-hover/pouch:-translate-y-[6px]"
+                className="flex h-[74px] w-[82px] -rotate-[6deg] flex-col rounded-t-[8px] p-[8px] transition-transform duration-300 ease-out group-hover/pouch:-translate-y-[6px]"
                 style={{
                   background: 'linear-gradient(164deg, #EFEDE6 0%, #DCD7CC 100%)',
                   boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.92), 0 -2px 10px rgba(24,14,6,0.26)',
@@ -1428,22 +1428,22 @@ export function PlaygroundSection() {
                   <span className="size-[4px] rounded-full bg-signal" />
                   <span className="text-[8px] font-medium tracking-[-0.005em] text-[#141412]/64">{t.playground.clickerCount}</span>
                 </div>
-                <div className="mt-[6px] h-[18px] w-full rounded-[4px] bg-[#161614]" />
+                <div className="mt-[4px] h-[16px] w-full rounded-[4px] bg-[#161614]" />
               </div>
 
               <div
-                className="flex h-[84px] w-[76px] -rotate-[1.5deg] flex-col items-center rounded-t-[7px] px-[8px] pt-[8px] transition-transform duration-300 ease-out group-hover/pouch:-translate-y-[8px]"
+                className="flex h-[84px] w-[76px] -rotate-[1.5deg] flex-col items-center rounded-t-[8px] px-[8px] pt-[8px] transition-transform duration-300 ease-out group-hover/pouch:-translate-y-[8px]"
                 style={{
                   background: 'linear-gradient(175deg, #FAF8F2 0%, #EEE9DC 100%)',
                   boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.95), 0 -2px 10px rgba(24,14,6,0.28)',
                 }}
               >
                 <span className="h-[5px] w-[18px] rounded-full bg-[#171715]/85" />
-                <div className="mt-[8px] flex w-full justify-between border-b border-[#141412]/10 pb-[3px] text-[7.5px] text-[#141412]/52">
+                <div className="mt-[8px] flex w-full justify-between border-b border-[#141412]/10 pb-[4px] text-[7.5px] text-[#141412]/52">
                   <span>Robin</span>
                   <span>01</span>
                 </div>
-                <span className="mt-[5px] self-start text-[7.5px] font-medium tracking-[-0.005em] text-signal">
+                <span className="mt-[4px] self-start text-[7.5px] font-medium tracking-[-0.005em] text-signal">
                   Pass
                 </span>
               </div>
@@ -1474,14 +1474,14 @@ export function PlaygroundSection() {
 
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute top-[124px] -right-[7px] z-[11] flex h-[30px] w-[13px] items-center justify-center rounded-r-[3px] bg-signal transition-colors duration-300"
+              className="pointer-events-none absolute top-[124px] -right-[7px] z-[11] flex h-[30px] w-[13px] items-center justify-center rounded-r-[4px] bg-signal transition-colors duration-300"
               style={{
                 boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 4px 10px -4px rgba(232, 65, 51, 0.45)',
               }}
             />
 
             <div
-              className="relative z-[12] mt-[54px] h-[218px] w-full"
+              className="relative z-[12] mt-[56px] h-[216px] w-full"
               style={{
                 filter: 'drop-shadow(0 18px 24px rgba(38, 22, 10, 0.28)) drop-shadow(0 -3px 8px rgba(28, 16, 8, 0.22))',
               }}

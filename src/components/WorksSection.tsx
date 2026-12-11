@@ -391,7 +391,7 @@ function GlassFolderCard({
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
         {/* Subtle molded back tab ear */}
         <div
-          className={`absolute top-[1%] h-[18%] w-[38%] rounded-t-[13px] ${
+          className={`absolute top-[1%] h-[18%] w-[38%] rounded-t-[12px] ${
             isDark ? 'right-[3%]' : 'left-[3%]'
           }`}
           style={{
@@ -406,7 +406,7 @@ function GlassFolderCard({
 
         {/* Main backplate body casting realistic studio shadow (deepens smoothly when grabbed) */}
         <div
-          className={`absolute inset-x-0 top-[7%] bottom-0 rounded-[20px] transition-shadow duration-300 ${
+          className={`absolute inset-x-0 top-[7%] bottom-0 rounded-[24px] transition-shadow duration-300 ${
             isDark
               ? 'shadow-[0_26px_46px_-16px_rgba(10,10,10,0.38)] group-data-[dragging=true]:shadow-[0_36px_64px_-12px_rgba(10,10,10,0.54)]'
               : 'shadow-[0_22px_40px_-18px_rgba(20,20,18,0.22)] group-data-[dragging=true]:shadow-[0_32px_56px_-14px_rgba(20,20,18,0.34)]'
@@ -420,7 +420,7 @@ function GlassFolderCard({
         >
           {/* Inner crisp backplate top edge sheen */}
           <div
-            className="absolute inset-0 rounded-[20px]"
+            className="absolute inset-0 rounded-[24px]"
             style={{
               boxShadow: isDark
                 ? 'inset 0 1px 0 rgba(255, 255, 255, 0.10)'
@@ -449,7 +449,7 @@ function GlassFolderCard({
 
         {/* Primary Project Cover Sheet */}
         <div
-          className="absolute inset-0 top-[4.5%] overflow-hidden rounded-[14px] transition-transform duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-[26px]"
+          className="absolute inset-0 top-[4.5%] overflow-hidden rounded-[16px] transition-transform duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-[26px]"
           style={{
             willChange: 'transform',
             boxShadow: isDark
@@ -469,7 +469,7 @@ function GlassFolderCard({
           )}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 rounded-[14px]"
+            className="pointer-events-none absolute inset-0 rounded-[16px]"
             style={{ boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.24)' }}
           />
         </div>
@@ -546,7 +546,7 @@ function GlassFolderCard({
         {isDark ? (
           <>
             {/* Smoked Dark Folder: Title + subtitle cleanly inside raised right tab shoulder */}
-            <div className="pointer-events-none absolute top-[10px] right-[14px] max-w-[56%] text-right">
+            <div className="pointer-events-none absolute top-[12px] right-[16px] max-w-[56%] text-right">
               <div
                 className="truncate text-[14px] font-semibold leading-[1.15] tracking-[-0.02em]"
                 style={{ color: isSoon ? 'rgba(250, 248, 242, 0.72)' : '#FAF8F2' }}
@@ -554,7 +554,7 @@ function GlassFolderCard({
                 {displayTitle}
               </div>
               <div
-                className="mt-[2px] truncate text-[10px] font-normal leading-[1.2] tracking-[-0.005em]"
+                className="mt-[4px] truncate text-[10px] font-normal leading-[1.2] tracking-[-0.005em]"
                 style={{ color: 'rgba(250, 248, 242, 0.54)' }}
               >
                 {displayShortLabel} · {work.year}
@@ -568,7 +568,7 @@ function GlassFolderCard({
           <>
             {/* Light Frosted Folder: Clean title + subtitle bottom-left */}
             <div
-              className={`pointer-events-none absolute bottom-[15px] left-[16px] ${
+              className={`pointer-events-none absolute bottom-[16px] left-[16px] ${
                 'right-[16px]'
               }`}
             >
@@ -579,7 +579,7 @@ function GlassFolderCard({
                 {displayTitle}
               </div>
               <div
-                className="mt-[2px] truncate text-[10.5px] font-normal leading-[1.25] tracking-[-0.005em]"
+                className="mt-[4px] truncate text-[10.5px] font-normal leading-[1.25] tracking-[-0.005em]"
                 style={{ color: 'rgba(20, 20, 18, 0.52)' }}
               >
                 {displayShortLabel} · {work.year}
@@ -869,7 +869,7 @@ export function WorksSection() {
       ref={sectionRef}
       id="work"
       aria-label="Selected work"
-      className="relative w-full overflow-visible pt-[48px] pb-[80px] lg:pt-[80px] lg:pb-[128px]"
+      className="relative w-full overflow-visible pt-[64px] pb-[80px] lg:pt-[96px] lg:pb-[128px]"
     >
       {/* Human-Crafted Editorial Header Matching Hero Typography (zero AI eyebrow) */}
       <div ref={worksHeadingRef} className="mb-[48px] flex flex-wrap items-baseline justify-between gap-[24px]">
@@ -877,14 +877,14 @@ export function WorksSection() {
           <span className="text-[32px] font-semibold tracking-[-0.03em] sm:text-[36px]">{t.work.headingMain}</span>{' '}
           <span className="font-editorial text-[36px] font-normal tracking-[-0.01em] sm:text-[40px]">{t.work.headingItalic}</span>
           <sup
-            className="ml-[6px] align-super text-[11px] font-normal tracking-[0.02em] tnum"
+            className="ml-[8px] align-super text-[11px] font-normal tracking-[0.02em] tnum"
             style={{ color: 'rgba(20, 20, 18, 0.42)' }}
           >
             {String(works.filter((w) => !w.comingSoon).length).padStart(2, '0')}
           </sup>
         </h2>
 
-        <div className="flex items-center gap-[20px]">
+        <div className="flex items-center gap-[24px]">
           <button
             type="button"
             onClick={handleResetFolders}
@@ -903,7 +903,7 @@ export function WorksSection() {
           href={BEHANCE_PROFILE_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-[5px] text-[13px] font-medium tracking-[-0.01em] text-[#141412]/72 transition-colors duration-150 hover:text-[#E84133] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E84133]"
+          className="inline-flex items-center gap-[8px] text-[13px] font-medium tracking-[-0.01em] text-[#141412]/72 transition-colors duration-150 hover:text-[#E84133] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E84133]"
         >
           <span>{t.work.behanceLabel}</span>
           <span aria-hidden="true">↗</span>
@@ -912,7 +912,7 @@ export function WorksSection() {
       </div>
 
       {/* Compact, Jewel-Like Frosted Glass Folder Grid (centered on phones, flush-left sm+/desktop) */}
-      <div className="grid grid-cols-1 justify-items-center gap-x-[24px] gap-y-[64px] overflow-visible sm:grid-cols-6 sm:gap-y-[84px] lg:gap-x-[48px] lg:gap-y-[96px]">
+      <div className="grid grid-cols-1 justify-items-center gap-x-[24px] gap-y-[64px] overflow-visible sm:grid-cols-6 sm:gap-y-[80px] lg:gap-x-[48px] lg:gap-y-[96px]">
         {works.map((work, idx) => (
           <GlassFolderCard
             key={work.id}

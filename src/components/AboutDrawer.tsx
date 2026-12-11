@@ -80,7 +80,7 @@ export function AboutDrawer({ open, onClose }: AboutDrawerProps) {
         style={{ boxShadow: '-16px 0 40px -12px rgba(20, 20, 18, 0.22)' }}
       >
         <div
-          className="flex h-[64px] shrink-0 items-center justify-between border-b px-6 sm:px-9"
+          className="flex h-[64px] shrink-0 items-center justify-between border-b px-6 sm:px-8"
           style={{ borderColor: 'rgba(20, 20, 18, 0.10)' }}
         >
           <span className="text-[13px] font-semibold tracking-[-0.01em]">About</span>
@@ -90,13 +90,13 @@ export function AboutDrawer({ open, onClose }: AboutDrawerProps) {
               playClick('tick')
               onClose()
             }}
-            className="rounded-[6px] bg-[#EAE7DE] px-3.5 py-1.5 text-[12px] font-medium tracking-[-0.01em] text-[#141412] transition-colors duration-200 hover:bg-[#E84133] hover:text-white"
+            className="inline-flex h-[32px] items-center rounded-[8px] bg-[#EAE7DE] px-3 text-[12px] font-medium tracking-[-0.01em] text-[#141412] transition-colors duration-200 hover:bg-[#E84133] hover:text-white"
           >
             Close
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-6 py-8 sm:px-9 sm:py-10">
+        <div className="flex-1 overflow-y-auto px-6 py-8 sm:px-8 sm:py-10">
           <p className="text-[12px] font-semibold tracking-[-0.01em] text-[#E84133]">
             Robin — Bangladesh
           </p>
@@ -122,7 +122,7 @@ export function AboutDrawer({ open, onClose }: AboutDrawerProps) {
                 <div className="text-[15.5px] font-semibold tracking-[-0.015em] text-[#141412]">
                   Product Designer
                 </div>
-                <div className="mt-0.5 text-[14px] text-[#141412]/68">
+                <div className="mt-1 text-[14px] text-[#141412]/68">
                   TarunSoft Pvt. Limited
                 </div>
               </div>
@@ -136,7 +136,7 @@ export function AboutDrawer({ open, onClose }: AboutDrawerProps) {
 
           {/* Focus */}
           <div
-            className="mt-7 border-t pt-6"
+            className="mt-8 border-t pt-6"
             style={{ borderColor: 'rgba(20, 20, 18, 0.10)' }}
           >
             <div className="text-[11px] font-medium tracking-[-0.005em] text-[#141412]/48">
@@ -146,7 +146,7 @@ export function AboutDrawer({ open, onClose }: AboutDrawerProps) {
               {['Web Applications', 'Design Systems', 'Landing Pages'].map((item) => (
                 <span
                   key={item}
-                  className="rounded-[6px] bg-[#EAE7DE] px-3 py-1 text-[13px] font-medium text-[#141412]/80"
+                  className="rounded-[8px] bg-[#EAE7DE] px-3 py-1 text-[13px] font-medium text-[#141412]/80"
                 >
                   {item}
                 </span>
@@ -156,7 +156,7 @@ export function AboutDrawer({ open, onClose }: AboutDrawerProps) {
 
           {/* Core Tools */}
           <div
-            className="mt-7 border-t pt-6"
+            className="mt-8 border-t pt-6"
             style={{ borderColor: 'rgba(20, 20, 18, 0.10)' }}
           >
             <div className="text-[11px] font-medium tracking-[-0.005em] text-[#141412]/48">
@@ -166,7 +166,7 @@ export function AboutDrawer({ open, onClose }: AboutDrawerProps) {
               {['Figma', 'Design Tokens', 'Prototyping'].map((tool) => (
                 <span
                   key={tool}
-                  className="rounded-[6px] bg-[#EAE7DE] px-3 py-1 text-[13px] font-medium text-[#141412]/80"
+                  className="rounded-[8px] bg-[#EAE7DE] px-3 py-1 text-[13px] font-medium text-[#141412]/80"
                 >
                   {tool}
                 </span>
@@ -176,18 +176,18 @@ export function AboutDrawer({ open, onClose }: AboutDrawerProps) {
 
           {/* Borderless Contact & Links */}
           <div
-            className="mt-9 border-t pt-6"
+            className="mt-8 border-t pt-6"
             style={{ borderColor: 'rgba(20, 20, 18, 0.10)' }}
           >
             <div className="text-[11px] font-medium tracking-[-0.005em] text-[#141412]/48">
               Contact &amp; Links
             </div>
 
-            <div className="mt-4 flex flex-wrap items-center gap-2.5">
+            <div className="mt-4 flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={handleCopyEmail}
-                className="rounded-[6px] bg-[#E84133] px-4 py-2 text-[13px] font-medium text-white transition-opacity duration-200 hover:opacity-90"
+                className="rounded-[8px] bg-[#E84133] px-4 py-2 text-[13px] font-medium text-white transition-opacity duration-200 hover:opacity-90"
                 aria-live="polite"
               >
                 {copied ? 'Copied ✓' : `Copy Email (${site.email})`}
@@ -197,7 +197,7 @@ export function AboutDrawer({ open, onClose }: AboutDrawerProps) {
                 href={site.behance}
                 target="_blank"
                 rel="noreferrer"
-                className="rounded-[6px] bg-[#EAE7DE] px-4 py-2 text-[13px] font-medium text-[#141412] transition-colors duration-200 hover:bg-[#E84133] hover:text-white"
+                className="rounded-[8px] bg-[#EAE7DE] px-4 py-2 text-[13px] font-medium text-[#141412] transition-colors duration-200 hover:bg-[#E84133] hover:text-white"
               >
                 Behance ↗
               </a>
@@ -206,14 +206,14 @@ export function AboutDrawer({ open, onClose }: AboutDrawerProps) {
                 href={site.github}
                 target="_blank"
                 rel="noreferrer"
-                className="rounded-[6px] bg-[#EAE7DE] px-4 py-2 text-[13px] font-medium text-[#141412] transition-colors duration-200 hover:bg-[#E84133] hover:text-white"
+                className="rounded-[8px] bg-[#EAE7DE] px-4 py-2 text-[13px] font-medium text-[#141412] transition-colors duration-200 hover:bg-[#E84133] hover:text-white"
               >
                 GitHub ↗
               </a>
 
               <a
                 href={site.resume}
-                className="rounded-[6px] bg-[#EAE7DE] px-4 py-2 text-[13px] font-medium text-[#141412] transition-colors duration-200 hover:bg-[#E84133] hover:text-white"
+                className="rounded-[8px] bg-[#EAE7DE] px-4 py-2 text-[13px] font-medium text-[#141412] transition-colors duration-200 hover:bg-[#E84133] hover:text-white"
               >
                 Resume ↗
               </a>

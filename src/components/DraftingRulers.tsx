@@ -196,7 +196,7 @@ export function DraftingRulers({ panelRef }: DraftingRulersProps) {
       {/* Top Horizontal Precision Ruler + Corner Origin Plate — strictly scoped to light main canvas */}
       <div
         aria-hidden="true"
-        className="pointer-events-none sticky top-0 z-[510] -ml-[20px] flex h-[20px] w-[calc(100%+20px)] select-none lg:fixed lg:top-0 lg:right-0 lg:left-[300px] lg:ml-0 lg:w-auto xl:left-[340px]"
+        className="pointer-events-none sticky top-0 z-[510] -ml-[20px] flex h-[20px] w-[calc(100%+20px)] select-none lg:fixed lg:top-0 lg:right-0 lg:left-[304px] lg:ml-0 lg:w-auto xl:left-[336px]"
       >
         {/* Corner Origin Plate (20x20) */}
         <div
@@ -217,7 +217,7 @@ export function DraftingRulers({ panelRef }: DraftingRulersProps) {
           <canvas ref={topCanvasRef} className="block h-full w-full" />
           <div
             ref={xBadgeRef}
-            className="absolute top-[2px] left-0 flex h-[15px] min-w-[30px] items-center justify-center rounded-[2px] bg-signal px-1.5 text-[9px] font-semibold leading-none text-white tnum"
+            className="absolute top-[2px] left-0 flex h-[15px] min-w-[30px] items-center justify-center rounded-[2px] bg-signal px-2 text-[9px] font-semibold leading-none text-white tnum"
             style={{ opacity: 0, willChange: 'transform, opacity', transition: 'opacity 140ms ease' }}
           >
             0
@@ -228,7 +228,7 @@ export function DraftingRulers({ panelRef }: DraftingRulersProps) {
       {/* Left Vertical Seam Precision Ruler (20px) — strictly bounded to light main canvas */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-[20px] bottom-0 left-0 z-40 w-[20px] select-none lg:fixed lg:top-[20px] lg:bottom-0 lg:left-[300px] xl:left-[340px]"
+        className="pointer-events-none absolute top-[20px] bottom-0 left-0 z-40 w-[20px] select-none lg:fixed lg:top-[20px] lg:bottom-0 lg:left-[304px] xl:left-[336px]"
       >
         <div
           className="sticky top-[20px] h-[calc(100vh-20px)] w-[20px] overflow-hidden bg-[#EFECE4] lg:static lg:h-full"

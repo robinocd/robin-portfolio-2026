@@ -140,9 +140,9 @@ export function TelemetryStrip({
       className="sticky top-[20px] z-[500] flex min-h-[64px] items-center bg-[#F5F3EC]"
       style={{ borderBottom: '1px solid rgba(20, 20, 18, 0.09)' }}
     >
-      <div className="flex w-full flex-wrap items-center justify-between gap-x-[10px] gap-y-[10px] px-[12px] py-[10px] sm:gap-[16px] sm:px-[24px] sm:py-[8px] lg:flex-nowrap lg:px-[48px]">
+      <div className="flex w-full flex-wrap items-center justify-between gap-x-[12px] gap-y-[8px] px-[16px] py-[12px] sm:gap-[16px] sm:px-[24px] sm:py-[12px] lg:flex-nowrap lg:px-[48px]">
         {/* Left: Minimal VU-Meter + Tactile Rotary Selector + Borderless Sliding Nav Tabs */}
-        <div className="flex flex-wrap items-center gap-x-[10px] gap-y-[8px] sm:gap-[16px]">
+        <div className="flex flex-wrap items-center gap-x-[12px] gap-y-[8px] sm:gap-[16px]">
           <VUMeter />
           <div className="hidden h-[16px] w-px bg-[#141412]/10 sm:block" />
           <RotaryDial value={activeTab} onChange={onTabChange} />
@@ -151,12 +151,12 @@ export function TelemetryStrip({
           <nav
             role="tablist"
             aria-label="Primary navigation"
-            className="relative inline-flex items-center rounded-[8px] bg-[#EAE7DE] p-[4px]"
+            className="relative inline-flex h-[32px] items-center rounded-[8px] bg-[#EAE7DE] p-[4px]"
           >
             <span
               ref={indicatorRef}
               aria-hidden="true"
-              className="pointer-events-none absolute top-[4px] bottom-[4px] left-0 rounded-[6px] bg-signal duration-300"
+              className="pointer-events-none absolute top-[4px] bottom-[4px] left-0 rounded-[4px] bg-signal duration-300"
               style={{ opacity: 0, willChange: 'transform, width, opacity' }}
             />
             {NAV_TABS.map((tab, idx) => {
@@ -176,7 +176,7 @@ export function TelemetryStrip({
                     playClick('detent')
                     onTabChange(tab.id)
                   }}
-                  className={`relative z-10 whitespace-nowrap rounded-[6px] px-[9px] py-[5px] text-[12px] font-medium tracking-[-0.01em] transition-colors duration-200 sm:px-[12px] sm:py-[4px] ${
+                  className={`relative z-10 inline-flex h-[24px] items-center whitespace-nowrap rounded-[4px] px-[8px] text-[12px] font-medium leading-none tracking-[-0.01em] transition-colors duration-200 sm:px-[12px] ${
                     isActive ? 'text-white' : 'text-[#141412]/66 hover:text-signal'
                   }`}
                 >
@@ -198,7 +198,7 @@ export function TelemetryStrip({
             }}
             title={lang === 'en' ? 'Switch language to Japanese (日本語)' : 'Switch language to English'}
             aria-label={`Language: ${lang === 'en' ? 'English' : 'Japanese'}. Click to toggle.`}
-            className="group/lang inline-flex items-center gap-[7px] rounded-[7px] bg-[#EAE7DE] px-[10px] py-[6px] text-[11.5px] font-medium tracking-[-0.01em] text-[#141412]/80 transition-colors duration-200 hover:text-signal active:scale-[0.97]"
+            className="group/lang inline-flex h-[32px] items-center gap-[8px] rounded-[8px] bg-[#EAE7DE] px-[12px] text-[11.5px] font-medium tracking-[-0.01em] text-[#141412]/80 transition-colors duration-200 hover:text-signal active:scale-[0.97]"
           >
             {/* Precision detent pin */}
             <span
@@ -236,7 +236,7 @@ export function TelemetryStrip({
             }}
             title="Switch paper background pattern"
             aria-label={`Paper pattern: ${lang === 'ja' ? (paperPattern === 'dots' ? 'ドット' : paperPattern === 'grid' ? '方眼' : '無地') : patternMeta.label}. Click to cycle.`}
-            className="inline-flex items-center gap-[8px] rounded-[7px] bg-[#EAE7DE] px-[12px] py-[6px] text-[11.5px] font-medium tracking-[-0.01em] text-[#141412]/72 transition-colors duration-200 hover:text-signal active:scale-[0.97]"
+            className="inline-flex h-[32px] items-center gap-[8px] rounded-[8px] bg-[#EAE7DE] px-[12px] text-[11.5px] font-medium tracking-[-0.01em] text-[#141412]/72 transition-colors duration-200 hover:text-signal active:scale-[0.97]"
           >
             <PatternIcon pattern={paperPattern} />
             <span className="hidden sm:inline">{lang === 'ja' ? (paperPattern === 'dots' ? 'ドット' : paperPattern === 'grid' ? '方眼' : '無地') : patternMeta.label}</span>
@@ -247,7 +247,7 @@ export function TelemetryStrip({
             onClick={onToggleSfx}
             aria-pressed={sfxOn}
             title={sfxOn ? 'Disable tactile click SFX' : 'Enable subtle mechanical click SFX'}
-            className={`inline-flex items-center gap-[8px] rounded-[7px] px-[12px] py-[6px] text-[11.5px] font-medium tracking-[-0.01em] transition-colors duration-200 active:scale-[0.97] ${
+            className={`inline-flex h-[32px] items-center gap-[8px] rounded-[8px] px-[12px] text-[11.5px] font-medium tracking-[-0.01em] transition-colors duration-200 active:scale-[0.97] ${
               sfxOn
                 ? 'bg-signal text-white'
                 : 'bg-[#EAE7DE] text-[#141412]/64 hover:text-signal'
@@ -264,7 +264,7 @@ export function TelemetryStrip({
             href="/resume.pdf"
             download="resume.pdf"
             onClick={() => playClick('tick')}
-            className="group/dl inline-flex items-center gap-[8px] whitespace-nowrap rounded-[7px] bg-[#EAE7DE] px-[16px] py-[6px] text-[13px] font-medium tracking-[-0.01em] text-[#141412] transition-colors duration-200 hover:bg-signal hover:text-white active:scale-[0.97]"
+            className="group/dl inline-flex h-[32px] items-center gap-[8px] whitespace-nowrap rounded-[8px] bg-[#EAE7DE] px-[16px] text-[13px] font-medium tracking-[-0.01em] text-[#141412] transition-colors duration-200 hover:bg-signal hover:text-white active:scale-[0.97]"
           >
             <svg
               width="15"

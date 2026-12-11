@@ -78,7 +78,7 @@ export function ArchivalStamp() {
         type="button"
         onClick={handleStamp}
         title="Click studio archival stamp"
-        className="inline-flex items-center rounded-[4px] bg-[#E84133]/[0.09] px-2 py-0.5 text-[10.5px] font-semibold tracking-[0.04em] text-[#E84133] transition-colors duration-200 hover:bg-[#E84133] hover:text-white tnum"
+        className="inline-flex items-center rounded-[4px] bg-[#E84133]/[0.09] px-2 py-1 text-[10.5px] font-semibold tracking-[0.04em] text-[#E84133] transition-colors duration-200 hover:bg-[#E84133] hover:text-white tnum"
         style={{ transform: 'rotate(-3deg)', willChange: 'transform' }}
       >
         R · 26 / DAC

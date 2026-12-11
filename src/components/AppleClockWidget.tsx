@@ -273,7 +273,7 @@ export function AppleClockWidget() {
           DHAKA
         </span>
 
-        <div className="mt-[6px] flex items-baseline gap-[4px]">
+        <div className="mt-[4px] flex items-baseline gap-[4px]">
           <span
             className="text-[26px] font-semibold leading-none tracking-[-0.03em] tnum"
             style={{ color: ink }}
@@ -289,7 +289,7 @@ export function AppleClockWidget() {
         </div>
 
         <span
-          className="mt-[6px] truncate text-[11px] font-medium leading-none tracking-[-0.01em] tnum"
+          className="mt-[4px] truncate text-[11px] font-medium leading-none tracking-[-0.01em] tnum"
           style={{ color: dateColor }}
         >
           {readout.dateStr} · BDT

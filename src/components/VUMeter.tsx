@@ -84,7 +84,7 @@ export function VUMeter() {
         }}
         title="Scroll velocity meter — click to flick needle"
         aria-label="Scroll velocity VU meter"
-        className="relative h-[32px] w-[64px] shrink-0 overflow-hidden rounded-[6px] bg-[#EAE7DE] transition-transform duration-150 active:scale-[0.97]"
+        className="relative h-[32px] w-[64px] shrink-0 overflow-hidden rounded-[8px] bg-[#EAE7DE] transition-transform duration-150 active:scale-[0.97]"
         style={{ boxShadow: 'inset 0 1px 2px rgba(20, 20, 18, 0.07)' }}
       >
         <svg viewBox="0 0 64 32" className="h-full w-full select-none">
