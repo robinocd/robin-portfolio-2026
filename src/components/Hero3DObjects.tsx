@@ -1171,7 +1171,7 @@ export function Hero3DObjects() {
     <div
       ref={containerRef}
       style={{ touchAction: 'pan-y' }}
-      aria-label="Interactive 3D tactile companion puck and mechanical keycap"
+      role="img" aria-label="Interactive 3D tactile companion puck and mechanical keycap"
       className="relative mt-[12px] h-[396px] w-full shrink-0 select-none overflow-visible sm:h-[308px] lg:mt-[-24px] lg:h-[440px] lg:w-[440px] xl:h-[460px] xl:w-[480px]"
     />
   )

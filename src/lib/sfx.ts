@@ -1,6 +1,7 @@
 let audioCtx: AudioContext | null = null
 let sfxEnabled = true
 let unlockBound = false
+let userHasInteracted = false
 let pinkNoiseBuffer: AudioBuffer | null = null
 
 interface ActiveWhoosh {
@@ -41,6 +42,12 @@ function ensureContextRunning(ctx: AudioContext): Promise<void> | void {
 
 function getOrCreateContext(): AudioContext | null {
   if (typeof window === 'undefined') return null
+  const navWithActivation = navigator as Navigator & {
+    userActivation?: { hasBeenActive?: boolean }
+  }
+  if (!userHasInteracted && !navWithActivation.userActivation?.hasBeenActive) {
+    return null
+  }
   const AudioContextCtor =
     window.AudioContext ||
     (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
@@ -97,6 +104,7 @@ function getPinkNoiseBuffer(ctx: AudioContext): AudioBuffer {
 if (typeof window !== 'undefined' && !unlockBound) {
   unlockBound = true
   const onFirstGesture = () => {
+    userHasInteracted = true
     if (sfxEnabled) {
       const ctx = getOrCreateContext()
       if (ctx) {
@@ -104,11 +112,13 @@ if (typeof window !== 'undefined' && !unlockBound) {
         getPinkNoiseBuffer(ctx)
       }
     }
-    window.removeEventListener('pointerdown', onFirstGesture)
-    window.removeEventListener('keydown', onFirstGesture)
+    window.removeEventListener('pointerdown', onFirstGesture, true)
+    window.removeEventListener('keydown', onFirstGesture, true)
+    window.removeEventListener('touchstart', onFirstGesture, true)
   }
-  window.addEventListener('pointerdown', onFirstGesture, { passive: true, once: true })
-  window.addEventListener('keydown', onFirstGesture, { passive: true, once: true })
+  window.addEventListener('pointerdown', onFirstGesture, { capture: true, passive: true, once: true })
+  window.addEventListener('keydown', onFirstGesture, { capture: true, passive: true, once: true })
+  window.addEventListener('touchstart', onFirstGesture, { capture: true, passive: true, once: true })
 }
 
 export function isSfxEnabled() {

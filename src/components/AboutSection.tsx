@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import {useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useLanguage } from '../context/LanguageContext'
@@ -52,6 +52,27 @@ const JOURNEY_EN: RevealToken[] = [
 ]
 
 export function AboutSection() {
+  const [mountPuck, setMountPuck] = useState(false)
+
+  useEffect(() => {
+    const el = document.getElementById('about')
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setMountPuck(true)
+      return
+    }
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setMountPuck(true)
+          io.disconnect()
+        }
+      },
+      { rootMargin: '900px 0px', threshold: 0 }
+    )
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
+
   const { lang } = useLanguage()
   const isJa = lang === 'ja'
 
@@ -417,7 +438,7 @@ export function AboutSection() {
           </div>
 
           {/* HERO 3D COMPANION PUCK STAGE */}
-          <AboutPuck3D choreographyRef={puckStateRef} />
+          {mountPuck && <AboutPuck3D choreographyRef={puckStateRef} />}
         </div>
       </div>
     </section>

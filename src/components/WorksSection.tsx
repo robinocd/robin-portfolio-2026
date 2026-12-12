@@ -670,6 +670,7 @@ export function WorksSection() {
       aria-label="Selected work"
       className="relative -mx-[24px] overflow-visible md:-mx-[48px] lg:-mx-[112px]"
     >
+      <h2 className="sr-only">Selected Work</h2>
       <div
         ref={pinStageRef}
         className="relative flex w-full flex-col justify-center overflow-hidden pt-[48px] pb-[52px] lg:min-h-screen lg:pt-[72px] lg:pb-[32px]"
