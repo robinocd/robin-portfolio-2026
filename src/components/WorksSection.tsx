@@ -543,8 +543,8 @@ export function WorksSection() {
           start: 'top top',
           end: () => `+=${Math.max(1100, Math.round(getDistance() * 1.32))}`,
           pin: true,
-          scrub: 1.35,
-          anticipatePin: 1,
+          scrub: 0.6,
+          anticipatePin: 0,
           invalidateOnRefresh: true,
           onRefresh: (self) => {
             scrollTriggerRef.current = self

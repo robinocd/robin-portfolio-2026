@@ -184,11 +184,11 @@ export default function App() {
   }, [])
 
   const handleTabChange = (next: NavTab) => {
-    navScrollLockUntilRef.current = performance.now() + 1200
+    navScrollLockUntilRef.current = performance.now() + 700
     setActiveTabSafe(next)
     const sectionEl = document.getElementById(next) || document.getElementById(`section-${next}`)
     if (sectionEl) {
-      scrollToTarget(sectionEl, getHeaderScrollOffset())
+      scrollToTarget(sectionEl, getHeaderScrollOffset(), { mode: 'fade' })
     }
   }
 
