@@ -93,36 +93,6 @@ export function HeroSection() {
   const heroRef = useRef<HTMLElement>(null)
   const leftColRef = useRef<HTMLDivElement>(null)
   const right3DRef = useRef<HTMLDivElement>(null)
-  const ctaHoverAudioRef = useRef<HTMLAudioElement | null>(null)
-
-  const handleHeroCtaHover = () => {
-    try {
-      if (!ctaHoverAudioRef.current) {
-        const audio = new Audio('/sfx/hero-cta-hover.mp3')
-        audio.preload = 'auto'
-        audio.volume = 0.65
-        ctaHoverAudioRef.current = audio
-      }
-      const audio = ctaHoverAudioRef.current
-      audio.currentTime = 0
-      void audio.play().catch(() => {
-        // Ignore browser autoplay blocks until user interaction
-      })
-    } catch {
-      // Ignore audio errors safely
-    }
-  }
-
-  const handleHeroCtaLeave = () => {
-    try {
-      const audio = ctaHoverAudioRef.current
-      if (!audio) return
-      audio.pause()
-      audio.currentTime = 0
-    } catch {
-      // Ignore audio errors safely
-    }
-  }
 
   useEffect(() => {
     const heroEl = heroRef.current
@@ -240,8 +210,6 @@ export function HeroSection() {
           <div className="mt-[24px] flex flex-wrap items-center gap-[24px]">
             <button
               type="button"
-              onMouseEnter={handleHeroCtaHover}
-              onMouseLeave={handleHeroCtaLeave}
               onClick={handleHeroCopyEmail}
               aria-label={lang === 'ja' ? `${site.email} をコピー` : `Copy ${site.email}`}
               title={lang === 'ja' ? `${site.email} をコピー` : `Copy ${site.email}`}
