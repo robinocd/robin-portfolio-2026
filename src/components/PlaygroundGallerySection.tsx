@@ -285,6 +285,7 @@ export function PlaygroundGallerySection() {
       aria-label="Playground"
       className="relative w-full overflow-visible pt-[64px] pb-[96px] lg:pt-[96px] lg:pb-[136px]"
     >
+      <h2 className="sr-only">Playground</h2>
       {filterTabs.length > 1 && (
         <div className="mb-[32px] flex justify-center lg:mb-[44px]">
           <div

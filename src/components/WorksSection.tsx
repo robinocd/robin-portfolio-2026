@@ -132,7 +132,7 @@ function WorkPreviewMedia({ work, uid }: { work: WorkItem; uid: string }) {
   const [hasRealImage, setHasRealImage] = useState<boolean>(cached ?? !work.comingSoon)
 
   useEffect(() => {
-    if (work.comingSoon) {
+    if (work.comingSoon && work.previewImage) {
       setHasRealImage(false)
       return
     }

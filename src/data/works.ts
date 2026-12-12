@@ -60,7 +60,7 @@ export const works: WorkItem[] = [
     year: '2026',
     variant: 'light',
     artworkPreset: 'oxide-alabaster',
-    previewImage: '/works/calm-ledger.png',
+    previewImage: '/works/calm-ledger.jpg',
     behanceUrl:
       'https://www.behance.net/gallery/253383869/Calm-Ledger-Personal-Finance-Web-App',
     ja: {
@@ -89,7 +89,7 @@ export const works: WorkItem[] = [
     year: '2026',
     variant: 'dark',
     artworkPreset: 'vermilion-mist',
-    previewImage: '/works/tarunsoft.png',
+    previewImage: '/works/tarunsoft.jpg',
     behanceUrl:
       'https://www.behance.net/gallery/251226923/Tarunsoft-Minimalist-Fintech-Landing-Page-UIUX',
     ja: {
@@ -118,7 +118,7 @@ export const works: WorkItem[] = [
     year: '2026',
     variant: 'light',
     artworkPreset: 'graphite-coral',
-    previewImage: '/works/ryanair-app-revamp.png',
+    previewImage: '/works/ryanair-app-revamp.jpg',
     behanceUrl:
       'https://www.behance.net/gallery/254063025/Ryanair-App-Revamp',
     ja: {
@@ -147,7 +147,7 @@ export const works: WorkItem[] = [
     year: '2026',
     variant: 'dark',
     artworkPreset: 'crimson-slate',
-    previewImage: '/works/dispensary.png',
+    previewImage: '/works/dispensary.jpg',
     behanceUrl: 'https://dispensary01.vercel.app',
     ja: {
       headline: 'カウンター越しに体験する3D空間Webプロトタイプ',
@@ -175,7 +175,7 @@ export const works: WorkItem[] = [
     year: '2026',
     variant: 'dark',
     artworkPreset: 'graphite-coral',
-    previewImage: '/works/coming-soon.jpg',
+    previewImage: '',
     comingSoon: true,
     ja: {
       headline: '次期プロダクトのケーススタディを制作中',

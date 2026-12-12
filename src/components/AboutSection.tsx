@@ -243,6 +243,7 @@ export function AboutSection() {
       aria-label="About Robin"
       className="relative -mx-[24px] overflow-x-clip md:-mx-[48px] lg:-mx-[112px]"
     >
+      <h2 className="sr-only">About Robin Rana</h2>
       {/* Unified Responsive 4-Act Sticky Stage (Mobile + Desktop) */}
       <div ref={trackRef} className="relative h-[360vh] lg:h-[420vh]">
         <div className="sticky top-[116px] flex h-[calc(100svh-116px)] w-full items-center justify-center overflow-hidden lg:top-[84px] lg:h-[calc(100vh-84px)]">
