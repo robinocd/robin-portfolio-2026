@@ -110,13 +110,13 @@ function WorkStudioArtwork({
       </svg>
 
       {isSoon && (
-        <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-[24px]">
-          <div className="flex flex-col items-center gap-[10px] rounded-[14px] border border-white/[0.12] bg-[#141412]/55 px-[22px] py-[16px] text-center backdrop-blur-md">
-            <span className="inline-flex items-center gap-[8px] font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#FAF8F2]/80">
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-[20px]">
+          <div className="flex flex-col items-center gap-[8px] rounded-[14px] border border-white/[0.12] bg-[#141412]/55 px-[18px] py-[14px] text-center backdrop-blur-md lg:gap-[10px] lg:px-[22px] lg:py-[16px]">
+            <span className="inline-flex items-center gap-[8px] font-mono text-[10px] uppercase tracking-[0.12em] text-[#FAF8F2]/80 lg:text-[10.5px]">
               <span className="h-[6px] w-[6px] rounded-full bg-[#E84133]" />
               In Production
             </span>
-            <span className="text-[13px] font-medium tracking-[-0.01em] text-[#FAF8F2]/58">
+            <span className="text-[12px] font-medium tracking-[-0.01em] text-[#FAF8F2]/58 lg:text-[13px]">
               Preview arriving soon
             </span>
           </div>
@@ -179,9 +179,9 @@ function WorkPreviewMedia({ work, uid }: { work: WorkItem; uid: string }) {
 
 /**
  * Full-Stage Architectural Bento Work Card:
- * - Spans the full inner content width on desktop (exact alignment with header & bottom controls).
- * - Outer card is a non-clickable <article>; ONLY the left visual stage & bottom CTA bar open links.
- * - Zero SFX; driven by scrub-synced 3D perspective depth, lens settle, and 3-tier module assembly.
+ * - Desktop (`lg+`): Spans full inner content width with 3D perspective arc & 3-tier assembly.
+ * - Mobile/Tablet (`< lg`): Compact, viewport-fitted swipe card with right-edge peek & clean snap.
+ * - Outer card is a non-clickable <article>; ONLY the visual stage & CTA bar open links.
  */
 function ModularWorkCard({
   work,
@@ -224,21 +224,22 @@ function ModularWorkCard({
       ref={cardRef}
       data-work-card
       aria-label={`${work.title} — ${displayHeadline}`}
-      className="relative grid shrink-0 snap-start grid-cols-1 gap-[8px] rounded-[28px] p-[8px] will-change-transform w-[calc(100vw-48px)] sm:w-[calc(100vw-96px)] lg:h-[clamp(500px,64vh,620px)] lg:w-[calc(100cqw-224px)] lg:grid-cols-[1.68fr_1fr]"
+      className="relative grid shrink-0 snap-start grid-cols-1 gap-[6px] rounded-[22px] p-[6px] will-change-transform w-[calc(100vw-68px)] max-w-[380px] sm:w-[480px] sm:max-w-none md:w-[560px] lg:h-[clamp(500px,64vh,620px)] lg:w-[calc(100cqw-224px)] lg:grid-cols-[1.68fr_1fr] lg:gap-[8px] lg:rounded-[28px] lg:p-[8px]"
       style={{
         transformStyle: 'preserve-3d',
-        background: 'linear-gradient(180deg, rgba(20, 20, 18, 0.055) 0%, rgba(20, 20, 18, 0.032) 100%)',
+        background:
+          'linear-gradient(180deg, rgba(20, 20, 18, 0.055) 0%, rgba(20, 20, 18, 0.032) 100%)',
         boxShadow: isActive
           ? 'inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 36px 70px -40px rgba(20, 20, 18, 0.30)'
           : 'inset 0 1px 0 rgba(255, 255, 255, 0.72), 0 18px 36px -30px rgba(20, 20, 18, 0.14)',
       }}
     >
-      {/* LEFT STAGE (~63%): Borderless Full-Height Visual Showcase */}
+      {/* LEFT / TOP STAGE: Borderless Visual Showcase (16:10 on mobile, full-height on desktop) */}
       {isSoon ? (
-        <div className="relative h-[260px] min-w-0 overflow-hidden rounded-[20px] bg-[#EAE6DC] sm:h-[340px] lg:h-full">
+        <div className="relative aspect-[16/10] min-w-0 overflow-hidden rounded-[16px] bg-[#EAE6DC] lg:aspect-auto lg:h-full lg:rounded-[20px]">
           <div
             data-work-media
-            className="absolute inset-y-0 -inset-x-[4%] will-change-transform"
+            className="absolute inset-0 will-change-transform lg:inset-y-0 lg:-inset-x-[4%]"
           >
             <WorkPreviewMedia work={work} uid={artUid} />
           </div>
@@ -249,11 +250,11 @@ function ModularWorkCard({
           target="_blank"
           rel="noopener noreferrer"
           aria-label={`Open ${work.title} (${badgeText})`}
-          className="group/media relative block h-[260px] min-w-0 cursor-pointer overflow-hidden rounded-[20px] bg-[#EAE6DC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E84133] sm:h-[340px] lg:h-full"
+          className="group/media relative block aspect-[16/10] min-w-0 cursor-pointer overflow-hidden rounded-[16px] bg-[#EAE6DC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E84133] lg:aspect-auto lg:h-full lg:rounded-[20px]"
         >
           <div
             data-work-media
-            className="absolute inset-y-0 -inset-x-[4%] will-change-transform"
+            className="absolute inset-0 will-change-transform lg:inset-y-0 lg:-inset-x-[4%]"
           >
             <WorkPreviewMedia work={work} uid={artUid} />
           </div>
@@ -265,30 +266,30 @@ function ModularWorkCard({
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute top-[16px] left-[16px] translate-y-[4px] rounded-full bg-[#141412]/82 px-[12px] py-[5.5px] font-mono text-[10.5px] font-medium tracking-[0.02em] text-[#FAF8F2] opacity-0 backdrop-blur-md transition-all duration-250 group-hover/media:translate-y-0 group-hover/media:opacity-100"
+            className="pointer-events-none absolute top-[12px] left-[12px] translate-y-[4px] rounded-full bg-[#141412]/82 px-[10px] py-[4.5px] font-mono text-[10px] font-medium tracking-[0.02em] text-[#FAF8F2] opacity-0 backdrop-blur-md transition-all duration-250 group-hover/media:translate-y-0 group-hover/media:opacity-100 lg:top-[16px] lg:left-[16px] lg:px-[12px] lg:py-[5.5px] lg:text-[10.5px]"
           >
             {badgeText}
           </div>
         </a>
       )}
 
-      {/* RIGHT COLUMN (~37%): 3-Tier Staggered Architectural Modules */}
-      <div className="flex min-w-0 flex-col gap-[8px]">
+      {/* RIGHT / BOTTOM COLUMN: 3-Tier Staggered Architectural Modules */}
+      <div className="flex min-w-0 flex-col gap-[6px] lg:gap-[8px]">
         {/* MODULE 0: Swiss Editorial Spec Sheet */}
         <div
           data-work-mod="0"
-          className="flex flex-1 flex-col justify-between rounded-[20px] border border-[#141412]/[0.075] bg-[#FFFFFF] p-[24px] will-change-transform xl:p-[32px]"
+          className="flex flex-1 flex-col justify-between rounded-[16px] border border-[#141412]/[0.075] bg-[#FFFFFF] p-[16px] will-change-transform lg:rounded-[20px] lg:p-[24px] xl:p-[32px]"
           style={{
             boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.95)',
           }}
         >
           <div>
             {/* Project Eyebrow & Year Header */}
-            <div className="flex items-center justify-between gap-[12px] border-b border-[#141412]/[0.075] pb-[15px]">
-              <div className="flex items-center gap-[9px]">
+            <div className="flex items-center justify-between gap-[12px] border-b border-[#141412]/[0.075] pb-[10px] lg:pb-[15px]">
+              <div className="flex items-center gap-[8px] lg:gap-[9px]">
                 <span
                   aria-hidden="true"
-                  className={`h-[6px] w-[6px] shrink-0 rounded-[1.5px] transition-colors duration-300 ${
+                  className={`h-[5.5px] w-[5.5px] shrink-0 rounded-[1.5px] transition-colors duration-300 lg:h-[6px] lg:w-[6px] ${
                     isSoon
                       ? 'bg-[#141412]/25'
                       : isActive
@@ -296,39 +297,39 @@ function ModularWorkCard({
                         : 'bg-[#141412]/35'
                   }`}
                 />
-                <span className="font-mono text-[11px] font-medium uppercase tracking-[0.09em] text-[#141412]/82">
+                <span className="font-mono text-[10px] font-medium uppercase tracking-[0.09em] text-[#141412]/82 lg:text-[11px]">
                   {displayEyebrow}
                 </span>
               </div>
 
               {work.year && (
-                <span className="shrink-0 font-mono text-[11px] tracking-[0.04em] text-[#141412]/40 tnum">
+                <span className="shrink-0 font-mono text-[10px] tracking-[0.04em] text-[#141412]/40 tnum lg:text-[11px]">
                   {work.year}
                 </span>
               )}
             </div>
 
-            {/* Editorial Copy Block (micro-reveals into focus) */}
+            {/* Editorial Copy Block */}
             <div data-work-copy className="will-change-transform">
-              <h3 className="mt-[22px] text-[22px] font-semibold leading-[1.18] tracking-[-0.03em] text-[#141412] xl:text-[26px]">
+              <h3 className="mt-[12px] text-[17.5px] font-semibold leading-[1.22] tracking-[-0.026em] text-[#141412] lg:mt-[22px] lg:text-[22px] lg:leading-[1.18] lg:tracking-[-0.03em] xl:text-[26px]">
                 {displayHeadline}
               </h3>
 
-              <p className="mt-[14px] text-[13.5px] leading-[1.64] tracking-[-0.005em] text-[#141412]/62 xl:text-[14px]">
+              <p className="mt-[8px] line-clamp-3 text-[12.5px] leading-[1.55] tracking-[-0.005em] text-[#141412]/62 lg:mt-[14px] lg:line-clamp-none lg:text-[13.5px] lg:leading-[1.64] xl:text-[14px]">
                 {displayDescription}
               </p>
             </div>
           </div>
 
-          {/* Native Swiss Spec Ledger (replaces generic tag pills) */}
-          <div className="mt-[22px] grid grid-cols-[1fr_auto] items-end gap-[16px] border-t border-[#141412]/[0.075] pt-[16px]">
+          {/* Native Swiss Spec Ledger */}
+          <div className="mt-[14px] grid grid-cols-[1fr_auto] items-end gap-[12px] border-t border-[#141412]/[0.075] pt-[12px] lg:mt-[22px] lg:gap-[16px] lg:pt-[16px]">
             <div className="min-w-0">
-              <div className="font-mono text-[9px] uppercase tracking-[0.11em] text-[#141412]/38">
+              <div className="font-mono text-[8.5px] uppercase tracking-[0.11em] text-[#141412]/38 lg:text-[9px]">
                 {isJa ? '領域' : 'Scope'}
               </div>
-              <div className="mt-[5px] flex flex-wrap items-center gap-x-[7px] gap-y-[2px] text-[12px] font-medium tracking-[-0.01em] text-[#141412]/76">
+              <div className="mt-[4px] flex flex-wrap items-center gap-x-[6px] gap-y-[2px] text-[11px] font-medium tracking-[-0.01em] text-[#141412]/76 lg:mt-[5px] lg:gap-x-[7px] lg:text-[12px]">
                 {formattedTags.map((tag, i) => (
-                  <span key={tag} className="inline-flex items-center gap-[7px]">
+                  <span key={tag} className="inline-flex items-center gap-[6px] lg:gap-[7px]">
                     {i > 0 && (
                       <span aria-hidden="true" className="text-[#E84133]/75">
                         ·
@@ -341,10 +342,10 @@ function ModularWorkCard({
             </div>
 
             <div className="text-right">
-              <div className="font-mono text-[9px] uppercase tracking-[0.11em] text-[#141412]/38">
+              <div className="font-mono text-[8.5px] uppercase tracking-[0.11em] text-[#141412]/38 lg:text-[9px]">
                 {isJa ? '担当' : 'Role'}
               </div>
-              <div className="mt-[5px] whitespace-nowrap text-[12px] font-medium tracking-[-0.01em] text-[#141412]/76">
+              <div className="mt-[4px] whitespace-nowrap text-[11px] font-medium tracking-[-0.01em] text-[#141412]/76 lg:mt-[5px] lg:text-[12px]">
                 {isJa ? 'UI / 設計' : 'UI Design'}
               </div>
             </div>
@@ -354,13 +355,13 @@ function ModularWorkCard({
         {/* MODULE 1: Architectural Metric Readout with Vertical Hairline */}
         <div
           data-work-mod="1"
-          className="flex items-center gap-[18px] rounded-[20px] border border-[#141412]/[0.075] bg-[#FFFFFF] px-[24px] py-[18px] will-change-transform xl:gap-[22px] xl:px-[32px] xl:py-[20px]"
+          className="flex items-center gap-[14px] rounded-[16px] border border-[#141412]/[0.075] bg-[#FFFFFF] px-[16px] py-[12px] will-change-transform lg:gap-[18px] lg:rounded-[20px] lg:px-[24px] lg:py-[18px] xl:gap-[22px] xl:px-[32px] xl:py-[20px]"
           style={{
             boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.95)',
           }}
         >
           <span
-            className={`shrink-0 text-[34px] font-light leading-none tracking-[-0.045em] transition-colors duration-300 tnum xl:text-[40px] ${
+            className={`shrink-0 text-[26px] font-light leading-none tracking-[-0.045em] transition-colors duration-300 tnum lg:text-[34px] xl:text-[40px] ${
               isSoon
                 ? 'text-[#141412]/40'
                 : isActive
@@ -373,10 +374,10 @@ function ModularWorkCard({
 
           <span
             aria-hidden="true"
-            className="h-[32px] w-[1px] shrink-0 bg-[#141412]/[0.10]"
+            className="h-[24px] w-[1px] shrink-0 bg-[#141412]/[0.10] lg:h-[32px]"
           />
 
-          <p className="text-[12px] leading-[1.48] tracking-[-0.01em] text-[#141412]/66 xl:text-[12.5px]">
+          <p className="text-[11.5px] leading-[1.42] tracking-[-0.01em] text-[#141412]/66 lg:text-[12px] lg:leading-[1.48] xl:text-[12.5px]">
             {displayMetricCaption}
           </p>
         </div>
@@ -386,10 +387,10 @@ function ModularWorkCard({
           <div
             data-work-mod="2"
             aria-disabled="true"
-            className="flex items-center justify-between rounded-[20px] border border-[#141412]/[0.06] bg-[#F2F1EC] px-[24px] py-[16px] text-[13.5px] font-medium tracking-[-0.01em] text-[#141412]/40 will-change-transform xl:px-[32px] xl:py-[18px]"
+            className="flex items-center justify-between rounded-[16px] border border-[#141412]/[0.06] bg-[#F2F1EC] px-[16px] py-[12px] text-[13px] font-medium tracking-[-0.01em] text-[#141412]/40 will-change-transform lg:rounded-[20px] lg:px-[24px] lg:py-[16px] lg:text-[13.5px] xl:px-[32px] xl:py-[18px]"
           >
             <span className="whitespace-nowrap">{displayCta}</span>
-            <span className="inline-flex h-[30px] w-[30px] items-center justify-center rounded-[9px] bg-[#141412]/[0.04]">
+            <span className="inline-flex h-[28px] w-[28px] items-center justify-center rounded-[8px] bg-[#141412]/[0.04] lg:h-[30px] lg:w-[30px] lg:rounded-[9px]">
               <DotMatrixArrow className="opacity-40" />
             </span>
           </div>
@@ -399,19 +400,19 @@ function ModularWorkCard({
             href={work.behanceUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="group/cta relative flex cursor-pointer items-center justify-between overflow-hidden rounded-[20px] border border-[#141412]/[0.09] bg-[#FFFFFF] px-[24px] py-[16px] text-[13.5px] font-medium tracking-[-0.01em] text-[#141412] transition-colors duration-300 hover:border-[#141412] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E84133] will-change-transform xl:px-[32px] xl:py-[18px]"
+            className="group/cta relative flex cursor-pointer items-center justify-between overflow-hidden rounded-[16px] border border-[#141412]/[0.09] bg-[#FFFFFF] px-[16px] py-[12px] text-[13px] font-medium tracking-[-0.01em] text-[#141412] transition-colors duration-300 hover:border-[#141412] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E84133] will-change-transform lg:rounded-[20px] lg:px-[24px] lg:py-[16px] lg:text-[13.5px] xl:px-[32px] xl:py-[18px]"
           >
             {/* Directional Obsidian Fill Sweep on Hover */}
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 -translate-x-full bg-[#141412] transition-transform duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/cta:translate-x-0"
+              className="pointer-events-none absolute inset-0 -translate-x-full bg-[#141412] transition-transform duration-[400ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/cta:translate-x-0"
             />
 
             <span className="relative z-10 whitespace-nowrap transition-colors duration-300 group-hover/cta:text-[#FAF8F2]">
               {displayCta}
             </span>
 
-            <span className="relative z-10 inline-flex h-[30px] w-[30px] items-center justify-center rounded-[9px] bg-[#F4F2EC] transition-colors duration-300 group-hover/cta:bg-white/[0.12]">
+            <span className="relative z-10 inline-flex h-[28px] w-[28px] items-center justify-center rounded-[8px] bg-[#F4F2EC] transition-colors duration-300 group-hover/cta:bg-white/[0.12] lg:h-[30px] lg:w-[30px] lg:rounded-[9px]">
               <DotMatrixArrow className="text-[#141412]/65 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/cta:translate-x-[2px] group-hover/cta:text-[#E84133]" />
             </span>
           </a>
@@ -427,10 +428,9 @@ const VERNIER_TICKS = 41
  * Selected Work Section (`id="work"`)
  * Desktop: Full-stage scroll-pinned horizontal exhibition with scrub-locked 3D depth arc,
  * camera-lens focus settle, 3-tier staggered module assembly, and interactive drafting vernier scale.
- * Zero SFX. Mobile/Tablet: Smooth native horizontal snap carousel.
+ * Mobile/Tablet: Viewport-fitted snap carousel with right-edge peek and exact card snapping.
  */
 export function WorksSection() {
-  const { t } = useLanguage()
   const sectionRef = useRef<HTMLElement>(null)
   const pinStageRef = useRef<HTMLDivElement>(null)
   const viewportRef = useRef<HTMLDivElement>(null)
@@ -472,7 +472,6 @@ export function WorksSection() {
       const d = gsap.utils.clamp(-1.15, 1.15, signedDist)
       const absD = Math.abs(d)
       const focus = Math.max(0, 1 - absD)
-      // Smooth bell curve for graceful deceleration into center lock
       const easedFocus = focus * focus * (3 - 2 * focus)
 
       // 1. Sculpted 3D perspective depth arc
@@ -531,19 +530,21 @@ export function WorksSection() {
     mm.add('(min-width: 1024px)', () => {
       if (prefersReducedMotion) return
 
-      // Set crisp initial choreography before user starts scrolling
       syncExhibitionChoreography(0)
 
       const getDistance = () =>
         Math.max(0, trackEl.scrollWidth - viewportEl.clientWidth)
 
-      const horizontalTween = gsap.to(trackEl, {
+      let horizontalTween: gsap.core.Tween | null = null
+
+      horizontalTween = gsap.to(trackEl, {
         x: () => -getDistance(),
         ease: 'none',
         force3D: true,
-        onUpdate: function () {
-          // Use the scrubbed tween's own smooth progress — eliminates wheel-tick stutter
-          syncExhibitionChoreography(this.progress())
+        onUpdate: () => {
+          if (horizontalTween) {
+            syncExhibitionChoreography(horizontalTween.progress())
+          }
         },
         scrollTrigger: {
           trigger: pinStageEl,
@@ -555,7 +556,8 @@ export function WorksSection() {
           invalidateOnRefresh: true,
           onRefresh: (self) => {
             scrollTriggerRef.current = self
-            syncExhibitionChoreography(self.progress)
+            const progress = self.animation ? self.animation.progress() : self.progress
+            syncExhibitionChoreography(progress)
           },
           onUpdate: (self) => {
             scrollTriggerRef.current = self
@@ -596,28 +598,48 @@ export function WorksSection() {
     }
   }, [syncExhibitionChoreography])
 
-  // Sync vernier needle & active index on mobile/tablet native horizontal swipe
+  // Sync vernier needle & exact snapped card index on mobile/tablet swipe
   const handleMobileRailScroll = useCallback(() => {
     if (typeof window !== 'undefined' && window.innerWidth >= 1024) return
     const viewportEl = viewportRef.current
     if (!viewportEl) return
+
     const maxScroll = Math.max(1, viewportEl.scrollWidth - viewportEl.clientWidth)
     const ratio = Math.min(1, Math.max(0, viewportEl.scrollLeft / maxScroll))
-    const idx = Math.min(works.length - 1, Math.max(0, Math.round(ratio * (works.length - 1))))
-    if (idx !== lastIndexRef.current) {
-      lastIndexRef.current = idx
-      setActiveIndex(idx)
-    }
     if (needleRef.current) {
       needleRef.current.style.left = `${ratio * 100}%`
     }
+
+    const padLeft = window.innerWidth >= 768 ? 48 : 24
+    let closestIdx = 0
+    let closestDist = Infinity
+
+    cardRefs.current.forEach((el, idx) => {
+      if (!el) return
+      const dist = Math.abs(el.offsetLeft - padLeft - viewportEl.scrollLeft)
+      if (dist < closestDist) {
+        closestDist = dist
+        closestIdx = idx
+      }
+    })
+
+    if (viewportEl.scrollLeft >= maxScroll - 6) {
+      closestIdx = works.length - 1
+    }
+
+    if (closestIdx !== lastIndexRef.current) {
+      lastIndexRef.current = closestIdx
+      setActiveIndex(closestIdx)
+    }
   }, [])
 
-  const scrollToRatio = useCallback((ratio: number) => {
-    const clampedRatio = Math.min(1, Math.max(0, ratio))
+  const scrollToCardIndex = useCallback((targetIdx: number) => {
+    const clamped = Math.min(works.length - 1, Math.max(0, targetIdx))
     const st = scrollTriggerRef.current
+
     if (typeof window !== 'undefined' && window.innerWidth >= 1024 && st) {
-      const targetY = st.start + (st.end - st.start) * clampedRatio
+      const ratio = works.length > 1 ? clamped / (works.length - 1) : 0
+      const targetY = st.start + (st.end - st.start) * ratio
       if (scrollState.lenis && typeof scrollState.lenis.scrollTo === 'function') {
         scrollState.lenis.scrollTo(targetY, { duration: 1.15 })
       } else {
@@ -627,23 +649,15 @@ export function WorksSection() {
     }
 
     const viewportEl = viewportRef.current
-    if (viewportEl) {
-      const maxScroll = Math.max(0, viewportEl.scrollWidth - viewportEl.clientWidth)
+    const cardEl = cardRefs.current[clamped]
+    if (viewportEl && cardEl) {
+      const padLeft = window.innerWidth >= 768 ? 48 : 24
       viewportEl.scrollTo({
-        left: maxScroll * clampedRatio,
+        left: Math.max(0, cardEl.offsetLeft - padLeft),
         behavior: 'smooth',
       })
     }
   }, [])
-
-  const scrollToCardIndex = useCallback(
-    (targetIdx: number) => {
-      const clamped = Math.min(works.length - 1, Math.max(0, targetIdx))
-      const ratio = works.length > 1 ? clamped / (works.length - 1) : 0
-      scrollToRatio(ratio)
-    },
-    [scrollToRatio]
-  )
 
   const handleVernierClick = useCallback(
     (e: React.MouseEvent<HTMLDivElement>) => {
@@ -666,35 +680,18 @@ export function WorksSection() {
     >
       <div
         ref={pinStageRef}
-        className="relative flex w-full flex-col justify-center overflow-hidden pt-[60px] pb-[60px] lg:min-h-screen lg:pt-[72px] lg:pb-[32px]"
+        className="relative flex w-full flex-col justify-center overflow-hidden pt-[48px] pb-[52px] lg:min-h-screen lg:pt-[72px] lg:pb-[32px]"
       >
-        {/* Clean Editorial Header */}
-        <div className="mb-[20px] flex items-end justify-between gap-[16px] px-[24px] md:px-[48px] lg:mb-[24px] lg:px-[112px]">
-          <h2 className="leading-[1.06] text-[#141412]">
-            <span className="text-[32px] font-semibold tracking-[-0.03em] sm:text-[36px]">
-              {t.work.headingMain}
-            </span>{' '}
-            <span className="font-editorial text-[36px] font-normal tracking-[-0.01em] sm:text-[40px]">
-              {t.work.headingItalic}
-            </span>
-            <sup
-              className="ml-[8px] align-super text-[11px] font-normal tracking-[0.02em] tnum"
-              style={{ color: 'rgba(20, 20, 18, 0.42)' }}
-            >
-              {String(works.filter((w) => !w.comingSoon).length).padStart(2, '0')}
-            </sup>
-          </h2>
-        </div>
 
-        {/* Full-Canvas 3D Perspective Horizontal Exhibition Stage */}
+        {/* Horizontal Exhibition Stage: Crisp snap-scroll on mobile/tablet, 3D pinned rail on desktop */}
         <div
           ref={viewportRef}
           onScroll={handleMobileRailScroll}
-          className="relative w-full overflow-x-auto overflow-y-visible [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:overflow-hidden lg:[container-type:inline-size] lg:[perspective:2000px]"
+          className="relative w-full snap-x snap-mandatory scroll-px-[24px] overflow-x-auto overflow-y-visible overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:scroll-px-[48px] lg:snap-none lg:overflow-hidden lg:[container-type:inline-size] lg:[perspective:2000px]"
         >
           <div
             ref={trackRef}
-            className="flex w-max snap-x snap-mandatory items-stretch gap-[20px] px-[24px] py-[18px] will-change-transform md:px-[48px] lg:snap-none lg:gap-[40px] lg:px-[112px]"
+            className="flex w-max items-stretch gap-[14px] px-[24px] py-[8px] will-change-transform md:gap-[20px] md:px-[48px] lg:gap-[40px] lg:px-[112px] lg:py-[18px]"
           >
             {works.map((work, idx) => (
               <ModularWorkCard
@@ -710,7 +707,7 @@ export function WorksSection() {
         </div>
 
         {/* Bottom Precision Drafting Vernier Scale & Tactile Index Controls */}
-        <div className="mt-[18px] flex items-center justify-between gap-[20px] px-[24px] md:px-[48px] lg:mt-[22px] lg:px-[112px]">
+        <div className="mt-[14px] flex items-center justify-between gap-[16px] px-[24px] md:px-[48px] lg:mt-[22px] lg:gap-[20px] lg:px-[112px]">
           <div
             ref={vernierTrackRef}
             onClick={handleVernierClick}

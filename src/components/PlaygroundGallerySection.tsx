@@ -293,7 +293,7 @@ export function PlaygroundGallerySection() {
       <div className="mb-[26px] lg:mb-[34px]">
 
         {/* Controls Bar: Left category filter · Right Awwwards view switcher */}
-        <div className="mt-[22px] flex flex-wrap items-center justify-between gap-[12px]">
+        <div className="flex flex-wrap items-center justify-between gap-[12px]">
           {filterTabs.length > 1 ? (
             <div className="flex flex-wrap items-center gap-[4px]" role="tablist" aria-label="Filter playground items">
               {filterTabs.map((tab) => {
