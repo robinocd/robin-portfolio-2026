@@ -17,7 +17,7 @@ import { TelemetryStrip } from './components/TelemetryStrip'
 import { HeroSection } from './components/HeroSection'
 import { WorksSection } from './components/WorksSection'
 import { AboutSection } from './components/AboutSection'
-import { PlaygroundSection } from './components/PlaygroundSection'
+import { PlaygroundGallerySection } from './components/PlaygroundGallerySection'
 import { ContactSection } from './components/ContactSection'
 import { CustomCursor } from './components/CustomCursor'
 import { ConsoleBootIntro } from './components/ConsoleBootIntro'
@@ -215,7 +215,7 @@ export default function App() {
   }
 
   return (
-    <div id="top" className="min-h-screen bg-[#F5F3EC] text-[#141412]">
+    <div id="top" className="min-h-screen bg-[#FBFBF9] text-[#141412]">
       <CustomCursor />
       <ConsoleBootIntro />
 
@@ -231,7 +231,7 @@ export default function App() {
         <DraftingRulers panelRef={galleryRef} />
 
         <div className="flex min-h-[calc(100vh-20px)] flex-col overflow-visible">
-          {/* Precision Studio Topbar (64px, solid #F5F3EC, below 20px top ruler) */}
+          {/* Precision Studio Topbar (64px, solid #FBFBF9, below 20px top ruler) */}
           <TelemetryStrip
             activeTab={activeTab}
             onTabChange={handleTabChange}
@@ -246,7 +246,7 @@ export default function App() {
             <HeroSection />
             <WorksSection />
             <AboutSection />
-            <PlaygroundSection />
+            <PlaygroundGallerySection />
             <ContactSection />
           </main>
         </div>

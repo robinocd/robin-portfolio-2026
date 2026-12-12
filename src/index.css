@@ -23,12 +23,12 @@
 
 
   --color-signal: #e84133;
-  --color-paper: #f5f3ec;
-  --color-ruler: #efece4;
-  --color-stage: #ebe8df;
-  --color-well: #eae7de;
+  --color-paper: #fbfbf9;
+  --color-ruler: #f5f5f2;
+  --color-stage: #f2f2ef;
+  --color-well: #f1f1ee;
   --color-ink: #141412;
-  --color-bone: #faf8f2;
+  --color-bone: #fbfbf9;
   --color-rule: rgba(20, 20, 18, 0.1);
 
   --font-sans: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;

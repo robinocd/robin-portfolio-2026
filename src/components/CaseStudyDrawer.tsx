@@ -76,12 +76,12 @@ export function CaseStudyDrawer({ project, onClose, onSelectProject }: CaseStudy
       <div
         ref={panelRef}
         data-lenis-prevent
-        className="relative z-10 flex h-full w-full max-w-[736px] flex-col bg-[#F7F7F5] text-[#141412]"
+        className="relative z-10 flex h-full w-full max-w-[736px] flex-col bg-[#FBFBF9] text-[#141412]"
         style={{ boxShadow: '-16px 0 40px -12px rgba(20, 20, 18, 0.22)' }}
       >
         {/* Top Bar */}
         <div
-          className="flex h-[64px] shrink-0 items-center justify-between border-b bg-[#F7F7F5] px-6 sm:px-8"
+          className="flex h-[64px] shrink-0 items-center justify-between border-b bg-[#FBFBF9] px-6 sm:px-8"
           style={{ borderColor: 'rgba(20, 20, 18, 0.10)' }}
         >
           <div className="flex items-center gap-2 text-[13px] font-medium tracking-[-0.01em] tnum">
@@ -154,7 +154,7 @@ export function CaseStudyDrawer({ project, onClose, onSelectProject }: CaseStudy
           </div>
 
           {/* 16:10 Archival Visual Showcase Slot */}
-          <div className="mt-8 aspect-[16/10] w-full overflow-hidden rounded-[12px] bg-[#EBE8DF] shadow-[0_2px_10px_rgba(20,18,14,0.05)]">
+          <div className="mt-8 aspect-[16/10] w-full overflow-hidden rounded-[12px] bg-[#F2F2EF] shadow-[0_2px_10px_rgba(20,18,14,0.05)]">
             {project.coverImage ? (
               <img
                 src={project.coverImage}

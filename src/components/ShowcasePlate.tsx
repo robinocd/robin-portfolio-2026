@@ -24,7 +24,7 @@ function CornerCrosshair({ className }: { className: string }) {
 }
 
 /**
- * Mounted archival cardstock showcase plate (#EBE8DF) resting on the drafting paper grid.
+ * Mounted archival cardstock showcase plate (#F2F2EF) resting on the drafting paper grid.
  * ZERO hover borders: hovering lifts the paper plate physically, shifts title/index to #E84133,
  * and glides a magnetic #E84133 "Inspect ↗" cursor pill smoothly via gsap.quickTo.
  */
@@ -135,7 +135,7 @@ export function ShowcasePlate({ project, onOpen }: ShowcasePlateProps) {
           }
         }}
         aria-label={`Open ${project.title} case study`}
-        className="relative aspect-[16/10] w-full cursor-pointer overflow-hidden rounded-[12px] bg-[#EBE8DF] shadow-[0_2px_10px_rgba(20,18,14,0.05)] transition-[transform,box-shadow] duration-300 ease-out hover:-translate-y-[3px] hover:shadow-[0_14px_30px_-10px_rgba(20,18,14,0.12)]"
+        className="relative aspect-[16/10] w-full cursor-pointer overflow-hidden rounded-[12px] bg-[#F2F2EF] shadow-[0_2px_10px_rgba(20,18,14,0.05)] transition-[transform,box-shadow] duration-300 ease-out hover:-translate-y-[3px] hover:shadow-[0_14px_30px_-10px_rgba(20,18,14,0.12)]"
         style={{ willChange: 'transform' }}
       >
         {/* Tiny corner + registration hairlines */}

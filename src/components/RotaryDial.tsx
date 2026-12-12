@@ -167,14 +167,14 @@ export function RotaryDial({ value, onChange }: RotaryDialProps) {
         }
         className="relative size-[32px] shrink-0 rounded-full transition-transform duration-150 active:scale-[0.95]"
         style={{
-          background: 'radial-gradient(circle at 32% 28%, #FFFFFF 0%, #EFECE4 60%, #DDD9CE 100%)',
+          background: 'radial-gradient(circle at 32% 28%, #FFFFFF 0%, #F4F4F1 60%, #E4E4DF 100%)',
           boxShadow:
             '0 2px 5px rgba(20, 20, 18, 0.14), inset 0 1px 0.5px rgba(255, 255, 255, 0.92), inset 0 -1px 1.5px rgba(20, 20, 18, 0.08)',
         }}
       >
         <span
           className="pointer-events-none absolute inset-[4px] block rounded-full"
-          style={{ background: 'linear-gradient(145deg, #E8E4DA 0%, #FAF8F2 100%)' }}
+          style={{ background: 'linear-gradient(145deg, #EAEAE6 0%, #FBFBF9 100%)' }}
         />
         <span
           ref={rotorRef}

@@ -76,7 +76,7 @@ export function AboutDrawer({ open, onClose }: AboutDrawerProps) {
       <div
         ref={panelRef}
         data-lenis-prevent
-        className="relative z-10 flex h-full w-full max-w-[560px] flex-col bg-[#F7F7F5] text-[#141412]"
+        className="relative z-10 flex h-full w-full max-w-[560px] flex-col bg-[#FBFBF9] text-[#141412]"
         style={{ boxShadow: '-16px 0 40px -12px rgba(20, 20, 18, 0.22)' }}
       >
         <div
@@ -90,7 +90,7 @@ export function AboutDrawer({ open, onClose }: AboutDrawerProps) {
               playClick('tick')
               onClose()
             }}
-            className="inline-flex h-[32px] items-center rounded-[8px] bg-[#EAE7DE] px-3 text-[12px] font-medium tracking-[-0.01em] text-[#141412] transition-colors duration-200 hover:bg-[#E84133] hover:text-white"
+            className="inline-flex h-[32px] items-center rounded-[8px] bg-[#F1F1EE] px-3 text-[12px] font-medium tracking-[-0.01em] text-[#141412] transition-colors duration-200 hover:bg-[#E84133] hover:text-white"
           >
             Close
           </button>
@@ -146,7 +146,7 @@ export function AboutDrawer({ open, onClose }: AboutDrawerProps) {
               {['Web Applications', 'Design Systems', 'Landing Pages'].map((item) => (
                 <span
                   key={item}
-                  className="rounded-[8px] bg-[#EAE7DE] px-3 py-1 text-[13px] font-medium text-[#141412]/80"
+                  className="rounded-[8px] bg-[#F1F1EE] px-3 py-1 text-[13px] font-medium text-[#141412]/80"
                 >
                   {item}
                 </span>
@@ -166,7 +166,7 @@ export function AboutDrawer({ open, onClose }: AboutDrawerProps) {
               {['Figma', 'Design Tokens', 'Prototyping'].map((tool) => (
                 <span
                   key={tool}
-                  className="rounded-[8px] bg-[#EAE7DE] px-3 py-1 text-[13px] font-medium text-[#141412]/80"
+                  className="rounded-[8px] bg-[#F1F1EE] px-3 py-1 text-[13px] font-medium text-[#141412]/80"
                 >
                   {tool}
                 </span>
@@ -197,7 +197,7 @@ export function AboutDrawer({ open, onClose }: AboutDrawerProps) {
                 href={site.behance}
                 target="_blank"
                 rel="noreferrer"
-                className="rounded-[8px] bg-[#EAE7DE] px-4 py-2 text-[13px] font-medium text-[#141412] transition-colors duration-200 hover:bg-[#E84133] hover:text-white"
+                className="rounded-[8px] bg-[#F1F1EE] px-4 py-2 text-[13px] font-medium text-[#141412] transition-colors duration-200 hover:bg-[#E84133] hover:text-white"
               >
                 Behance ↗
               </a>
@@ -206,14 +206,14 @@ export function AboutDrawer({ open, onClose }: AboutDrawerProps) {
                 href={site.github}
                 target="_blank"
                 rel="noreferrer"
-                className="rounded-[8px] bg-[#EAE7DE] px-4 py-2 text-[13px] font-medium text-[#141412] transition-colors duration-200 hover:bg-[#E84133] hover:text-white"
+                className="rounded-[8px] bg-[#F1F1EE] px-4 py-2 text-[13px] font-medium text-[#141412] transition-colors duration-200 hover:bg-[#E84133] hover:text-white"
               >
                 GitHub ↗
               </a>
 
               <a
                 href={site.resume}
-                className="rounded-[8px] bg-[#EAE7DE] px-4 py-2 text-[13px] font-medium text-[#141412] transition-colors duration-200 hover:bg-[#E84133] hover:text-white"
+                className="rounded-[8px] bg-[#F1F1EE] px-4 py-2 text-[13px] font-medium text-[#141412] transition-colors duration-200 hover:bg-[#E84133] hover:text-white"
               >
                 Resume ↗
               </a>

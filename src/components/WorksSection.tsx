@@ -1,242 +1,141 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import gsap from 'gsap'
-import { Draggable } from 'gsap/Draggable'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import {
-  BEHANCE_PROFILE_URL,
   works,
   type EditorialArtworkPreset,
   type WorkItem,
 } from '../data/works'
-import {
-  playClick,
-  playPaperSlide,
-  startDragWhoosh,
-  stopDragWhoosh,
-  updateDragWhoosh,
-} from '../lib/sfx'
-import {
-  clampToLimits,
-  computeMobileDragLimits,
-  getDocumentClampDelta,
-  getNextDragZIndex,
-  type DragLimits,
-} from '../utils/dragZIndex'
-import {
-  beginPendingRedPanelDock,
-  commitPendingRedPanelDock,
-  dockToRedPanel,
-  getViewportClampDelta,
-  isElementOverRedPanel,
-  undockFromRedPanel,
-} from '../utils/redPanelDock'
-import { attachTouchCaptureGuard } from '../utils/touchDrag'
+import { scrollState } from '../lib/scroll'
 import { useLanguage } from '../context/LanguageContext'
 
-gsap.registerPlugin(Draggable, ScrollTrigger)
-
-interface FolderDeskPose {
-  x: number
-  y: number
-  rotation: number
-}
-
-/**
- * Curated art-directed "scattered desk" default resting offsets & micro-tilts
- * applied on desktop (>= 1024px) while keeping mobile/tablet neatly aligned.
- */
-const SCATTERED_DESK_POSES: FolderDeskPose[] = [
-  { x: -12, y: 8, rotation: -2.2 }, // 01 Calm Ledger
-  { x: 14, y: -14, rotation: 1.8 }, // 02 TarunSoft
-  { x: -6, y: 10, rotation: -1.6 }, // 03 Ryanair App Revamp
-  { x: 18, y: 12, rotation: -1.6 }, // 04 Dispensary
-  { x: -12, y: 14, rotation: 1.8 }, // 05 Coming soon
-]
-
-const FLAT_POSE: FolderDeskPose = { x: 0, y: 0, rotation: 0 }
-
-function getRestingPose(idx: number): FolderDeskPose {
-  if (typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches) {
-    return SCATTERED_DESK_POSES[idx] ?? FLAT_POSE
-  }
-  return FLAT_POSE
-}
+gsap.registerPlugin(ScrollTrigger)
 
 const imageExistsCache = new Map<string, boolean>()
 
-/**
- * Die-cut macOS / industrial folder front-flap contours.
- * - Left-tab for light frosted acrylic folders
- * - Right-tab for smoked obsidian dark glass folders
- */
-const LEFT_TAB_CLIP_PATH =
-  'M 0,0.112 C 0,0.05 0.03,0 0.068,0 L 0.41,0 C 0.478,0 0.498,0.135 0.566,0.135 L 0.932,0.135 C 0.97,0.135 1,0.185 1,0.247 L 1,0.888 C 1,0.95 0.97,1 0.932,1 L 0.068,1 C 0.03,1 0,0.95 0,0.888 Z'
+const PRESERVED_ACRONYMS = new Set(['UI', 'UX', 'B2B', '3D', 'WIP', 'SaaS', 'API'])
 
-const LEFT_TAB_RIM_PATH =
-  'M 0.4,11.2 C 0.4,5.2 3.2,0.5 6.8,0.5 L 41,0.5 C 47.8,0.5 49.8,13.5 56.6,13.5 L 93.2,13.5 C 96.8,13.5 99.6,18.5 99.6,24.7 L 99.6,88.8 C 99.6,94.8 96.8,99.5 93.2,99.5 L 6.8,99.5 C 3.2,99.5 0.4,94.8 0.4,88.8 Z'
+function formatSpecTag(tag: string): string {
+  if (/[^\x00-\x7F]/.test(tag)) return tag
+  return tag
+    .split(/\s+/)
+    .map((word) => {
+      const upper = word.toUpperCase()
+      if (PRESERVED_ACRONYMS.has(upper)) return upper
+      return upper.charAt(0) + upper.slice(1).toLowerCase()
+    })
+    .join(' ')
+}
 
-const RIGHT_TAB_CLIP_PATH =
-  'M 0,0.247 C 0,0.185 0.03,0.135 0.068,0.135 L 0.37,0.135 C 0.438,0.135 0.458,0 0.526,0 L 0.932,0 C 0.97,0 1,0.05 1,0.112 L 1,0.888 C 1,0.95 0.97,1 0.932,1 L 0.068,1 C 0.03,1 0,0.95 0,0.888 Z'
+/** 5-dot pixel-matrix chevron arrow matching tactile hardware controls */
+function DotMatrixArrow({ className = '' }: { className?: string }) {
+  return (
+    <svg
+      width="11"
+      height="11"
+      viewBox="0 0 11 11"
+      fill="currentColor"
+      aria-hidden="true"
+      className={className}
+    >
+      <rect x="2.2" y="1" width="2.1" height="2.1" rx="0.45" />
+      <rect x="4.6" y="3.1" width="2.1" height="2.1" rx="0.45" />
+      <rect x="7" y="4.5" width="2.1" height="2.1" rx="0.45" />
+      <rect x="4.6" y="5.9" width="2.1" height="2.1" rx="0.45" />
+      <rect x="2.2" y="8" width="2.1" height="2.1" rx="0.45" />
+    </svg>
+  )
+}
 
-const RIGHT_TAB_RIM_PATH =
-  'M 0.4,24.7 C 0.4,18.5 3.2,13.5 6.8,13.5 L 37,13.5 C 43.8,13.5 45.8,0.5 52.6,0.5 L 93.2,0.5 C 96.8,0.5 99.6,5.2 99.6,11.2 L 99.6,88.8 C 99.6,94.8 96.8,99.5 93.2,99.5 L 6.8,99.5 C 3.2,99.5 0.4,94.8 0.4,88.8 Z'
-
-/**
- * High-craft organic studio artwork fallback (monochrome + Signal Red #E84133 + deep slate).
- * Pure SVG radial/linear gradients with zero live SVG filters so 60fps stays locked while
- * producing rich, authentic color diffusion behind the frosted acrylic front pocket.
- */
-function FolderEditorialArtwork({
+/** Studio artwork fallback when a project preview image is unavailable (e.g., Coming Soon) */
+function WorkStudioArtwork({
   preset,
   uid,
+  isSoon,
 }: {
   preset: EditorialArtworkPreset
   uid: string
+  isSoon?: boolean
 }) {
   const palettes: Record<
     EditorialArtworkPreset,
-    {
-      base: string
-      orbA: [string, string]
-      orbB: [string, string]
-      orbC: [string, string]
-      ribbon: string
-      aPos: [string, string, string]
-      bPos: [string, string, string]
-      cPos: [string, string, string]
-    }
+    { base: string; orbA: string; orbB: string; orbC: string }
   > = {
-    'crimson-slate': {
-      base: '#17191E',
-      orbA: ['#E84133', 'rgba(232, 65, 51, 0)'],
-      orbB: ['#7A1912', 'rgba(122, 25, 18, 0)'],
-      orbC: ['#434B59', 'rgba(67, 75, 89, 0)'],
-      ribbon: 'rgba(250, 248, 242, 0.14)',
-      aPos: ['74%', '26%', '62%'],
-      bPos: ['28%', '62%', '68%'],
-      cPos: ['22%', '18%', '56%'],
-    },
-    'vermilion-mist': {
-      base: '#202226',
-      orbA: ['#F05644', 'rgba(240, 86, 68, 0)'],
-      orbB: ['#CFC8BC', 'rgba(207, 200, 188, 0)'],
-      orbC: ['#9A2319', 'rgba(154, 35, 25, 0)'],
-      ribbon: 'rgba(255, 255, 255, 0.16)',
-      aPos: ['32%', '24%', '58%'],
-      bPos: ['78%', '30%', '62%'],
-      cPos: ['58%', '74%', '66%'],
-    },
-    'obsidian-ember': {
-      base: '#111214',
-      orbA: ['#EB4637', 'rgba(235, 70, 55, 0)'],
-      orbB: ['#A61F15', 'rgba(166, 31, 21, 0)'],
-      orbC: ['#3A404B', 'rgba(58, 64, 75, 0)'],
-      ribbon: 'rgba(250, 248, 242, 0.12)',
-      aPos: ['28%', '28%', '64%'],
-      bPos: ['68%', '56%', '62%'],
-      cPos: ['82%', '18%', '54%'],
-    },
-    'graphite-coral': {
-      base: '#1C2026',
-      orbA: ['#E84133', 'rgba(232, 65, 51, 0)'],
-      orbB: ['#596272', 'rgba(89, 98, 114, 0)'],
-      orbC: ['#D9CFC2', 'rgba(217, 207, 194, 0)'],
-      ribbon: 'rgba(250, 248, 242, 0.15)',
-      aPos: ['68%', '36%', '60%'],
-      bPos: ['24%', '26%', '60%'],
-      cPos: ['42%', '76%', '58%'],
-    },
-    'noir-carmine': {
-      base: '#121316',
-      orbA: ['#E84133', 'rgba(232, 65, 51, 0)'],
-      orbB: ['#7E1811', 'rgba(126, 24, 17, 0)'],
-      orbC: ['#545B68', 'rgba(84, 91, 104, 0)'],
-      ribbon: 'rgba(250, 248, 242, 0.12)',
-      aPos: ['36%', '22%', '62%'],
-      bPos: ['20%', '64%', '66%'],
-      cPos: ['78%', '46%', '58%'],
-    },
-    'oxide-alabaster': {
-      base: '#1B1C1E',
-      orbA: ['#E6493A', 'rgba(230, 73, 58, 0)'],
-      orbB: ['#E2DBD0', 'rgba(226, 219, 208, 0)'],
-      orbC: ['#3D434F', 'rgba(61, 67, 79, 0)'],
-      ribbon: 'rgba(255, 255, 255, 0.16)',
-      aPos: ['76%', '28%', '60%'],
-      bPos: ['26%', '34%', '56%'],
-      cPos: ['52%', '78%', '64%'],
-    },
+    'crimson-slate': { base: '#151618', orbA: '#E84133', orbB: '#7A1912', orbC: '#343A45' },
+    'vermilion-mist': { base: '#1B1C1F', orbA: '#E84133', orbB: '#9A2319', orbC: '#C8C1B4' },
+    'obsidian-ember': { base: '#111214', orbA: '#E84133', orbB: '#8F1D14', orbC: '#2D323B' },
+    'graphite-coral': { base: '#16171A', orbA: '#E84133', orbB: '#6E1912', orbC: '#393E47' },
+    'noir-carmine': { base: '#121316', orbA: '#E84133', orbB: '#7E1811', orbC: '#444A54' },
+    'oxide-alabaster': { base: '#1A1B1D', orbA: '#E84133', orbB: '#8E231A', orbC: '#D6CFC3' },
   }
 
   const p = palettes[preset]
 
   return (
-    <svg
-      viewBox="0 0 400 280"
-      preserveAspectRatio="xMidYMid slice"
-      aria-hidden="true"
-      className="pointer-events-none block h-full w-full"
-    >
-      <defs>
-        <radialGradient id={`${uid}-a`} cx={p.aPos[0]} cy={p.aPos[1]} r={p.aPos[2]}>
-          <stop offset="0%" stopColor={p.orbA[0]} stopOpacity="0.96" />
-          <stop offset="55%" stopColor={p.orbA[0]} stopOpacity="0.42" />
-          <stop offset="100%" stopColor={p.orbA[1]} stopOpacity="0" />
-        </radialGradient>
-        <radialGradient id={`${uid}-b`} cx={p.bPos[0]} cy={p.bPos[1]} r={p.bPos[2]}>
-          <stop offset="0%" stopColor={p.orbB[0]} stopOpacity="0.9" />
-          <stop offset="58%" stopColor={p.orbB[0]} stopOpacity="0.34" />
-          <stop offset="100%" stopColor={p.orbB[1]} stopOpacity="0" />
-        </radialGradient>
-        <radialGradient id={`${uid}-c`} cx={p.cPos[0]} cy={p.cPos[1]} r={p.cPos[2]}>
-          <stop offset="0%" stopColor={p.orbC[0]} stopOpacity="0.88" />
-          <stop offset="60%" stopColor={p.orbC[0]} stopOpacity="0.32" />
-          <stop offset="100%" stopColor={p.orbC[1]} stopOpacity="0" />
-        </radialGradient>
-        <linearGradient id={`${uid}-sheen`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="rgba(255,255,255,0.16)" />
-          <stop offset="45%" stopColor="rgba(255,255,255,0)" />
-          <stop offset="100%" stopColor="rgba(0,0,0,0.28)" />
-        </linearGradient>
-      </defs>
+    <div className="relative h-full w-full overflow-hidden">
+      <svg
+        viewBox="0 0 640 420"
+        preserveAspectRatio="xMidYMid slice"
+        aria-hidden="true"
+        className="block h-full w-full"
+      >
+        <defs>
+          <radialGradient id={`${uid}-a`} cx="78%" cy="22%" r="65%">
+            <stop offset="0%" stopColor={p.orbA} stopOpacity="0.88" />
+            <stop offset="55%" stopColor={p.orbA} stopOpacity="0.28" />
+            <stop offset="100%" stopColor={p.orbA} stopOpacity="0" />
+          </radialGradient>
+          <radialGradient id={`${uid}-b`} cx="24%" cy="76%" r="62%">
+            <stop offset="0%" stopColor={p.orbB} stopOpacity="0.85" />
+            <stop offset="100%" stopColor={p.orbB} stopOpacity="0" />
+          </radialGradient>
+          <radialGradient id={`${uid}-c`} cx="30%" cy="25%" r="55%">
+            <stop offset="0%" stopColor={p.orbC} stopOpacity="0.55" />
+            <stop offset="100%" stopColor={p.orbC} stopOpacity="0" />
+          </radialGradient>
+          <pattern id={`${uid}-grid`} width="28" height="28" patternUnits="userSpaceOnUse">
+            <path
+              d="M 28 0 L 0 0 0 28"
+              fill="none"
+              stroke="rgba(250, 248, 242, 0.06)"
+              strokeWidth="1"
+            />
+          </pattern>
+        </defs>
+        <rect width="640" height="420" fill={p.base} />
+        <rect width="640" height="420" fill={`url(#${uid}-c)`} />
+        <rect width="640" height="420" fill={`url(#${uid}-b)`} />
+        <rect width="640" height="420" fill={`url(#${uid}-a)`} />
+        <rect width="640" height="420" fill={`url(#${uid}-grid)`} />
+      </svg>
 
-      <rect width="400" height="280" fill={p.base} />
-      <rect width="400" height="280" fill={`url(#${uid}-c)`} />
-      <rect width="400" height="280" fill={`url(#${uid}-b)`} />
-      <rect width="400" height="280" fill={`url(#${uid}-a)`} />
-
-      <path
-        d="M -20 170 C 80 72, 220 218, 420 92"
-        fill="none"
-        stroke={p.ribbon}
-        strokeWidth="36"
-        strokeLinecap="round"
-        opacity="0.42"
-      />
-      <path
-        d="M -10 112 C 130 22, 260 154, 415 58"
-        fill="none"
-        stroke={p.ribbon}
-        strokeWidth="1.2"
-        opacity="0.7"
-      />
-      <rect width="400" height="280" fill={`url(#${uid}-sheen)`} />
-    </svg>
+      {isSoon && (
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-[24px]">
+          <div className="flex flex-col items-center gap-[10px] rounded-[14px] border border-white/[0.12] bg-[#141412]/55 px-[22px] py-[16px] text-center backdrop-blur-md">
+            <span className="inline-flex items-center gap-[8px] font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#FAF8F2]/80">
+              <span className="h-[6px] w-[6px] rounded-full bg-[#E84133]" />
+              In Production
+            </span>
+            <span className="text-[13px] font-medium tracking-[-0.01em] text-[#FAF8F2]/58">
+              Preview arriving soon
+            </span>
+          </div>
+        </div>
+      )}
+    </div>
   )
 }
 
-/**
- * Renders real /works/*.jpg project cover full-bleed (object-cover object-top) if present;
- * falls back seamlessly to rich studio artwork if missing or on load error.
- */
-function FolderCoverMedia({ work, uid }: { work: WorkItem; uid: string }) {
-  const { t } = useLanguage()
-  const localized = work ? t.work.items[work.id] : undefined
-  const displayTitle = work?.comingSoon ? t.work.comingSoonTitle : (localized?.title ?? work?.title ?? '')
+/** Borderless full-bleed sharp preview image with automatic studio fallback */
+function WorkPreviewMedia({ work, uid }: { work: WorkItem; uid: string }) {
   const cached = imageExistsCache.get(work.previewImage)
-  const [hasRealImage, setHasRealImage] = useState<boolean>(cached ?? false)
+  const [hasRealImage, setHasRealImage] = useState<boolean>(cached ?? !work.comingSoon)
 
   useEffect(() => {
+    if (work.comingSoon) {
+      setHasRealImage(false)
+      return
+    }
     const known = imageExistsCache.get(work.previewImage)
     if (known !== undefined) {
       setHasRealImage(known)
@@ -257,680 +156,659 @@ function FolderCoverMedia({ work, uid }: { work: WorkItem; uid: string }) {
     return () => {
       alive = false
     }
-  }, [work.previewImage])
+  }, [work.previewImage, work.comingSoon])
 
   if (hasRealImage) {
     return (
       <img
         src={work.previewImage}
-        alt={displayTitle}
+        alt={work.title}
         loading="lazy"
         draggable={false}
         onError={() => {
           imageExistsCache.set(work.previewImage, false)
           setHasRealImage(false)
         }}
-        className="pointer-events-none block h-full w-full object-cover object-top select-none" style={{ transform: "translateZ(0)", filter: "blur(0.35px)" }}
+        className="block h-full w-full object-cover object-center transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform group-hover/media:scale-[1.035]"
       />
     )
   }
 
-  return <FolderEditorialArtwork preset={work.artworkPreset} uid={uid} />
+  return <WorkStudioArtwork preset={work.artworkPreset} uid={uid} isSoon={work.comingSoon} />
 }
 
 /**
- * Minimal 14x14 diagonal external-link arrow for active Behance case-study folders.
+ * Full-Stage Architectural Bento Work Card:
+ * - Spans the full inner content width on desktop (exact alignment with header & bottom controls).
+ * - Outer card is a non-clickable <article>; ONLY the left visual stage & bottom CTA bar open links.
+ * - Zero SFX; driven by scrub-synced 3D perspective depth, lens settle, and 3-tier module assembly.
  */
-function FolderExternalArrow() {
-  return (
-    <svg
-      width="14"
-      height="14"
-      viewBox="0 0 14 14"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      className="block"
-    >
-      <path d="M3.5 10.5L10.5 3.5" />
-      <path d="M5 3.5H10.5V9" />
-    </svg>
-  )
-}
-
-/**
- * Compact, jewel-like 3-Layer Frosted Glass / Smoked Obsidian Acrylic Folder.
- * Freely draggable on desktop via GSAP Draggable + smart click directly to Behance.
- */
-function GlassFolderCard({
+function ModularWorkCard({
   work,
+  isActive,
   cardRef,
-  isDesktopDraggableRef,
-  onHoverEnter,
-  gridClassName = '',
 }: {
-  gridClassName?: string
   work: WorkItem
-  cardRef: (el: HTMLDivElement | null) => void
-  isDesktopDraggableRef: React.MutableRefObject<boolean>
-  onHoverEnter: () => void
+  isActive: boolean
+  cardRef: (el: HTMLElement | null) => void
 }) {
-  const { t } = useLanguage()
+  const { lang, t } = useLanguage()
   const rawId = useId()
-  const safeId = rawId.replace(/[^a-zA-Z0-9_-]/g, '')
-  const clipId = `folder-clip-${work.id}-${safeId}`
-  const rimGradId = `folder-rim-${work.id}-${safeId}`
-  const artId = `folder-art-${work.id}-${safeId}`
+  const artUid = `work-art-${work.id}-${rawId.replace(/[^a-zA-Z0-9_-]/g, '')}`
 
-  const isDark = work.variant === 'dark'
+  const isJa = lang === 'ja'
   const isSoon = Boolean(work.comingSoon)
-  const localized = t.work.items[work.id]
-  const displayTitle = isSoon ? t.work.comingSoonTitle : (localized?.title ?? work.title)
-    const displayShortLabel = isSoon ? t.work.comingSoonSub : (localized?.shortLabel ?? work.shortLabel)
-  
-  
-  
-  
-  const Wrapper = (isSoon ? 'div' : 'a') as React.ElementType
-  const wrapperProps = isSoon
-    ? {
-        'aria-disabled': true,
-        'aria-label': 'Coming soon — upcoming project slot, 2026. Drag to move.',
-      }
-    : {
-        href: work.behanceUrl,
-        target: '_blank',
-        rel: 'noopener noreferrer',
-        onClick: (e: React.MouseEvent) => {
-          // On fine-pointer desktop where GSAP Draggable is active, pointer clicks (detail >= 1)
-          // are routed exclusively through Draggable's onClick so drags never trigger navigation.
-          // Keyboard Enter (detail === 0) and touch/coarse devices use native anchor navigation.
-          if (isDesktopDraggableRef.current && e.detail !== 0) {
-            e.preventDefault()
-            return
-          }
-          playClick('detent')
-        },
-        'aria-label': `${displayTitle} — ${displayShortLabel}, ${work.year}. Drag to move or open on Behance.`,
-      }
-  const clipPathD = isDark ? RIGHT_TAB_CLIP_PATH : LEFT_TAB_CLIP_PATH
-  const rimPathD = isDark ? RIGHT_TAB_RIM_PATH : LEFT_TAB_RIM_PATH
+  const localizedWork = t.work.items[work.id]
+
+  const rawTags = (isJa && work.ja?.tags) || work.tags
+  const formattedTags = rawTags.map(formatSpecTag)
+  const displayEyebrow = isSoon
+    ? isJa
+      ? '制作中'
+      : work.eyebrow
+    : (localizedWork?.title ?? work.eyebrow).toUpperCase()
+  const displayHeadline = (isJa && work.ja?.headline) || work.headline
+  const displayDescription = (isJa && work.ja?.description) || work.description
+  const displayMetricCaption = (isJa && work.ja?.metricCaption) || work.metricCaption
+  const displayCta = isSoon
+    ? isJa
+      ? work.ja?.ctaLabel || '公開準備中'
+      : work.ctaLabel
+    : (isJa && work.ja?.ctaLabel) || work.ctaLabel
+
+  const isExternalLive = work.behanceUrl?.includes('vercel.app')
+  const badgeText = isExternalLive ? (isJa ? 'ライブ ↗' : 'Live ↗') : 'Behance ↗'
 
   return (
-    /* Plain outer Draggable host (NO perspective, NO preserve-3d -> zero coordinate drift) */
-    <div
+    <article
       ref={cardRef}
-      data-glass-folder
-      className={`touch-draggable group relative w-full max-w-[240px] ${gridClassName} overflow-visible [@media(pointer:fine)]:cursor-grab [@media(pointer:fine)]:active:cursor-grabbing`}
-      style={{ willChange: 'transform', touchAction: 'none' }}
+      data-work-card
+      aria-label={`${work.title} — ${displayHeadline}`}
+      className="relative grid shrink-0 snap-start grid-cols-1 gap-[8px] rounded-[28px] p-[8px] will-change-transform w-[calc(100vw-48px)] sm:w-[calc(100vw-96px)] lg:h-[clamp(500px,64vh,620px)] lg:w-[calc(100cqw-224px)] lg:grid-cols-[1.68fr_1fr]"
+      style={{
+        transformStyle: 'preserve-3d',
+        background: 'linear-gradient(180deg, rgba(20, 20, 18, 0.055) 0%, rgba(20, 20, 18, 0.032) 100%)',
+        boxShadow: isActive
+          ? 'inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 36px 70px -40px rgba(20, 20, 18, 0.30)'
+          : 'inset 0 1px 0 rgba(255, 255, 255, 0.72), 0 18px 36px -30px rgba(20, 20, 18, 0.14)',
+      }}
     >
-      <Wrapper
-        {...wrapperProps}
-        draggable={false}
-        onPointerEnter={onHoverEnter}
-        className="relative block aspect-[1.26/1] w-full overflow-visible [perspective:1000px] focus-visible:outline-signal"
-      >
-      {/* Hidden zero-size SVG holding unique objectBoundingBox die-cut clipPath */}
-      <svg
-        width="0"
-        height="0"
-        aria-hidden="true"
-        className="pointer-events-none absolute"
-      >
-        <defs>
-          <clipPath id={clipId} clipPathUnits="objectBoundingBox">
-            <path d={clipPathD} />
-          </clipPath>
-        </defs>
-      </svg>
-
-      {/* LAYER 1: Physical Folder Backplate with Raised Tab & Studio Shadow */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-        {/* Subtle molded back tab ear */}
-        <div
-          className={`absolute top-[1%] h-[18%] w-[38%] rounded-t-[12px] ${
-            isDark ? 'right-[3%]' : 'left-[3%]'
-          }`}
-          style={{
-            background: isDark
-              ? 'linear-gradient(180deg, rgba(36, 36, 34, 0.96) 0%, rgba(22, 22, 20, 0.98) 100%)'
-              : 'linear-gradient(180deg, rgba(238, 235, 227, 0.94) 0%, rgba(226, 223, 214, 0.9) 100%)',
-            boxShadow: isDark
-              ? 'inset 0 1px 0 rgba(255, 255, 255, 0.14)'
-              : 'inset 0 1px 0 rgba(255, 255, 255, 0.82)',
-          }}
-        />
-
-        {/* Main backplate body casting realistic studio shadow (deepens smoothly when grabbed) */}
-        <div
-          className={`absolute inset-x-0 top-[7%] bottom-0 rounded-[24px] transition-shadow duration-300 ${
-            isDark
-              ? 'shadow-[0_26px_46px_-16px_rgba(10,10,10,0.38)] group-data-[dragging=true]:shadow-[0_36px_64px_-12px_rgba(10,10,10,0.54)]'
-              : 'shadow-[0_22px_40px_-18px_rgba(20,20,18,0.22)] group-data-[dragging=true]:shadow-[0_32px_56px_-14px_rgba(20,20,18,0.34)]'
-          }`}
-          style={{
-            background: isDark
-              ? 'linear-gradient(180deg, rgba(28, 28, 26, 0.96) 0%, rgba(14, 14, 13, 0.98) 100%)'
-              : 'linear-gradient(180deg, rgba(236, 233, 225, 0.92) 0%, rgba(224, 220, 210, 0.88) 100%)',
-            boxShadow: undefined,
-          }}
-        >
-          {/* Inner crisp backplate top edge sheen */}
+      {/* LEFT STAGE (~63%): Borderless Full-Height Visual Showcase */}
+      {isSoon ? (
+        <div className="relative h-[260px] min-w-0 overflow-hidden rounded-[20px] bg-[#EAE6DC] sm:h-[340px] lg:h-full">
           <div
-            className="absolute inset-0 rounded-[24px]"
-            style={{
-              boxShadow: isDark
-                ? 'inset 0 1px 0 rgba(255, 255, 255, 0.10)'
-                : 'inset 0 1px 0 rgba(255, 255, 255, 0.78)',
-            }}
-          />
+            data-work-media
+            className="absolute inset-y-0 -inset-x-[4%] will-change-transform"
+          >
+            <WorkPreviewMedia work={work} uid={artUid} />
+          </div>
         </div>
-      </div>
-
-      {/* LAYER 2: Tucked Inner Project Cover Sheets (Generous Upward Hover Peek) */}
-      <div className="pointer-events-none absolute inset-x-[6.5%] top-[6%] bottom-[6.5%] z-10 overflow-visible">
-        {/* Rear Secondary Archival Sheet */}
-        <div
-          aria-hidden="true"
-          className="absolute inset-x-[4%] top-0 bottom-[10%] -translate-y-[3px] rounded-[12px] transition-transform duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-[18px] group-hover:-rotate-[2deg]"
-          style={{
-            willChange: 'transform',
-            background: isDark
-              ? 'linear-gradient(180deg, #32312E 0%, #232220 100%)'
-              : 'linear-gradient(180deg, #FAF8F3 0%, #EFECE3 100%)',
-            boxShadow: isDark
-              ? '0 4px 12px -4px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14)'
-              : '0 4px 12px -4px rgba(20, 20, 18, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.92)',
-          }}
-        />
-
-        {/* Primary Project Cover Sheet */}
-        <div
-          className="absolute inset-0 top-[4.5%] overflow-hidden rounded-[16px] transition-transform duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-[26px]"
-          style={{
-            willChange: 'transform',
-            boxShadow: isDark
-              ? '0 10px 24px -10px rgba(0, 0, 0, 0.55)'
-              : '0 10px 24px -10px rgba(20, 20, 18, 0.28)',
-          }}
+      ) : (
+        <a
+          href={work.behanceUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Open ${work.title} (${badgeText})`}
+          className="group/media relative block h-[260px] min-w-0 cursor-pointer overflow-hidden rounded-[20px] bg-[#EAE6DC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E84133] sm:h-[340px] lg:h-full"
         >
-          <FolderCoverMedia work={work} uid={artId} />
-          {isSoon && (
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0"
-              style={{
-                background: isDark ? 'rgba(20, 20, 18, 0.58)' : 'rgba(245, 243, 236, 0.62)',
-              }}
-            />
-          )}
+          <div
+            data-work-media
+            className="absolute inset-y-0 -inset-x-[4%] will-change-transform"
+          >
+            <WorkPreviewMedia work={work} uid={artUid} />
+          </div>
+
+          {/* Gentle hover scrim + floating destination pill */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 rounded-[16px]"
-            style={{ boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.24)' }}
+            className="pointer-events-none absolute inset-0 bg-[#141412]/0 transition-colors duration-300 group-hover/media:bg-[#141412]/[0.05]"
           />
-        </div>
-      </div>
-
-      {/* LAYER 3: Die-Cut Translucent Frosted Front Pocket (Tips Forward -18deg in 3D on Hover) */}
-      <div
-        className="absolute inset-x-0 bottom-0 z-20 h-[76%] origin-bottom transition-transform duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:[transform:rotateX(-18deg)_translateY(2px)]"
-        style={{ willChange: 'transform' }}
-      >
-        {/* Clipped Frosted Acrylic Glass Body */}
-        <div
-          className="absolute inset-0"
-          style={{
-            clipPath: `url(#${clipId})`,
-            WebkitClipPath: `url(#${clipId})`,
-            backdropFilter: isDark
-              ? 'blur(24px) saturate(140%)'
-              : 'blur(22px) saturate(145%)',
-            WebkitBackdropFilter: isDark
-              ? 'blur(24px) saturate(140%)'
-              : 'blur(22px) saturate(145%)',
-            background: isDark
-              ? 'linear-gradient(165deg, rgba(28, 28, 26, 0.68) 0%, rgba(14, 14, 13, 0.84) 65%, rgba(10, 10, 10, 0.92) 100%)'
-              : 'linear-gradient(165deg, rgba(255, 255, 255, 0.62) 0%, rgba(248, 246, 240, 0.48) 52%, rgba(255, 255, 255, 0.78) 100%)',
-          }}
-        >
-          {/* Inner specular studio frost sheen */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0"
-            style={{
-              background: isDark
-                ? 'radial-gradient(110% 72% at 82% 0%, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0) 58%)'
-                : 'radial-gradient(120% 70% at 22% 0%, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0) 60%)',
-            }}
-          />
-        </div>
+            className="pointer-events-none absolute top-[16px] left-[16px] translate-y-[4px] rounded-full bg-[#141412]/82 px-[12px] py-[5.5px] font-mono text-[10.5px] font-medium tracking-[0.02em] text-[#FAF8F2] opacity-0 backdrop-blur-md transition-all duration-250 group-hover/media:translate-y-0 group-hover/media:opacity-100"
+          >
+            {badgeText}
+          </div>
+        </a>
+      )}
 
-        {/* Razor-Sharp Specular Molded Glass Rim Highlight Overlay */}
-        <svg
-          viewBox="0 0 100 100"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 h-full w-full"
+      {/* RIGHT COLUMN (~37%): 3-Tier Staggered Architectural Modules */}
+      <div className="flex min-w-0 flex-col gap-[8px]">
+        {/* MODULE 0: Swiss Editorial Spec Sheet */}
+        <div
+          data-work-mod="0"
+          className="flex flex-1 flex-col justify-between rounded-[20px] border border-[#141412]/[0.075] bg-[#FFFFFF] p-[24px] will-change-transform xl:p-[32px]"
+          style={{
+            boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.95)',
+          }}
         >
-          <defs>
-            <linearGradient id={rimGradId} x1="0" y1="0" x2="0" y2="1">
-              {isDark ? (
-                <>
-                  <stop offset="0%" stopColor="rgba(255, 255, 255, 0.28)" />
-                  <stop offset="42%" stopColor="rgba(255, 255, 255, 0.13)" />
-                  <stop offset="100%" stopColor="rgba(255, 255, 255, 0.06)" />
-                </>
-              ) : (
-                <>
-                  <stop offset="0%" stopColor="rgba(255, 255, 255, 0.88)" />
-                  <stop offset="44%" stopColor="rgba(255, 255, 255, 0.44)" />
-                  <stop offset="100%" stopColor="rgba(255, 255, 255, 0.18)" />
-                </>
+          <div>
+            {/* Project Eyebrow & Year Header */}
+            <div className="flex items-center justify-between gap-[12px] border-b border-[#141412]/[0.075] pb-[15px]">
+              <div className="flex items-center gap-[9px]">
+                <span
+                  aria-hidden="true"
+                  className={`h-[6px] w-[6px] shrink-0 rounded-[1.5px] transition-colors duration-300 ${
+                    isSoon
+                      ? 'bg-[#141412]/25'
+                      : isActive
+                        ? 'bg-[#E84133]'
+                        : 'bg-[#141412]/35'
+                  }`}
+                />
+                <span className="font-mono text-[11px] font-medium uppercase tracking-[0.09em] text-[#141412]/82">
+                  {displayEyebrow}
+                </span>
+              </div>
+
+              {work.year && (
+                <span className="shrink-0 font-mono text-[11px] tracking-[0.04em] text-[#141412]/40 tnum">
+                  {work.year}
+                </span>
               )}
-            </linearGradient>
-          </defs>
-          <path
-            d={rimPathD}
-            fill="none"
-            stroke={`url(#${rimGradId})`}
-            strokeWidth="1.2"
-            vectorEffect="non-scaling-stroke"
+            </div>
+
+            {/* Editorial Copy Block (micro-reveals into focus) */}
+            <div data-work-copy className="will-change-transform">
+              <h3 className="mt-[22px] text-[22px] font-semibold leading-[1.18] tracking-[-0.03em] text-[#141412] xl:text-[26px]">
+                {displayHeadline}
+              </h3>
+
+              <p className="mt-[14px] text-[13.5px] leading-[1.64] tracking-[-0.005em] text-[#141412]/62 xl:text-[14px]">
+                {displayDescription}
+              </p>
+            </div>
+          </div>
+
+          {/* Native Swiss Spec Ledger (replaces generic tag pills) */}
+          <div className="mt-[22px] grid grid-cols-[1fr_auto] items-end gap-[16px] border-t border-[#141412]/[0.075] pt-[16px]">
+            <div className="min-w-0">
+              <div className="font-mono text-[9px] uppercase tracking-[0.11em] text-[#141412]/38">
+                {isJa ? '領域' : 'Scope'}
+              </div>
+              <div className="mt-[5px] flex flex-wrap items-center gap-x-[7px] gap-y-[2px] text-[12px] font-medium tracking-[-0.01em] text-[#141412]/76">
+                {formattedTags.map((tag, i) => (
+                  <span key={tag} className="inline-flex items-center gap-[7px]">
+                    {i > 0 && (
+                      <span aria-hidden="true" className="text-[#E84133]/75">
+                        ·
+                      </span>
+                    )}
+                    <span>{tag}</span>
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <div className="text-right">
+              <div className="font-mono text-[9px] uppercase tracking-[0.11em] text-[#141412]/38">
+                {isJa ? '担当' : 'Role'}
+              </div>
+              <div className="mt-[5px] whitespace-nowrap text-[12px] font-medium tracking-[-0.01em] text-[#141412]/76">
+                {isJa ? 'UI / 設計' : 'UI Design'}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* MODULE 1: Architectural Metric Readout with Vertical Hairline */}
+        <div
+          data-work-mod="1"
+          className="flex items-center gap-[18px] rounded-[20px] border border-[#141412]/[0.075] bg-[#FFFFFF] px-[24px] py-[18px] will-change-transform xl:gap-[22px] xl:px-[32px] xl:py-[20px]"
+          style={{
+            boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.95)',
+          }}
+        >
+          <span
+            className={`shrink-0 text-[34px] font-light leading-none tracking-[-0.045em] transition-colors duration-300 tnum xl:text-[40px] ${
+              isSoon
+                ? 'text-[#141412]/40'
+                : isActive
+                  ? 'text-[#141412]'
+                  : 'text-[#141412]/72'
+            }`}
+          >
+            {work.metricValue}
+          </span>
+
+          <span
+            aria-hidden="true"
+            className="h-[32px] w-[1px] shrink-0 bg-[#141412]/[0.10]"
           />
-        </svg>
 
-        {/* Clean Minimal Front Flap Typography (NO index numbers) & Tactile Squircle Badge */}
-        {isDark ? (
-          <>
-            {/* Smoked Dark Folder: Title + subtitle cleanly inside raised right tab shoulder */}
-            <div className="pointer-events-none absolute top-[12px] right-[16px] max-w-[56%] text-right">
-              <div
-                className="truncate text-[14px] font-semibold leading-[1.15] tracking-[-0.02em]"
-                style={{ color: isSoon ? 'rgba(250, 248, 242, 0.72)' : '#FAF8F2' }}
-              >
-                {displayTitle}
-              </div>
-              <div
-                className="mt-[4px] truncate text-[10px] font-normal leading-[1.2] tracking-[-0.005em]"
-                style={{ color: 'rgba(250, 248, 242, 0.54)' }}
-              >
-                {displayShortLabel} · {work.year}
-              </div>
-            </div>
+          <p className="text-[12px] leading-[1.48] tracking-[-0.01em] text-[#141412]/66 xl:text-[12.5px]">
+            {displayMetricCaption}
+          </p>
+        </div>
 
-            {/* Subtle Smoked-Glass Squircle Brand Mark Badge bottom-right */}
-            <FolderExternalArrow />
-          </>
+        {/* MODULE 2: Dedicated Tactile Directional-Fill CTA Key */}
+        {isSoon ? (
+          <div
+            data-work-mod="2"
+            aria-disabled="true"
+            className="flex items-center justify-between rounded-[20px] border border-[#141412]/[0.06] bg-[#F2F1EC] px-[24px] py-[16px] text-[13.5px] font-medium tracking-[-0.01em] text-[#141412]/40 will-change-transform xl:px-[32px] xl:py-[18px]"
+          >
+            <span className="whitespace-nowrap">{displayCta}</span>
+            <span className="inline-flex h-[30px] w-[30px] items-center justify-center rounded-[9px] bg-[#141412]/[0.04]">
+              <DotMatrixArrow className="opacity-40" />
+            </span>
+          </div>
         ) : (
-          <>
-            {/* Light Frosted Folder: Clean title + subtitle bottom-left */}
-            <div
-              className={`pointer-events-none absolute bottom-[16px] left-[16px] ${
-                'right-[16px]'
-              }`}
-            >
-              <div
-                className="truncate text-[15px] font-semibold leading-[1.16] tracking-[-0.02em]"
-                style={{ color: isSoon ? 'rgba(20, 20, 18, 0.58)' : '#141412' }}
-              >
-                {displayTitle}
-              </div>
-              <div
-                className="mt-[4px] truncate text-[10.5px] font-normal leading-[1.25] tracking-[-0.005em]"
-                style={{ color: 'rgba(20, 20, 18, 0.52)' }}
-              >
-                {displayShortLabel} · {work.year}
-              </div>
-            </div>
+          <a
+            data-work-mod="2"
+            href={work.behanceUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group/cta relative flex cursor-pointer items-center justify-between overflow-hidden rounded-[20px] border border-[#141412]/[0.09] bg-[#FFFFFF] px-[24px] py-[16px] text-[13.5px] font-medium tracking-[-0.01em] text-[#141412] transition-colors duration-300 hover:border-[#141412] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E84133] will-change-transform xl:px-[32px] xl:py-[18px]"
+          >
+            {/* Directional Obsidian Fill Sweep on Hover */}
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 -translate-x-full bg-[#141412] transition-transform duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/cta:translate-x-0"
+            />
 
-            {/* Matte Obsidian Squircle Brand Mark Badge bottom-right */}
-            <FolderExternalArrow />
-          </>
+            <span className="relative z-10 whitespace-nowrap transition-colors duration-300 group-hover/cta:text-[#FAF8F2]">
+              {displayCta}
+            </span>
+
+            <span className="relative z-10 inline-flex h-[30px] w-[30px] items-center justify-center rounded-[9px] bg-[#F4F2EC] transition-colors duration-300 group-hover/cta:bg-white/[0.12]">
+              <DotMatrixArrow className="text-[#141412]/65 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/cta:translate-x-[2px] group-hover/cta:text-[#E84133]" />
+            </span>
+          </a>
         )}
       </div>
-      </Wrapper>
-    </div>
+    </article>
   )
 }
 
+const VERNIER_TICKS = 41
+
 /**
- * Tactile Frosted Glass / Translucent Acrylic Physical Folders (`id="work"`)
- * resting directly on warm cotton drafting paper — freely draggable anywhere across
- * the document with 1:1 cursor tracking, velocity-reactive whoosh SFX, and persistent Reset.
+ * Selected Work Section (`id="work"`)
+ * Desktop: Full-stage scroll-pinned horizontal exhibition with scrub-locked 3D depth arc,
+ * camera-lens focus settle, 3-tier staggered module assembly, and interactive drafting vernier scale.
+ * Zero SFX. Mobile/Tablet: Smooth native horizontal snap carousel.
  */
 export function WorksSection() {
   const { t } = useLanguage()
   const sectionRef = useRef<HTMLElement>(null)
-  const worksHeadingRef = useRef<HTMLDivElement>(null)
-  const cardRefs = useRef<(HTMLDivElement | null)[]>([])
-  const draggablesRef = useRef<(Draggable | null)[]>([])
-  const isDesktopDraggableRef = useRef(false)
-  const lastSlideSfxRef = useRef(0)
+  const pinStageRef = useRef<HTMLDivElement>(null)
+  const viewportRef = useRef<HTMLDivElement>(null)
+  const trackRef = useRef<HTMLDivElement>(null)
+  const needleRef = useRef<HTMLDivElement>(null)
+  const vernierTrackRef = useRef<HTMLDivElement>(null)
+  const cardRefs = useRef<(HTMLElement | null)[]>([])
+  const scrollTriggerRef = useRef<ScrollTrigger | null>(null)
+  const lastIndexRef = useRef(0)
 
-  const [hasMoved, setHasMoved] = useState(false)
-  const hasMovedRef = useRef(false)
+  const [activeIndex, setActiveIndex] = useState(0)
 
-  // Mount-only effect so setHasMoved(true) NEVER destroys or recreates active Draggables
-  useEffect(() => {
-    const sectionEl = sectionRef.current
-    if (!sectionEl) return
+  /**
+   * Drives every card's 3D perspective arc, lens-settle parallax, and 3-tier right-column
+   * module assembly from a single smooth scrubbed progress value (0..1).
+   */
+  const syncExhibitionChoreography = useCallback((smoothProgress: number) => {
+    const totalSteps = Math.max(1, works.length - 1)
+    const floatIdx = smoothProgress * totalSteps
 
-    const canDrag = typeof window !== 'undefined'
-    isDesktopDraggableRef.current = canDrag
-    const cleanups: (() => void)[] = []
+    // Frame-locked vernier needle glide
+    if (needleRef.current) {
+      needleRef.current.style.left = `${smoothProgress * 100}%`
+    }
 
-    const ctx = gsap.context(() => {
-      // Apply curated "scattered desk" resting pose on desktop (>= 1024px) and reveal smoothly
-      works.forEach((_, idx) => {
-        const el = cardRefs.current[idx]
-        if (!el) return
-        const rest = getRestingPose(idx)
-        el.style.zIndex = String(10 + idx)
+    const nextIndex = Math.min(
+      works.length - 1,
+      Math.max(0, Math.round(floatIdx))
+    )
+    if (nextIndex !== lastIndexRef.current) {
+      lastIndexRef.current = nextIndex
+      setActiveIndex(nextIndex)
+    }
 
-        gsap.set(el, {
-          x: rest.x,
-          y: rest.y,
-          rotation: rest.rotation,
+    cardRefs.current.forEach((cardEl, idx) => {
+      if (!cardEl) return
+
+      const signedDist = idx - floatIdx
+      const d = gsap.utils.clamp(-1.15, 1.15, signedDist)
+      const absD = Math.abs(d)
+      const focus = Math.max(0, 1 - absD)
+      // Smooth bell curve for graceful deceleration into center lock
+      const easedFocus = focus * focus * (3 - 2 * focus)
+
+      // 1. Sculpted 3D perspective depth arc
+      gsap.set(cardEl, {
+        scale: 0.905 + 0.095 * easedFocus,
+        rotateY: -d * 6.5,
+        y: (1 - easedFocus) * 28,
+        opacity: 0.46 + 0.54 * easedFocus,
+        force3D: true,
+      })
+
+      // 2. Camera lens focus settle + horizontal aperture parallax on media
+      const mediaEl = cardEl.querySelector<HTMLElement>('[data-work-media]')
+      if (mediaEl) {
+        gsap.set(mediaEl, {
+          xPercent: -d * 5.2,
+          scale: 1 + absD * 0.09,
           force3D: true,
         })
+      }
 
-        gsap.fromTo(
-          el,
-          { y: rest.y + 20, opacity: 0 },
-          {
-            y: rest.y,
-            opacity: 1,
-            duration: 0.65,
-            delay: idx * 0.06,
-            ease: 'power3.out',
-            force3D: true,
-            scrollTrigger: {
-              trigger: sectionEl,
-              start: 'top 84%',
-              once: true,
-            },
-            onComplete: () => {
-              draggablesRef.current[idx]?.update()
-            },
-          }
-        )
-      })
+      // 3. 3-tier staggered horizontal module assembly (locks flush at center stage)
+      const mod0 = cardEl.querySelector<HTMLElement>('[data-work-mod="0"]')
+      const mod1 = cardEl.querySelector<HTMLElement>('[data-work-mod="1"]')
+      const mod2 = cardEl.querySelector<HTMLElement>('[data-work-mod="2"]')
 
-      if (!canDrag) return
+      if (mod0) gsap.set(mod0, { x: d * 24, force3D: true })
+      if (mod1) gsap.set(mod1, { x: d * 48, force3D: true })
+      if (mod2) gsap.set(mod2, { x: d * 72, force3D: true })
 
-      draggablesRef.current = works.map((work, idx) => {
-        const el = cardRefs.current[idx]
-        if (!el) return null
-
-        let pressStartX = 0
-        let pressStartY = 0
-        let lastX = 0
-        let lastY = 0
-        let mobileLimits: DragLimits | null = null
-
-        cleanups.push(attachTouchCaptureGuard(el))
-
-        const [instance] = Draggable.create(el, {
-          type: 'x,y',
-          autoScroll: 0,
-          minimumMovement: 5,
-          dragClickables: true,
-          zIndexBoost: false,
-          onPressInit() {
-            undockFromRedPanel(el)
-          },
-          onPress() {
-            el.style.zIndex = String(getNextDragZIndex())
-            el.dataset.dragging = 'true'
-            pressStartX = this.x
-            pressStartY = this.y
-            lastX = this.x
-            lastY = this.y
-            mobileLimits = computeMobileDragLimits(el, sectionEl, this.x, this.y)
-            startDragWhoosh()
-            gsap.to(el, {
-              scale: 1.03,
-              duration: 0.18,
-              ease: 'power2.out',
-              force3D: true,
-              overwrite: 'auto',
-            })
-          },
-          onDrag() {
-            const { x: nx, y: ny, clamped } = clampToLimits(this.x, this.y, mobileLimits)
-            if (clamped) {
-              gsap.set(el, { x: nx, y: ny, force3D: true })
-            }
-            const dx = nx - lastX
-            const dy = ny - lastY
-            lastX = nx
-            lastY = ny
-            updateDragWhoosh(Math.hypot(dx, dy))
-
-            if (
-              !hasMovedRef.current &&
-              Math.hypot(nx - pressStartX, ny - pressStartY) > 4
-            ) {
-              hasMovedRef.current = true
-              setHasMoved(true)
-            }
-          },
-          onRelease() {
-            delete el.dataset.dragging
-            stopDragWhoosh(true)
-
-            if (mobileLimits) {
-              const curX = Number(gsap.getProperty(el, 'x')) || 0
-              const curY = Number(gsap.getProperty(el, 'y')) || 0
-              const { x: finalX, y: finalY } = clampToLimits(curX, curY, mobileLimits)
-              mobileLimits = null
-              undockFromRedPanel(el)
-              gsap.to(el, {
-                x: finalX,
-                y: finalY,
-                scale: 1,
-                duration: 0.25,
-                ease: 'power3.out',
-                force3D: true,
-                overwrite: 'auto',
-                onComplete: () => {
-                  instance.update()
-                },
-              })
-              return
-            }
-
-            const overRedPanel = isElementOverRedPanel(el)
-            // Docked on fixed red panel -> gentle viewport clamp; main canvas -> full-document clamp
-            const { dx, dy } = overRedPanel
-              ? getViewportClampDelta(el)
-              : getDocumentClampDelta(el)
-
-            if (dx !== 0 || dy !== 0) {
-              const dockToken = overRedPanel ? beginPendingRedPanelDock(el) : 0
-              if (!overRedPanel) undockFromRedPanel(el)
-              const curX = Number(gsap.getProperty(el, 'x')) || 0
-              const curY = Number(gsap.getProperty(el, 'y')) || 0
-              gsap.to(el, {
-                x: curX + dx,
-                y: curY + dy,
-                scale: 1,
-                duration: 0.25,
-                ease: 'power2.out',
-                force3D: true,
-                overwrite: 'auto',
-                onComplete: () => {
-                  instance.update()
-                  if (overRedPanel) {
-                    commitPendingRedPanelDock(el, dockToken)
-                  }
-                },
-              })
-            } else {
-              if (overRedPanel) {
-                dockToRedPanel(el)
-              } else {
-                undockFromRedPanel(el)
-              }
-              gsap.to(el, {
-                scale: 1,
-                duration: 0.3,
-                ease: 'power3.out',
-                force3D: true,
-                overwrite: 'auto',
-              })
-            }
-          },
-          onClick() {
-            if (work.comingSoon || !work.behanceUrl) return
-            playClick('detent')
-            // window.open with `noopener` always returns null, so never use its result to fall back
-            // to same-tab navigation. A transient noopener anchor opens a new tab and never touches
-            // window.location.
-            const link = document.createElement('a')
-            link.href = work.behanceUrl
-            link.target = '_blank'
-            link.rel = 'noopener noreferrer'
-            link.style.display = 'none'
-            document.body.appendChild(link)
-            link.click()
-            link.remove()
-          },
-        })
-
-        return instance
-      })
-    }, sectionRef)
-
-    const onResize = () => {
-      if (!hasMovedRef.current) {
-        works.forEach((_, idx) => {
-          const el = cardRefs.current[idx]
-          if (!el) return
-          const rest = getRestingPose(idx)
-          gsap.set(el, { x: rest.x, y: rest.y, rotation: rest.rotation, force3D: true })
+      // 4. Editorial copy micro-lift into crisp focus
+      const copyEl = cardEl.querySelector<HTMLElement>('[data-work-copy]')
+      if (copyEl) {
+        gsap.set(copyEl, {
+          y: (1 - easedFocus) * 14,
+          opacity: 0.38 + 0.62 * easedFocus,
+          force3D: true,
         })
       }
-      draggablesRef.current.forEach((d) => d?.update())
-    }
-    window.addEventListener('resize', onResize, { passive: true })
+    })
+  }, [])
+
+  useEffect(() => {
+    const sectionEl = sectionRef.current
+    const pinStageEl = pinStageRef.current
+    const viewportEl = viewportRef.current
+    const trackEl = trackRef.current
+    if (!sectionEl || !pinStageEl || !viewportEl || !trackEl) return
+
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    const mm = gsap.matchMedia()
+
+    mm.add('(min-width: 1024px)', () => {
+      if (prefersReducedMotion) return
+
+      // Set crisp initial choreography before user starts scrolling
+      syncExhibitionChoreography(0)
+
+      const getDistance = () =>
+        Math.max(0, trackEl.scrollWidth - viewportEl.clientWidth)
+
+      const horizontalTween = gsap.to(trackEl, {
+        x: () => -getDistance(),
+        ease: 'none',
+        force3D: true,
+        onUpdate: function () {
+          // Use the scrubbed tween's own smooth progress — eliminates wheel-tick stutter
+          syncExhibitionChoreography(this.progress())
+        },
+        scrollTrigger: {
+          trigger: pinStageEl,
+          start: 'top top',
+          end: () => `+=${Math.max(1100, Math.round(getDistance() * 1.32))}`,
+          pin: true,
+          scrub: 1.35,
+          anticipatePin: 1,
+          invalidateOnRefresh: true,
+          onRefresh: (self) => {
+            scrollTriggerRef.current = self
+            syncExhibitionChoreography(self.progress)
+          },
+          onUpdate: (self) => {
+            scrollTriggerRef.current = self
+            const pinSpan = Math.max(0, self.end - self.start)
+            document.documentElement.style.setProperty(
+              '--work-pin-offset',
+              `${Math.round(pinSpan * self.progress)}px`
+            )
+          },
+        },
+      })
+
+      scrollTriggerRef.current = horizontalTween.scrollTrigger ?? null
+
+      return () => {
+        scrollTriggerRef.current = null
+        document.documentElement.style.removeProperty('--work-pin-offset')
+        gsap.set(trackEl, { clearProps: 'x' })
+        cardRefs.current.forEach((el) => {
+          if (!el) return
+          gsap.set(el, { clearProps: 'scale,rotateY,y,opacity' })
+          el.querySelectorAll<HTMLElement>(
+            '[data-work-media],[data-work-mod],[data-work-copy]'
+          ).forEach((child) => {
+            gsap.set(child, { clearProps: 'x,xPercent,y,scale,opacity' })
+          })
+        })
+      }
+    })
+
+    const refreshTimer = window.setTimeout(() => {
+      ScrollTrigger.refresh()
+    }, 350)
 
     return () => {
-      window.removeEventListener('resize', onResize)
-      cleanups.forEach((fn) => fn())
-      cardRefs.current.forEach((el) => undockFromRedPanel(el))
-      stopDragWhoosh(false)
-      draggablesRef.current.forEach((d) => d?.kill())
-      draggablesRef.current = []
-      isDesktopDraggableRef.current = false
-      ctx.revert()
+      window.clearTimeout(refreshTimer)
+      mm.revert()
+    }
+  }, [syncExhibitionChoreography])
+
+  // Sync vernier needle & active index on mobile/tablet native horizontal swipe
+  const handleMobileRailScroll = useCallback(() => {
+    if (typeof window !== 'undefined' && window.innerWidth >= 1024) return
+    const viewportEl = viewportRef.current
+    if (!viewportEl) return
+    const maxScroll = Math.max(1, viewportEl.scrollWidth - viewportEl.clientWidth)
+    const ratio = Math.min(1, Math.max(0, viewportEl.scrollLeft / maxScroll))
+    const idx = Math.min(works.length - 1, Math.max(0, Math.round(ratio * (works.length - 1))))
+    if (idx !== lastIndexRef.current) {
+      lastIndexRef.current = idx
+      setActiveIndex(idx)
+    }
+    if (needleRef.current) {
+      needleRef.current.style.left = `${ratio * 100}%`
     }
   }, [])
 
-  const handleFolderHover = () => {
-    const now = performance.now()
-    if (now - lastSlideSfxRef.current > 100) {
-      lastSlideSfxRef.current = now
-      playPaperSlide()
+  const scrollToRatio = useCallback((ratio: number) => {
+    const clampedRatio = Math.min(1, Math.max(0, ratio))
+    const st = scrollTriggerRef.current
+    if (typeof window !== 'undefined' && window.innerWidth >= 1024 && st) {
+      const targetY = st.start + (st.end - st.start) * clampedRatio
+      if (scrollState.lenis && typeof scrollState.lenis.scrollTo === 'function') {
+        scrollState.lenis.scrollTo(targetY, { duration: 1.15 })
+      } else {
+        window.scrollTo({ top: targetY, behavior: 'smooth' })
+      }
+      return
     }
-  }
 
-  const handleResetFolders = () => {
-    playClick('detent')
-    hasMovedRef.current = false
-    setHasMoved(false)
-
-    cardRefs.current.forEach((el, idx) => {
-      if (!el) return
-      undockFromRedPanel(el)
-      const rest = getRestingPose(idx)
-      el.style.zIndex = String(10 + idx)
-      gsap.to(el, {
-        x: rest.x,
-        y: rest.y,
-        rotation: rest.rotation,
-        scale: 1,
-        duration: 0.55,
-        ease: 'power3.out',
-        force3D: true,
-        overwrite: 'auto',
-        onComplete: () => {
-          draggablesRef.current[idx]?.update()
-        },
+    const viewportEl = viewportRef.current
+    if (viewportEl) {
+      const maxScroll = Math.max(0, viewportEl.scrollWidth - viewportEl.clientWidth)
+      viewportEl.scrollTo({
+        left: maxScroll * clampedRatio,
+        behavior: 'smooth',
       })
-    })
-  }
+    }
+  }, [])
+
+  const scrollToCardIndex = useCallback(
+    (targetIdx: number) => {
+      const clamped = Math.min(works.length - 1, Math.max(0, targetIdx))
+      const ratio = works.length > 1 ? clamped / (works.length - 1) : 0
+      scrollToRatio(ratio)
+    },
+    [scrollToRatio]
+  )
+
+  const handleVernierClick = useCallback(
+    (e: React.MouseEvent<HTMLDivElement>) => {
+      const el = vernierTrackRef.current
+      if (!el) return
+      const rect = el.getBoundingClientRect()
+      const clickRatio = (e.clientX - rect.left) / Math.max(1, rect.width)
+      const nearestIdx = Math.round(clickRatio * (works.length - 1))
+      scrollToCardIndex(nearestIdx)
+    },
+    [scrollToCardIndex]
+  )
 
   return (
     <section
       ref={sectionRef}
       id="work"
       aria-label="Selected work"
-      className="relative w-full overflow-visible pt-[64px] pb-[80px] lg:pt-[96px] lg:pb-[128px]"
+      className="relative -mx-[24px] overflow-visible md:-mx-[48px] lg:-mx-[112px]"
     >
-      {/* Human-Crafted Editorial Header Matching Hero Typography (zero AI eyebrow) */}
-      <div ref={worksHeadingRef} className="mb-[48px] flex flex-wrap items-baseline justify-between gap-[24px]">
-        <h2 className="leading-[1.06] text-[#141412]">
-          <span className="text-[32px] font-semibold tracking-[-0.03em] sm:text-[36px]">{t.work.headingMain}</span>{' '}
-          <span className="font-editorial text-[36px] font-normal tracking-[-0.01em] sm:text-[40px]">{t.work.headingItalic}</span>
-          <sup
-            className="ml-[8px] align-super text-[11px] font-normal tracking-[0.02em] tnum"
-            style={{ color: 'rgba(20, 20, 18, 0.42)' }}
-          >
-            {String(works.filter((w) => !w.comingSoon).length).padStart(2, '0')}
-          </sup>
-        </h2>
-
-        <div className="flex items-center gap-[24px]">
-          <button
-            type="button"
-            onClick={handleResetFolders}
-            aria-hidden={!hasMoved}
-            tabIndex={hasMoved ? 0 : -1}
-            className={`text-[12px] font-normal tracking-[-0.005em] text-[#141412]/52 transition-opacity duration-300 hover:text-signal ${
-              hasMoved
-                ? 'pointer-events-auto opacity-100'
-                : 'pointer-events-none opacity-0'
-            }`}
-          >
-            Reset
-          </button>
-
-          <a
-          href={BEHANCE_PROFILE_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-[8px] text-[13px] font-medium tracking-[-0.01em] text-[#141412]/72 transition-colors duration-150 hover:text-[#E84133] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E84133]"
-        >
-          <span>{t.work.behanceLabel}</span>
-          <span aria-hidden="true">↗</span>
-        </a>
+      <div
+        ref={pinStageRef}
+        className="relative flex w-full flex-col justify-center overflow-hidden pt-[60px] pb-[60px] lg:min-h-screen lg:pt-[72px] lg:pb-[32px]"
+      >
+        {/* Clean Editorial Header */}
+        <div className="mb-[20px] flex items-end justify-between gap-[16px] px-[24px] md:px-[48px] lg:mb-[24px] lg:px-[112px]">
+          <h2 className="leading-[1.06] text-[#141412]">
+            <span className="text-[32px] font-semibold tracking-[-0.03em] sm:text-[36px]">
+              {t.work.headingMain}
+            </span>{' '}
+            <span className="font-editorial text-[36px] font-normal tracking-[-0.01em] sm:text-[40px]">
+              {t.work.headingItalic}
+            </span>
+            <sup
+              className="ml-[8px] align-super text-[11px] font-normal tracking-[0.02em] tnum"
+              style={{ color: 'rgba(20, 20, 18, 0.42)' }}
+            >
+              {String(works.filter((w) => !w.comingSoon).length).padStart(2, '0')}
+            </sup>
+          </h2>
         </div>
-      </div>
 
-      {/* Compact, Jewel-Like Frosted Glass Folder Grid (centered on phones, flush-left sm+/desktop) */}
-      <div className="grid grid-cols-1 justify-items-center gap-x-[24px] gap-y-[64px] overflow-visible sm:grid-cols-6 sm:gap-y-[80px] lg:gap-x-[48px] lg:gap-y-[96px]">
-        {works.map((work, idx) => (
-          <GlassFolderCard
-            key={work.id}
-            work={work}
-            gridClassName={
-              idx === 3
-                ? 'sm:col-span-2 sm:col-start-2'
-                : idx === 4
-                  ? 'sm:col-span-2 sm:col-start-4'
-                  : 'sm:col-span-2'
-            }
-            cardRef={(el) => {
-              cardRefs.current[idx] = el
+        {/* Full-Canvas 3D Perspective Horizontal Exhibition Stage */}
+        <div
+          ref={viewportRef}
+          onScroll={handleMobileRailScroll}
+          className="relative w-full overflow-x-auto overflow-y-visible [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:overflow-hidden lg:[container-type:inline-size] lg:[perspective:2000px]"
+        >
+          <div
+            ref={trackRef}
+            className="flex w-max snap-x snap-mandatory items-stretch gap-[20px] px-[24px] py-[18px] will-change-transform md:px-[48px] lg:snap-none lg:gap-[40px] lg:px-[112px]"
+          >
+            {works.map((work, idx) => (
+              <ModularWorkCard
+                key={work.id}
+                work={work}
+                isActive={idx === activeIndex}
+                cardRef={(el) => {
+                  cardRefs.current[idx] = el
+                }}
+              />
+            ))}
+          </div>
+        </div>
+
+        {/* Bottom Precision Drafting Vernier Scale & Tactile Index Controls */}
+        <div className="mt-[18px] flex items-center justify-between gap-[20px] px-[24px] md:px-[48px] lg:mt-[22px] lg:px-[112px]">
+          <div
+            ref={vernierTrackRef}
+            onClick={handleVernierClick}
+            role="slider"
+            aria-label="Work gallery position"
+            aria-valuemin={1}
+            aria-valuemax={works.length}
+            aria-valuenow={activeIndex + 1}
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === 'ArrowRight') scrollToCardIndex(activeIndex + 1)
+              if (e.key === 'ArrowLeft') scrollToCardIndex(activeIndex - 1)
             }}
-            isDesktopDraggableRef={isDesktopDraggableRef}
-            onHoverEnter={handleFolderHover}
-          />
-        ))}
+            className="group/vernier relative flex h-[28px] max-w-[280px] flex-1 cursor-pointer items-center select-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E84133]"
+          >
+            <div className="flex w-full items-center justify-between">
+              {Array.from({ length: VERNIER_TICKS }).map((_, i) => {
+                const isMajor = i % 10 === 0
+                const isMid = i % 5 === 0 && !isMajor
+                return (
+                  <span
+                    key={i}
+                    aria-hidden="true"
+                    className={`block w-[1px] rounded-full transition-colors duration-200 ${
+                      isMajor
+                        ? 'h-[12px] bg-[#141412]/36 group-hover/vernier:bg-[#141412]/55'
+                        : isMid
+                          ? 'h-[7px] bg-[#141412]/20'
+                          : 'h-[4px] bg-[#141412]/12'
+                    }`}
+                  />
+                )
+              })}
+            </div>
+
+            <div
+              ref={needleRef}
+              aria-hidden="true"
+              className="pointer-events-none absolute top-1/2 -translate-x-1/2 -translate-y-1/2 will-change-[left]"
+              style={{ left: '0%' }}
+            >
+              <div className="flex flex-col items-center">
+                <span className="mb-[2px] h-[4px] w-[4px] rounded-full bg-[#E84133]" />
+                <span className="h-[16px] w-[1.5px] rounded-full bg-[#E84133]" />
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-[8px]">
+            <div
+              className="hidden items-center gap-[4px] rounded-[10px] border border-[#141412]/[0.08] bg-[#FAF9F6]/85 p-[3px] sm:inline-flex"
+              role="tablist"
+              aria-label="Project index"
+            >
+              {works.map((work, idx) => {
+                const selected = idx === activeIndex
+                return (
+                  <button
+                    key={work.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={selected}
+                    aria-label={`Jump to ${work.title}`}
+                    onClick={() => scrollToCardIndex(idx)}
+                    className={`cursor-pointer rounded-[7px] px-[8px] py-[4px] font-mono text-[10.5px] font-medium transition-all duration-150 tnum ${
+                      selected
+                        ? 'bg-[#141412] text-[#FAF8F2]'
+                        : 'text-[#141412]/48 hover:bg-[#141412]/[0.06] hover:text-[#141412]'
+                    }`}
+                  >
+                    {String(idx + 1).padStart(2, '0')}
+                  </button>
+                )
+              })}
+            </div>
+
+            <div className="inline-flex items-center gap-[4px]">
+              <button
+                type="button"
+                disabled={activeIndex === 0}
+                onClick={() => scrollToCardIndex(activeIndex - 1)}
+                aria-label="Previous project"
+                className="inline-flex h-[32px] w-[32px] cursor-pointer items-center justify-center rounded-[9px] border border-[#141412]/[0.11] bg-[#FFFFFF] font-mono text-[12px] text-[#141412] transition-all duration-150 hover:border-[#141412]/30 hover:bg-[#141412] hover:text-[#FAF8F2] disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:border-[#141412]/[0.11] disabled:hover:bg-[#FFFFFF] disabled:hover:text-[#141412]"
+              >
+                ←
+              </button>
+              <button
+                type="button"
+                disabled={activeIndex === works.length - 1}
+                onClick={() => scrollToCardIndex(activeIndex + 1)}
+                aria-label="Next project"
+                className="inline-flex h-[32px] w-[32px] cursor-pointer items-center justify-center rounded-[9px] border border-[#141412]/[0.11] bg-[#FFFFFF] font-mono text-[12px] text-[#141412] transition-all duration-150 hover:border-[#141412]/30 hover:bg-[#141412] hover:text-[#FAF8F2] disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:border-[#141412]/[0.11] disabled:hover:bg-[#FFFFFF] disabled:hover:text-[#141412]"
+              >
+                →
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   )

@@ -137,7 +137,7 @@ export function TelemetryStrip({
 
   return (
     <header
-      className="sticky top-[20px] z-[500] flex min-h-[64px] items-center bg-[#F5F3EC]"
+      className="sticky top-[20px] z-[500] flex min-h-[64px] items-center bg-[#FBFBF9]"
       style={{ borderBottom: '1px solid rgba(20, 20, 18, 0.09)' }}
     >
       <div className="flex w-full flex-wrap items-center justify-between gap-x-[12px] gap-y-[8px] px-[16px] py-[12px] sm:gap-[16px] sm:px-[24px] sm:py-[12px] lg:flex-nowrap lg:px-[48px]">
@@ -151,7 +151,7 @@ export function TelemetryStrip({
           <nav
             role="tablist"
             aria-label="Primary navigation"
-            className="relative inline-flex h-[32px] items-center rounded-[8px] bg-[#EAE7DE] p-[4px]"
+            className="relative inline-flex h-[32px] items-center rounded-[8px] bg-[#F1F1EE] p-[4px]"
           >
             <span
               ref={indicatorRef}
@@ -198,7 +198,7 @@ export function TelemetryStrip({
             }}
             title={lang === 'en' ? 'Switch language to Japanese (日本語)' : 'Switch language to English'}
             aria-label={`Language: ${lang === 'en' ? 'English' : 'Japanese'}. Click to toggle.`}
-            className="group/lang inline-flex h-[32px] items-center gap-[8px] rounded-[8px] bg-[#EAE7DE] px-[12px] text-[11.5px] font-medium tracking-[-0.01em] text-[#141412]/80 transition-colors duration-200 hover:text-signal active:scale-[0.97]"
+            className="group/lang inline-flex h-[32px] items-center gap-[8px] rounded-[8px] bg-[#F1F1EE] px-[12px] text-[11.5px] font-medium tracking-[-0.01em] text-[#141412]/80 transition-colors duration-200 hover:text-signal active:scale-[0.97]"
           >
             {/* Precision detent pin */}
             <span
@@ -236,7 +236,7 @@ export function TelemetryStrip({
             }}
             title="Switch paper background pattern"
             aria-label={`Paper pattern: ${lang === 'ja' ? (paperPattern === 'dots' ? 'ドット' : paperPattern === 'grid' ? '方眼' : '無地') : patternMeta.label}. Click to cycle.`}
-            className="inline-flex h-[32px] items-center gap-[8px] rounded-[8px] bg-[#EAE7DE] px-[12px] text-[11.5px] font-medium tracking-[-0.01em] text-[#141412]/72 transition-colors duration-200 hover:text-signal active:scale-[0.97]"
+            className="inline-flex h-[32px] items-center gap-[8px] rounded-[8px] bg-[#F1F1EE] px-[12px] text-[11.5px] font-medium tracking-[-0.01em] text-[#141412]/72 transition-colors duration-200 hover:text-signal active:scale-[0.97]"
           >
             <PatternIcon pattern={paperPattern} />
             <span className="hidden sm:inline">{lang === 'ja' ? (paperPattern === 'dots' ? 'ドット' : paperPattern === 'grid' ? '方眼' : '無地') : patternMeta.label}</span>
@@ -250,7 +250,7 @@ export function TelemetryStrip({
             className={`inline-flex h-[32px] items-center gap-[8px] rounded-[8px] px-[12px] text-[11.5px] font-medium tracking-[-0.01em] transition-colors duration-200 active:scale-[0.97] ${
               sfxOn
                 ? 'bg-signal text-white'
-                : 'bg-[#EAE7DE] text-[#141412]/64 hover:text-signal'
+                : 'bg-[#F1F1EE] text-[#141412]/64 hover:text-signal'
             }`}
           >
             <SfxIcon active={sfxOn} />
@@ -264,7 +264,7 @@ export function TelemetryStrip({
             href="/resume.pdf"
             download="resume.pdf"
             onClick={() => playClick('tick')}
-            className="group/dl inline-flex h-[32px] items-center gap-[8px] whitespace-nowrap rounded-[8px] bg-[#EAE7DE] px-[16px] text-[13px] font-medium tracking-[-0.01em] text-[#141412] transition-colors duration-200 hover:bg-signal hover:text-white active:scale-[0.97]"
+            className="group/dl inline-flex h-[32px] items-center gap-[8px] whitespace-nowrap rounded-[8px] bg-[#F1F1EE] px-[16px] text-[13px] font-medium tracking-[-0.01em] text-[#141412] transition-colors duration-200 hover:bg-signal hover:text-white active:scale-[0.97]"
           >
             <svg
               width="15"

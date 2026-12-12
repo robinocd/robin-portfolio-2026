@@ -88,7 +88,7 @@ function RobinMonogramIcon() {
 const DOCK_MICRO_GRAIN = `url("data:image/svg+xml,%3Csvg viewBox='0 0 128 128' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.5' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='128' height='128' filter='url(%23n)' opacity='0.42'/%3E%3C/svg%3E")`
 
 function DotMatrixCat({ copied }: { copied: boolean }) {
-  const fill = copied ? '#16A34A' : '#171715'
+  const fill = copied ? '#E84133' : '#171715'
 
   return (
     <span
@@ -123,13 +123,13 @@ function DotMatrixCat({ copied }: { copied: boolean }) {
         />
 
         {/* Expressive round eyes */}
-        <circle cx="10.4" cy="11.9" r="1.45" fill="#F7F5EE" />
-        <circle cx="14.2" cy="11.9" r="1.45" fill="#F7F5EE" />
+        <circle cx="10.4" cy="11.9" r="1.45" fill="#F9F9F7" />
+        <circle cx="14.2" cy="11.9" r="1.45" fill="#F9F9F7" />
         <circle cx="10.5" cy="12.0" r="0.68" fill={fill} />
         <circle cx="14.3" cy="12.0" r="0.68" fill={fill} />
 
         {/* Subtle nose & whiskers */}
-        <circle cx="12.3" cy="13.3" r="0.6" fill="#F7F5EE" />
+        <circle cx="12.3" cy="13.3" r="0.6" fill="#F9F9F7" />
         <path
           d="M7.2 13.2 L4.5 12.7 M7.2 14.2 L4.6 14.6 M17.4 13.2 L20.1 12.7 M17.4 14.2 L20.0 14.6"
           stroke={fill}
@@ -187,7 +187,7 @@ function ContactHardwareDock({
       <div
         className="relative rounded-[24px] p-[8px]"
         style={{
-          background: 'linear-gradient(180deg, #ECEAE2 0%, #E1DDD4 100%)',
+          background: 'linear-gradient(180deg, #F3F3F0 0%, #E8E8E4 100%)',
           border: '1px solid rgba(20, 20, 18, 0.085)',
           boxShadow:
             'inset 0 1px 0 rgba(255, 255, 255, 0.94), inset 0 -1px 1.5px rgba(20, 20, 18, 0.08), 0 12px 28px -12px rgba(20, 20, 18, 0.15), 0 2px 6px rgba(20, 20, 18, 0.05)',
@@ -229,14 +229,14 @@ function ContactHardwareDock({
                   ? 'scale(0.985)'
                   : undefined,
               background: copyHovered || copyPressed
-                ? 'linear-gradient(175deg, #F5F3EC 0%, #ECE8DE 46%, #E2DDD2 88%, #D8D3C7 100%)'
-                : 'linear-gradient(175deg, #FFFFFF 0%, #F7F5EE 44%, #EAE6DC 88%, #DFDBD0 100%)',
+                ? 'linear-gradient(175deg, #FBFBF9 0%, #F3F3F0 46%, #E9E9E5 88%, #E0E0DB 100%)'
+                : 'linear-gradient(175deg, #FFFFFF 0%, #F9F9F7 44%, #F0F0EC 88%, #E6E6E1 100%)',
               boxShadow:
                 copyPressed
-                  ? '0 2px 0 #B3ADA0, 0 3px 6px rgba(20, 20, 18, 0.14), inset 0 3px 6px rgba(20, 20, 18, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.78)'
+                  ? '0 2px 0 #C4C4BE, 0 3px 6px rgba(20, 20, 18, 0.14), inset 0 3px 6px rgba(20, 20, 18, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.78)'
                   : copyHovered
-                    ? '0 3px 0 #BDB7AA, 0 5px 11px rgba(20, 20, 18, 0.14), inset 0 2px 5px rgba(20, 20, 18, 0.12), inset 0 0 0 1px rgba(255, 255, 255, 0.85)'
-                    : '0 4px 0 #BDB7AA, 0 7px 14px rgba(20, 20, 18, 0.14), inset 0 1.5px 1px #FFFFFF, inset 0 -2px 4px rgba(20, 20, 18, 0.06)',
+                    ? '0 3px 0 #CECEC8, 0 5px 11px rgba(20, 20, 18, 0.14), inset 0 2px 5px rgba(20, 20, 18, 0.12), inset 0 0 0 1px rgba(255, 255, 255, 0.85)'
+                    : '0 4px 0 #CECEC8, 0 7px 14px rgba(20, 20, 18, 0.14), inset 0 1.5px 1px #FFFFFF, inset 0 -2px 4px rgba(20, 20, 18, 0.06)',
               border: '1px solid rgba(20, 20, 18, 0.10)',
             }}
           >
@@ -257,12 +257,13 @@ function ContactHardwareDock({
                 <span
                   role="status"
                   aria-live="polite"
-                  className="truncate text-[14px] font-semibold tracking-[-0.02em] text-[#1D1D1B]"
+                  className="truncate text-[14px] font-semibold tracking-[-0.02em] transition-colors duration-150"
+                  style={{ color: copied ? '#E84133' : '#1D1D1B' }}
                 >
                   {copied
                     ? isJa
                       ? 'コピー済 ✓'
-                      : 'Copied ✓'
+                      : 'Copied'
                     : isJa
                       ? 'お問い合わせ'
                       : 'Get in touch'}
@@ -734,12 +735,12 @@ function HangingCableWithBirds() {
       className="relative mx-auto h-[128px] w-full max-w-[1216px] select-none px-[16px]"
     >
       {/* Left recessed metallic eyelet pin */}
-      <span className="pointer-events-none absolute top-[60px] left-4 z-10 flex h-[13px] w-[13px] items-center justify-center rounded-full border border-[#141412]/30 bg-gradient-to-b from-[#EAE7DF] to-[#CFCBC0] shadow-[inset_0_1px_1px_rgba(255,255,255,0.95),0_2px_4px_rgba(20,20,18,0.18)]">
+      <span className="pointer-events-none absolute top-[60px] left-4 z-10 flex h-[13px] w-[13px] items-center justify-center rounded-full border border-[#141412]/30 bg-gradient-to-b from-[#F0F0EC] to-[#DADAD5] shadow-[inset_0_1px_1px_rgba(255,255,255,0.95),0_2px_4px_rgba(20,20,18,0.18)]">
         <span className="h-[5px] w-[5px] rounded-full bg-[#22221F] shadow-[inset_0_1px_1px_rgba(0,0,0,0.6)]" />
       </span>
 
       {/* Right recessed metallic eyelet pin */}
-      <span className="pointer-events-none absolute top-[60px] right-4 z-10 flex h-[13px] w-[13px] items-center justify-center rounded-full border border-[#141412]/30 bg-gradient-to-b from-[#EAE7DF] to-[#CFCBC0] shadow-[inset_0_1px_1px_rgba(255,255,255,0.95),0_2px_4px_rgba(20,20,18,0.18)]">
+      <span className="pointer-events-none absolute top-[60px] right-4 z-10 flex h-[13px] w-[13px] items-center justify-center rounded-full border border-[#141412]/30 bg-gradient-to-b from-[#F0F0EC] to-[#DADAD5] shadow-[inset_0_1px_1px_rgba(255,255,255,0.95),0_2px_4px_rgba(20,20,18,0.18)]">
         <span className="h-[5px] w-[5px] rounded-full bg-[#22221F] shadow-[inset_0_1px_1px_rgba(0,0,0,0.6)]" />
       </span>
 
@@ -1015,7 +1016,7 @@ export function ContactSection() {
             style={{
               padding: '4px',
               background:
-                'linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.45) 48%, rgba(245, 240, 233, 0) 100%)',
+                'linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.45) 48%, rgba(251, 251, 249, 0) 100%)',
               WebkitMask:
                 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
               WebkitMaskComposite: 'xor',

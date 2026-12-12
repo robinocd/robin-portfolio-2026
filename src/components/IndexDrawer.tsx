@@ -65,7 +65,7 @@ export function IndexDrawer({ open, onClose, onSelectProject }: IndexDrawerProps
       <div
         ref={panelRef}
         data-lenis-prevent
-        className="relative z-10 flex h-full w-full max-w-[600px] flex-col bg-[#F7F7F5] text-[#141412]"
+        className="relative z-10 flex h-full w-full max-w-[600px] flex-col bg-[#FBFBF9] text-[#141412]"
         style={{ boxShadow: '-16px 0 40px -12px rgba(20, 20, 18, 0.22)' }}
       >
         <div
@@ -109,7 +109,7 @@ export function IndexDrawer({ open, onClose, onSelectProject }: IndexDrawerProps
                     playClick('tick')
                     onSelectProject(p)
                   }}
-                  className="group -mx-3 grid w-[calc(100%+24px)] grid-cols-[34px_1fr_auto_auto] items-center gap-3 rounded-[8px] border-b px-3 py-4 text-left transition-colors duration-150 hover:bg-[#EAE7DE]/60"
+                  className="group -mx-3 grid w-[calc(100%+24px)] grid-cols-[34px_1fr_auto_auto] items-center gap-3 rounded-[8px] border-b px-3 py-4 text-left transition-colors duration-150 hover:bg-[#F1F1EE]/75"
                   style={{ borderColor: 'rgba(20, 20, 18, 0.08)' }}
                 >
                   <span className="text-[12px] font-medium text-[#141412]/45 transition-colors group-hover:text-[#E84133] tnum">
@@ -140,7 +140,7 @@ export function IndexDrawer({ open, onClose, onSelectProject }: IndexDrawerProps
               {archiveWorks.map((item, idx) => (
                 <div
                   key={item.id}
-                  className="group -mx-3 grid w-[calc(100%+24px)] grid-cols-[34px_1fr_auto_auto] items-center gap-3 rounded-[8px] border-b px-3 py-4 transition-colors duration-150 hover:bg-[#EAE7DE]/60"
+                  className="group -mx-3 grid w-[calc(100%+24px)] grid-cols-[34px_1fr_auto_auto] items-center gap-3 rounded-[8px] border-b px-3 py-4 transition-colors duration-150 hover:bg-[#F1F1EE]/75"
                   style={{ borderColor: 'rgba(20, 20, 18, 0.08)' }}
                 >
                   <span className="text-[12px] font-medium text-[#141412]/40 transition-colors group-hover:text-[#E84133] tnum">

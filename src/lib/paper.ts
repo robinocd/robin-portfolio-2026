@@ -41,8 +41,8 @@ export function getPaperGrainDataUrl(): string {
     const shade = isLight ? 255 : 22
     const alpha = Math.floor((Math.abs(v - 0.5) * 2) * 255 * 0.035)
     d[i] = shade
-    d[i + 1] = shade - (isLight ? 2 : 2)
-    d[i + 2] = shade - (isLight ? 6 : 4)
+    d[i + 1] = shade
+    d[i + 2] = shade - (isLight ? 1 : 1)
     d[i + 3] = alpha
   }
 
@@ -72,7 +72,7 @@ export function getPaperBackgroundStyle(pattern: PaperPattern, grainUrl: string)
   }
 
   return {
-    backgroundColor: '#F5F3EC',
+    backgroundColor: '#FBFBF9',
     backgroundImage: layers.length ? layers.join(', ') : 'none',
     backgroundSize: sizes.length ? sizes.join(', ') : undefined,
     backgroundRepeat: 'repeat',

@@ -7,7 +7,7 @@ interface DraftingRulersProps {
 }
 
 /**
- * Precision 20px matte #EFECE4 drafting rulers pinned to the TOP edge and LEFT seam
+ * Precision 20px matte #F5F5F2 drafting rulers pinned to the TOP edge and LEFT seam
  * of the right panel, with 10/50/100px tick marks and live #E84133 coordinate badges
  * updated purely via direct DOM refs + RAF (zero React state updates on mousemove).
  */
@@ -200,7 +200,7 @@ export function DraftingRulers({ panelRef }: DraftingRulersProps) {
       >
         {/* Corner Origin Plate (20x20) */}
         <div
-          className="grid h-[20px] w-[20px] shrink-0 place-items-center bg-[#EFECE4]"
+          className="grid h-[20px] w-[20px] shrink-0 place-items-center bg-[#F5F5F2]"
           style={{
             borderRight: '1px solid rgba(20, 20, 18, 0.10)',
             borderBottom: '1px solid rgba(20, 20, 18, 0.10)',
@@ -211,7 +211,7 @@ export function DraftingRulers({ panelRef }: DraftingRulersProps) {
 
         {/* Top Horizontal Precision Ruler (20px) */}
         <div
-          className="relative h-[20px] min-w-0 flex-1 overflow-hidden bg-[#EFECE4]"
+          className="relative h-[20px] min-w-0 flex-1 overflow-hidden bg-[#F5F5F2]"
           style={{ borderBottom: '1px solid rgba(20, 20, 18, 0.10)' }}
         >
           <canvas ref={topCanvasRef} className="block h-full w-full" />
@@ -231,7 +231,7 @@ export function DraftingRulers({ panelRef }: DraftingRulersProps) {
         className="pointer-events-none absolute top-[20px] bottom-0 left-0 z-40 w-[20px] select-none lg:fixed lg:top-[20px] lg:bottom-0 lg:left-[304px] xl:left-[336px]"
       >
         <div
-          className="sticky top-[20px] h-[calc(100vh-20px)] w-[20px] overflow-hidden bg-[#EFECE4] lg:static lg:h-full"
+          className="sticky top-[20px] h-[calc(100vh-20px)] w-[20px] overflow-hidden bg-[#F5F5F2] lg:static lg:h-full"
           style={{ borderRight: '1px solid rgba(20, 20, 18, 0.10)' }}
         >
           <canvas ref={leftCanvasRef} className="block h-full w-full" />

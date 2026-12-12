@@ -39,12 +39,12 @@ function HeroDotMatrixCat() {
           fill="#E84133"
         />
 
-        <circle cx="10.4" cy="11.9" r="1.45" fill="#F7F5EE" />
-        <circle cx="14.2" cy="11.9" r="1.45" fill="#F7F5EE" />
+        <circle cx="10.4" cy="11.9" r="1.45" fill="#FBFBF9" />
+        <circle cx="14.2" cy="11.9" r="1.45" fill="#FBFBF9" />
         <circle cx="10.5" cy="12.0" r="0.68" fill="#E84133" />
         <circle cx="14.3" cy="12.0" r="0.68" fill="#E84133" />
 
-        <circle cx="12.3" cy="13.3" r="0.6" fill="#F7F5EE" />
+        <circle cx="12.3" cy="13.3" r="0.6" fill="#FBFBF9" />
         <path
           d="M7.2 13.2 L4.5 12.7 M7.2 14.2 L4.6 14.6 M17.4 13.2 L20.1 12.7 M17.4 14.2 L20.0 14.6"
           stroke="#E84133"
@@ -248,7 +248,7 @@ export function HeroSection() {
               className="group inline-flex cursor-pointer select-none rounded-[16px] p-[4px] transition-all duration-150 [background:linear-gradient(180deg,#E2E0D8_0%,#ECEAE3_100%)] [box-shadow:inset_0_1.5px_3px_rgba(20,20,18,0.12),0_1px_0_rgba(255,255,255,0.92)] group-hover:[background:linear-gradient(180deg,#D6D3C9_0%,#E4E1D8_100%)] group-hover:[box-shadow:inset_0_2.5px_5px_rgba(20,20,18,0.18),0_1px_0_rgba(255,255,255,0.95)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E84133]"
             >
               <span
-                className="inline-flex items-center gap-[8px] rounded-[12px] border border-[#141412]/[0.16] px-[24px] py-[12px] text-[14.5px] font-semibold tracking-[-0.02em] text-[#1D1D1B] transition-all duration-150 ease-out [background:linear-gradient(180deg,#F1F0EB_0%,#FAF9F6_46%,#FFFFFF_100%)] [box-shadow:inset_0_0_0_1.5px_rgba(255,255,255,0.96),inset_0_1px_2px_rgba(255,255,255,1),0_2px_3px_rgba(20,20,18,0.14),0_5px_10px_rgba(20,20,18,0.07)] group-hover:scale-[0.982] group-hover:border-[#141412]/[0.24] group-hover:[background:linear-gradient(180deg,#E8E5DC_0%,#F4F1EA_48%,#FAF9F6_100%)] group-hover:[box-shadow:inset_0_2.5px_5px_rgba(20,20,18,0.15),inset_0_0_0_1.5px_rgba(255,255,255,0.85),0_1px_2px_rgba(20,20,18,0.10)] group-active:scale-[0.972] group-active:[box-shadow:inset_0_3px_6px_rgba(20,20,18,0.20),inset_0_0_0_1.5px_rgba(255,255,255,0.68)]"
+                className="inline-flex items-center gap-[8px] rounded-[12px] border border-[#141412]/[0.16] px-[24px] py-[12px] text-[14.5px] font-semibold tracking-[-0.02em] text-[#1D1D1B] transition-all duration-150 ease-out [background:linear-gradient(180deg,#F4F4F1_0%,#FBFBF9_46%,#FFFFFF_100%)] [box-shadow:inset_0_0_0_1.5px_rgba(255,255,255,0.96),inset_0_1px_2px_rgba(255,255,255,1),0_2px_3px_rgba(20,20,18,0.14),0_5px_10px_rgba(20,20,18,0.07)] group-hover:scale-[0.982] group-hover:border-[#141412]/[0.24] group-hover:[background:linear-gradient(180deg,#ECECE8_0%,#F5F5F2_48%,#FBFBF9_100%)] group-hover:[box-shadow:inset_0_2.5px_5px_rgba(20,20,18,0.15),inset_0_0_0_1.5px_rgba(255,255,255,0.85),0_1px_2px_rgba(20,20,18,0.10)] group-active:scale-[0.972] group-active:[box-shadow:inset_0_3px_6px_rgba(20,20,18,0.20),inset_0_0_0_1.5px_rgba(255,255,255,0.68)]"
               >
                 <HeroDotMatrixCat />
                 <span className="inline-flex items-center justify-start">
