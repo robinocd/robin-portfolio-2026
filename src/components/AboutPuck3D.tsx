@@ -6,11 +6,8 @@ import { playPuckExpressionSound } from '../lib/sfx'
 export type AboutPuckMood = 'normal' | 'happy' | 'wink' | 'sparkle'
 
 export interface AboutPuckChoreography {
-  /** Normalized scroll progress through the About section (0..1) */
   progress: number
-  /** Active narrative act (0..3) */
   act: number
-  /** Whether the section is currently in view */
   inView: boolean
 }
 
@@ -314,7 +311,6 @@ export function AboutPuck3D({
     const puckBodyGroup = new THREE.Group()
     puckRoot.add(puckBodyGroup)
 
-    // Ceramic shell
     const puckShell = new THREE.Mesh(
       track(createPuckLatheGeometry()),
       track(
@@ -329,7 +325,6 @@ export function AboutPuck3D({
     puckShell.userData.interactive = 'puck'
     puckBodyGroup.add(puckShell)
 
-    // Equator parting seam
     const seamMesh = new THREE.Mesh(
       track(new THREE.TorusGeometry(1.059, 0.006, 8, 72)),
       track(
@@ -342,7 +337,6 @@ export function AboutPuck3D({
     )
     puckBodyGroup.add(seamMesh)
 
-    // Machined back badge plate (visible during orbital transitions)
     const backBadgeTex = track(createBackBadgeTexture())
     const backBadgeMesh = new THREE.Mesh(
       track(new THREE.CircleGeometry(0.37, 48)),
@@ -373,7 +367,6 @@ export function AboutPuck3D({
     backRingMesh.position.z = -0.582
     puckBodyGroup.add(backRingMesh)
 
-    // USB-C port detail on bottom rim
     const portGeo = track(new THREE.CapsuleGeometry(0.03, 0.115, 8, 12))
     portGeo.rotateZ(Math.PI / 2)
     const portMesh = new THREE.Mesh(
@@ -389,7 +382,6 @@ export function AboutPuck3D({
     portMesh.position.set(0, -1.045, 0)
     puckBodyGroup.add(portMesh)
 
-    // Recessed inner bezel ring
     const bezelMesh = new THREE.Mesh(
       track(new THREE.TorusGeometry(0.715, 0.022, 16, 64)),
       track(
@@ -405,7 +397,6 @@ export function AboutPuck3D({
     bezelMesh.userData.interactive = 'puck'
     puckBodyGroup.add(bezelMesh)
 
-    // OLED dot-matrix display
     const faceCanvas = document.createElement('canvas')
     faceCanvas.width = 512
     faceCanvas.height = 512
@@ -435,7 +426,6 @@ export function AboutPuck3D({
     screenMesh.userData.interactive = 'puck'
     puckBodyGroup.add(screenMesh)
 
-    // Signal Red shoulder trigger pads
     const earMat = track(
       new THREE.MeshStandardMaterial({
         color: 0xcf2419,
@@ -456,7 +446,6 @@ export function AboutPuck3D({
     leftEar.rotation.z = leftShoulderAngle - earArc / 2
     puckBodyGroup.add(leftEar)
 
-    // Micro CNC speaker pinholes
     const pinholeGeo = track(new THREE.SphereGeometry(0.0135, 10, 10))
     const pinholeMat = track(
       new THREE.MeshStandardMaterial({
@@ -491,7 +480,6 @@ export function AboutPuck3D({
       puckBodyGroup.add(dot)
     }
 
-    // Contact shadow
     const shadowTex = track(createSoftShadowTexture())
     const puckShadow = new THREE.Mesh(
       track(new THREE.PlaneGeometry(2.3, 0.68)),
@@ -507,7 +495,6 @@ export function AboutPuck3D({
     puckShadow.position.set(0, -1.24, -0.3)
     puckRoot.add(puckShadow)
 
-    // Interactive pointer & mood state
     const raycaster = new THREE.Raycaster()
     const pointerNdc = new THREE.Vector2(99, 99)
     let pointerNormX = 0
@@ -604,7 +591,6 @@ export function AboutPuck3D({
 
       const elapsed = (now - startTime) * 0.001
 
-      // Visible world half-width at z=0 so Puck NEVER clips off-screen
       const vFovRad = THREE.MathUtils.degToRad(camera.fov)
       const visHeight = 2 * Math.tan(vFovRad / 2) * camera.position.z
       const visWidth = visHeight * camera.aspect
@@ -624,7 +610,6 @@ export function AboutPuck3D({
         const p = choreographyRef.current.progress
 
         if (p < 0.14) {
-          // ACT 1: Centered between "robin" and "hosen"
           targetX = 0
           targetY = 0.04
           targetScale = 0.86
@@ -632,7 +617,6 @@ export function AboutPuck3D({
           targetRotX = -0.04
           stageMood = 'normal'
         } else if (p < 0.26) {
-          // Transition Act 1 -> Act 2: Glide smoothly to right pedestal
           const t = smoothstep((p - 0.14) / 0.12)
           targetX = lerp(0, sideOffset, t)
           targetY = lerp(0.04, 0.06, t) + Math.sin(t * Math.PI) * 0.12
@@ -641,7 +625,6 @@ export function AboutPuck3D({
           targetRotZ = Math.sin(t * Math.PI) * -0.08
           gazeBiasX = lerp(0, -0.65, t)
         } else if (p < 0.44) {
-          // ACT 2: Right pedestal, looking left at the Manifesto
           targetX = sideOffset
           targetY = 0.06
           targetScale = 1.02
@@ -650,7 +633,6 @@ export function AboutPuck3D({
           gazeBiasX = -0.65
           stageMood = p > 0.37 ? 'happy' : 'normal'
         } else if (p < 0.56) {
-          // Transition Act 2 -> Act 3: Sweep across with a sleek 360° back-badge spin
           const t = smoothstep((p - 0.44) / 0.12)
           targetX = lerp(sideOffset, -sideOffset, t)
           targetY = 0.06 - Math.sin(t * Math.PI) * 0.14
@@ -659,7 +641,6 @@ export function AboutPuck3D({
           targetRotZ = Math.sin(t * Math.PI) * 0.09
           gazeBiasX = lerp(-0.65, 0.65, t)
         } else if (p < 0.74) {
-          // ACT 3: Left pedestal, looking right at Journey & Direction
           targetX = -sideOffset
           targetY = 0.06
           targetScale = 1.02
@@ -668,7 +649,6 @@ export function AboutPuck3D({
           gazeBiasX = 0.65
           stageMood = p > 0.68 ? 'wink' : 'normal'
         } else if (p < 0.85) {
-          // Transition Act 3 -> Act 4: Return gracefully to upper-center stage
           const t = smoothstep((p - 0.74) / 0.11)
           targetX = lerp(-sideOffset, 0, t)
           targetY = lerp(0.06, 0.54, t)
@@ -678,7 +658,6 @@ export function AboutPuck3D({
           gazeBiasX = lerp(0.65, 0, t)
           gazeBiasY = lerp(0, 0.25, t)
         } else {
-          // ACT 4: Closing Lockup above "still learning"
           targetX = 0
           targetY = 0.54
           targetScale = 0.9
@@ -689,7 +668,6 @@ export function AboutPuck3D({
         }
       }
 
-      // Click spring physics
       clickPopScale += clickPopVel
       clickPopVel = (clickPopVel - clickPopScale * 0.22) * 0.72
       if (Math.abs(clickPopScale) < 0.0005 && Math.abs(clickPopVel) < 0.0005) {
@@ -697,7 +675,6 @@ export function AboutPuck3D({
         clickPopVel = 0
       }
 
-      // Subtle living breath + pointer responsiveness
       const floatY = prefersReducedMotion ? 0 : Math.sin(elapsed * 1.9) * 0.055
       const idleTiltZ = prefersReducedMotion ? 0 : Math.sin(elapsed * 1.25) * 0.022
       const ptrRotY = prefersReducedMotion ? 0 : pointerNormX * 0.18
@@ -715,12 +692,10 @@ export function AboutPuck3D({
       puckRoot.scale.setScalar(curScale)
       puckBodyGroup.rotation.set(curRotX, curRotY, curRotZ)
 
-      // Contact shadow breathes inversely with float
       const shadowScale = 1 - floatY * 0.65
       puckShadow.scale.set(shadowScale, shadowScale, 1)
       puckShadow.position.y = -1.24 - floatY * 0.55
 
-      // Blink & Mood calculation
       let blinkAmount = 0
       if (!prefersReducedMotion && now >= nextBlinkAt) {
         const dt = now - nextBlinkAt
