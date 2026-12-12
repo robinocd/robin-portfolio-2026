@@ -11,8 +11,6 @@ import { useLanguage } from '../context/LanguageContext'
 
 gsap.registerPlugin(ScrollTrigger)
 
-type PlaygroundViewMode = 'grid' | 'sheet' | 'index'
-
 function useMasonryColumns() {
   const [cols, setCols] = useState(() =>
     typeof window === 'undefined' ? 3 : window.innerWidth >= 1024 ? 3 : window.innerWidth >= 640 ? 2 : 1
@@ -105,14 +103,9 @@ export function PlaygroundGallerySection() {
   const sectionRef = useRef<HTMLElement>(null)
   const wallRef = useRef<HTMLDivElement>(null)
   const colRefs = useRef<(HTMLDivElement | null)[]>([])
-  const previewFloatRef = useRef<HTMLDivElement>(null)
-  const quickXRef = useRef<((v: number) => gsap.core.Tween) | null>(null)
-  const quickYRef = useRef<((v: number) => gsap.core.Tween) | null>(null)
 
   const [filter, setFilter] = useState<PlaygroundGalleryCategory>('all')
-  const [viewMode, setViewMode] = useState<PlaygroundViewMode>('grid')
   const [activeItem, setActiveItem] = useState<PlaygroundGalleryItem | null>(null)
-  const [hoveredIndexItem, setHoveredIndexItem] = useState<PlaygroundGalleryItem | null>(null)
   const [ratios, setRatios] = useState<Record<string, number>>({})
 
   const handleAspectRatio = useCallback((id: string, ratio: number) => {
@@ -156,7 +149,6 @@ export function PlaygroundGallerySection() {
     return buckets
   }, [filteredItems, colCount, ratios])
 
-  // Counter-drift 3-column scroll parallax + paced tile reveals
   useEffect(() => {
     const sectionEl = sectionRef.current
     if (!sectionEl) return
@@ -183,7 +175,7 @@ export function PlaygroundGallerySection() {
         )
       })
 
-      if (viewMode === 'grid' && wallRef.current) {
+      if (wallRef.current) {
         const mm = gsap.matchMedia()
         mm.add('(min-width: 1024px)', () => {
           const wallEl = wallRef.current
@@ -217,31 +209,8 @@ export function PlaygroundGallerySection() {
       window.cancelAnimationFrame(raf)
       ctx.revert()
     }
-  }, [viewMode, filter, colCount])
+  }, [filter, colCount])
 
-  // Smooth GSAP quickTo follower for Index view live floating preview
-  useEffect(() => {
-    if (viewMode !== 'index' || !previewFloatRef.current) {
-      quickXRef.current = null
-      quickYRef.current = null
-      return
-    }
-    const el = previewFloatRef.current
-    quickXRef.current = gsap.quickTo(el, 'x', { duration: 0.36, ease: 'power3.out' })
-    quickYRef.current = gsap.quickTo(el, 'y', { duration: 0.36, ease: 'power3.out' })
-  }, [viewMode])
-
-  const handleIndexPointerMove = useCallback((e: React.PointerEvent) => {
-    if (e.pointerType !== 'mouse') return
-    const previewW = 280
-    const offsetX = e.clientX + previewW + 40 > window.innerWidth ? -(previewW + 24) : 28
-    const targetX = e.clientX + offsetX
-    const targetY = Math.min(Math.max(88, e.clientY - 110), window.innerHeight - 240)
-    quickXRef.current?.(targetX)
-    quickYRef.current?.(targetY)
-  }, [])
-
-  // Lock page scroll & enable keyboard nav while lightbox is open
   useEffect(() => {
     if (!activeItem) return
     scrollState.lenis?.stop()
@@ -268,16 +237,14 @@ export function PlaygroundGallerySection() {
     }
   }, [activeItem, filteredItems])
 
-  const filterTabs: { id: PlaygroundGalleryCategory; label: string }[] = [
-    { id: 'all', label: isJa ? 'すべて' : 'all' },
-    ...(counts.motion > 0 ? [{ id: 'motion' as const, label: isJa ? 'モーション' : 'motion' }] : []),
-    ...(counts.stills > 0 ? [{ id: 'stills' as const, label: isJa ? '静止画' : 'stills' }] : []),
-  ]
-
-  const viewTabs: { id: PlaygroundViewMode; label: string }[] = [
-    { id: 'grid', label: isJa ? 'グリッド' : 'grid' },
-    { id: 'sheet', label: isJa ? 'シート' : 'sheet' },
-    { id: 'index', label: isJa ? 'インデックス' : 'index' },
+  const filterTabs: { id: PlaygroundGalleryCategory; label: string; count: number }[] = [
+    { id: 'all', label: isJa ? 'すべて' : 'All', count: counts.all },
+    ...(counts.motion > 0
+      ? [{ id: 'motion' as const, label: isJa ? 'モーション' : 'Motion', count: counts.motion }]
+      : []),
+    ...(counts.stills > 0
+      ? [{ id: 'stills' as const, label: isJa ? '静止画' : 'Stills', count: counts.stills }]
+      : []),
   ]
 
   const lightboxIdx = activeItem ? filteredItems.findIndex((i) => i.id === activeItem.id) : -1
@@ -289,232 +256,86 @@ export function PlaygroundGallerySection() {
       aria-label="Playground"
       className="relative w-full overflow-visible pt-[64px] pb-[96px] lg:pt-[96px] lg:pb-[136px]"
     >
-      {/* Understated Editorial Header */}
-      <div className="mb-[26px] lg:mb-[34px]">
-
-        {/* Controls Bar: Left category filter · Right Awwwards view switcher */}
-        <div className="flex flex-wrap items-center justify-between gap-[12px]">
-          {filterTabs.length > 1 ? (
-            <div className="flex flex-wrap items-center gap-[4px]" role="tablist" aria-label="Filter playground items">
-              {filterTabs.map((tab) => {
-                const selected = filter === tab.id
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={selected}
-                    onClick={() => setFilter(tab.id)}
-                    className={`cursor-pointer rounded-[8px] px-[10px] py-[4.5px] text-[12px] tracking-[-0.01em] transition-colors duration-150 ${
-                      selected
-                        ? 'bg-[#141412]/[0.065] font-medium text-[#141412]'
-                        : 'font-normal text-[#141412]/46 hover:text-[#141412]/82'
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                )
-              })}
-            </div>
-          ) : (
-            <div />
-          )}
-
+      {filterTabs.length > 1 && (
+        <div className="mb-[32px] flex justify-center lg:mb-[44px]">
           <div
-            className="inline-flex items-center gap-[4px]"
             role="tablist"
-            aria-label="Playground view layout"
+            aria-label="Filter playground items"
+            className="inline-flex items-center gap-[4px] rounded-[14px] border border-[#141412]/[0.09] bg-[#F3F2EE]/90 p-[4px] backdrop-blur-sm"
+            style={{
+              boxShadow:
+                'inset 0 1px 2px rgba(20, 20, 18, 0.05), 0 1px 0 rgba(255, 255, 255, 0.92)',
+            }}
           >
-            {viewTabs.map((tab) => {
-              const selected = viewMode === tab.id
+            {filterTabs.map((tab) => {
+              const selected = filter === tab.id
               return (
                 <button
                   key={tab.id}
                   type="button"
                   role="tab"
                   aria-selected={selected}
-                  onClick={() => {
-                    setHoveredIndexItem(null)
-                    setViewMode(tab.id)
-                  }}
-                  className={`inline-flex cursor-pointer items-center gap-[5px] rounded-[8px] px-[9px] py-[4.5px] text-[12px] tracking-[-0.01em] transition-colors duration-150 ${
+                  onClick={() => setFilter(tab.id)}
+                  className={`inline-flex cursor-pointer items-center gap-[7px] rounded-[10px] px-[12px] py-[7px] text-[12px] tracking-[-0.01em] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E84133] sm:px-[15px] ${
                     selected
-                      ? 'bg-[#141412]/[0.065] font-medium text-[#141412]'
-                      : 'font-normal text-[#141412]/42 hover:text-[#141412]/82'
+                      ? 'bg-[#141412] font-medium text-[#FAF8F2] shadow-[0_6px_14px_-6px_rgba(20,20,18,0.5)]'
+                      : 'font-normal text-[#141412]/54 hover:bg-[#141412]/[0.05] hover:text-[#141412]'
                   }`}
                 >
                   {selected && (
-                    <span aria-hidden="true" className="h-[4px] w-[4px] rounded-full bg-[#E84133]" />
+                    <span
+                      aria-hidden="true"
+                      className="h-[4.5px] w-[4.5px] shrink-0 rounded-full bg-[#E84133]"
+                    />
                   )}
                   <span>{tab.label}</span>
+                  <span
+                    className={`font-mono text-[10px] tracking-[0.02em] tnum transition-colors duration-200 ${
+                      selected ? 'text-[#FAF8F2]/55' : 'text-[#141412]/35'
+                    }`}
+                  >
+                    {String(tab.count).padStart(2, '0')}
+                  </span>
                 </button>
               )
             })}
           </div>
         </div>
-      </div>
-
-      {/* VIEW 1: 3-Column Counter-Drift Parallax Masonry with Exhibition Focus Dimming */}
-      {viewMode === 'grid' && (
-        <div
-          ref={wallRef}
-          className="group/wall flex items-start gap-[14px] py-[8px] lg:py-[24px]"
-        >
-          {columns.map((colItems, colIdx) => (
-            <div
-              key={colIdx}
-              ref={(el) => {
-                colRefs.current[colIdx] = el
-              }}
-              className="flex min-w-0 flex-1 flex-col gap-[14px] will-change-transform"
-            >
-              {colItems.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  data-pg-reveal
-                  onClick={() => setActiveItem(item)}
-                  aria-label={`Inspect ${item.title}`}
-                  className="group/tile relative block w-full cursor-pointer overflow-hidden rounded-[16px] bg-[#F1F1EE] text-left transition-[opacity,filter,transform] duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E84133] [@media(hover:hover)_and_(pointer:fine)]:group-hover/wall:opacity-[0.5] [@media(hover:hover)_and_(pointer:fine)]:group-hover/wall:saturate-[0.85] [@media(hover:hover)_and_(pointer:fine)]:hover:!opacity-100 [@media(hover:hover)_and_(pointer:fine)]:hover:!saturate-100"
-                  style={{ transform: 'translateZ(0)' }}
-                >
-                  <AutoPlayMedia
-                    item={item}
-                    onAspectRatio={handleAspectRatio}
-                    className="block h-auto w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/tile:scale-[1.018]"
-                  />
-                </button>
-              ))}
-            </div>
-          ))}
-        </div>
       )}
 
-      {/* VIEW 2: High-Density Photographic Contact Sheet */}
-      {viewMode === 'sheet' && (
-        <div className="group/wall grid grid-cols-2 gap-x-[12px] gap-y-[18px] sm:grid-cols-3 lg:grid-cols-5">
-          {filteredItems.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              data-pg-reveal
-              onClick={() => setActiveItem(item)}
-              aria-label={`Inspect ${item.title}`}
-              className="group/tile flex cursor-pointer flex-col gap-[7px] text-left transition-opacity duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E84133] [@media(hover:hover)_and_(pointer:fine)]:group-hover/wall:opacity-[0.52] [@media(hover:hover)_and_(pointer:fine)]:hover:!opacity-100"
-            >
-              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[12px] bg-[#F1F1EE]">
-                <AutoPlayMedia
-                  item={item}
-                  className="block h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/tile:scale-[1.03]"
-                />
-              </div>
-              <div className="flex items-center justify-between px-[2px] font-mono text-[10px] tracking-[0.03em] text-[#141412]/48 tnum">
-                <span>{item.index}</span>
-                <span className="inline-flex items-center gap-[5px] uppercase">
-                  <span
-                    className={`h-[4px] w-[4px] rounded-full ${
-                      item.mediaType === 'video' ? 'bg-[#E84133]' : 'bg-[#141412]/28'
-                    }`}
-                  />
-                  {item.mediaType === 'video' ? 'mov' : 'img'}
-                </span>
-              </div>
-            </button>
-          ))}
-        </div>
-      )}
-
-      {/* VIEW 3: Swiss Editorial Index with Cursor-Gliding Live Media Preview */}
-      {viewMode === 'index' && (
-        <div
-          onPointerMove={handleIndexPointerMove}
-          onPointerLeave={() => setHoveredIndexItem(null)}
-          className="relative border-t border-[#141412]/[0.09]"
-        >
-          {filteredItems.map((item) => {
-            const isHovered = hoveredIndexItem?.id === item.id
-            return (
+      <div
+        ref={wallRef}
+        className="group/wall flex items-start gap-[14px] py-[8px] lg:py-[24px]"
+      >
+        {columns.map((colItems, colIdx) => (
+          <div
+            key={colIdx}
+            ref={(el) => {
+              colRefs.current[colIdx] = el
+            }}
+            className="flex min-w-0 flex-1 flex-col gap-[14px] will-change-transform"
+          >
+            {colItems.map((item) => (
               <button
                 key={item.id}
                 type="button"
+                data-pg-reveal
                 onClick={() => setActiveItem(item)}
-                onPointerEnter={() => setHoveredIndexItem(item)}
-                onFocus={() => setHoveredIndexItem(item)}
-                className="group/row flex w-full cursor-pointer items-center justify-between gap-[16px] border-b border-[#141412]/[0.08] py-[14px] text-left transition-colors duration-200 hover:bg-[#141412]/[0.025] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E84133] sm:px-[8px]"
+                aria-label={`Inspect ${item.title}`}
+                className="group/tile relative block w-full cursor-pointer overflow-hidden rounded-[16px] bg-[#F1F1EE] text-left transition-[opacity,filter,transform] duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E84133] [@media(hover:hover)_and_(pointer:fine)]:group-hover/wall:opacity-[0.5] [@media(hover:hover)_and_(pointer:fine)]:group-hover/wall:saturate-[0.85] [@media(hover:hover)_and_(pointer:fine)]:hover:!opacity-100 [@media(hover:hover)_and_(pointer:fine)]:hover:!saturate-100"
+                style={{ transform: 'translateZ(0)' }}
               >
-                <div className="flex min-w-0 items-center gap-[16px] sm:gap-[24px]">
-                  <span
-                    className={`shrink-0 font-mono text-[11px] tracking-[0.04em] transition-colors duration-200 tnum ${
-                      isHovered ? 'text-[#E84133]' : 'text-[#141412]/38'
-                    }`}
-                  >
-                    {item.index}
-                  </span>
-
-                  {/* Inline thumbnail on touch / narrow viewports */}
-                  <div className="h-[34px] w-[46px] shrink-0 overflow-hidden rounded-[6px] bg-[#F1F1EE] lg:hidden">
-                    <AutoPlayMedia item={item} className="block h-full w-full object-cover" />
-                  </div>
-
-                  <span className="truncate text-[14.5px] font-medium tracking-[-0.015em] text-[#141412] transition-transform duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/row:translate-x-[4px]">
-                    {item.title}
-                  </span>
-                </div>
-
-                <div className="flex shrink-0 items-center gap-[20px]">
-                  <span className="inline-flex items-center gap-[6px] font-mono text-[10.5px] uppercase tracking-[0.05em] text-[#141412]/48">
-                    <span
-                      className={`h-[4.5px] w-[4.5px] rounded-full ${
-                        item.mediaType === 'video' ? 'bg-[#E84133]' : 'bg-[#141412]/28'
-                      }`}
-                    />
-                    {item.mediaType === 'video' ? 'Motion' : 'Still'}
-                  </span>
-                  <span
-                    aria-hidden="true"
-                    className="font-mono text-[12px] text-[#141412]/35 transition-all duration-200 group-hover/row:translate-x-[2px] group-hover/row:text-[#141412]"
-                  >
-                    ↗
-                  </span>
-                </div>
+                <AutoPlayMedia
+                  item={item}
+                  onAspectRatio={handleAspectRatio}
+                  className="block h-auto w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/tile:scale-[1.018]"
+                />
               </button>
-            )
-          })}
-
-          {/* Floating Cursor-Tracking Live Media Window (Desktop only) */}
-          <div
-            ref={previewFloatRef}
-            aria-hidden="true"
-            className={`pointer-events-none fixed top-0 left-0 z-40 hidden w-[280px] overflow-hidden rounded-[16px] bg-[#141412] p-[5px] shadow-[0_28px_60px_-20px_rgba(20,20,18,0.42)] transition-opacity duration-200 lg:block ${
-              hoveredIndexItem ? 'opacity-100' : 'opacity-0'
-            }`}
-          >
-            {hoveredIndexItem && (
-              <div className="overflow-hidden rounded-[12px] bg-[#0D0D0C]">
-                {hoveredIndexItem.mediaType === 'video' ? (
-                  <video
-                    key={hoveredIndexItem.id}
-                    src={hoveredIndexItem.src}
-                    autoPlay
-                    muted
-                    loop
-                    playsInline
-                    className="block max-h-[240px] w-full object-cover"
-                  />
-                ) : (
-                  <img
-                    src={hoveredIndexItem.src}
-                    alt=""
-                    className="block max-h-[240px] w-full object-cover"
-                  />
-                )}
-              </div>
-            )}
+            ))}
           </div>
-        </div>
-      )}
+        ))}
+      </div>
 
-      {/* Minimal Fullscreen Lightbox */}
       {activeItem && (
         <div
           role="dialog"

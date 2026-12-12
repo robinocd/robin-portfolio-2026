@@ -243,10 +243,8 @@ function lerp(a: number, b: number, t: number): number {
 
 export function AboutPuck3D({
   choreographyRef,
-  compact = false,
 }: {
-  choreographyRef?: MutableRefObject<AboutPuckChoreography>
-  compact?: boolean
+  choreographyRef: MutableRefObject<AboutPuckChoreography>
 }) {
   const containerRef = useRef<HTMLDivElement>(null)
 
@@ -259,11 +257,11 @@ export function AboutPuck3D({
       window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
     const scene = new THREE.Scene()
-    let width = container.clientWidth || (compact ? 280 : 960)
-    let height = container.clientHeight || (compact ? 280 : 640)
+    let width = container.clientWidth || 390
+    let height = container.clientHeight || 640
 
     const camera = new THREE.PerspectiveCamera(28, width / height, 0.1, 50)
-    camera.position.set(0, 0.04, compact ? 6.6 : 9.4)
+    camera.position.set(0, 0.04, width < 1024 ? 10.2 : 9.4)
 
     const renderer = new THREE.WebGLRenderer({
       antialias: true,
@@ -481,16 +479,17 @@ export function AboutPuck3D({
     }
 
     const shadowTex = track(createSoftShadowTexture())
+    const puckShadowMat = track(
+      new THREE.MeshBasicMaterial({
+        map: shadowTex,
+        transparent: true,
+        depthWrite: false,
+        opacity: 0.78,
+      })
+    )
     const puckShadow = new THREE.Mesh(
       track(new THREE.PlaneGeometry(2.3, 0.68)),
-      track(
-        new THREE.MeshBasicMaterial({
-          map: shadowTex,
-          transparent: true,
-          depthWrite: false,
-          opacity: 0.78,
-        })
-      )
+      puckShadowMat
     )
     puckShadow.position.set(0, -1.24, -0.3)
     puckRoot.add(puckShadow)
@@ -509,13 +508,14 @@ export function AboutPuck3D({
     let nextBlinkAt = performance.now() + 2200
 
     let curX = 0
-    let curY = compact ? 0.06 : 0.02
-    let curScale = compact ? 1.0 : 0.92
+    let curY = 0.02
+    let curScale = width < 1024 ? 0.76 : 0.86
     let curRotX = 0
     let curRotY = 0
     let curRotZ = 0
     let curEyeX = 0
     let curEyeY = 0
+    let curShadowOpacity = 0.78
     let lastDrawKey = ''
 
     const hitTestPuck = (clientX: number, clientY: number) => {
@@ -590,24 +590,105 @@ export function AboutPuck3D({
       if (!isVisible) return
 
       const elapsed = (now - startTime) * 0.001
+      const isMobile = window.innerWidth < 1024
+
+      // Keep camera distance responsive so Puck fits comfortably on both mobile & desktop
+      const desiredCamZ = isMobile
+        ? Math.max(9.6, 5.1 / Math.max(0.45, camera.aspect))
+        : 9.4
+      if (Math.abs(camera.position.z - desiredCamZ) > 0.01) {
+        camera.position.z = lerp(camera.position.z, desiredCamZ, 0.2)
+      }
 
       const vFovRad = THREE.MathUtils.degToRad(camera.fov)
       const visHeight = 2 * Math.tan(vFovRad / 2) * camera.position.z
       const visWidth = visHeight * camera.aspect
-      const sideOffset = Math.min(2.05, visWidth * 0.245)
 
       let targetX = 0
-      let targetY = compact ? 0.06 : 0.02
-      let targetScale = compact ? 1.0 : 0.92
+      let targetY = 0.04
+      let targetScale = isMobile ? 0.76 : 0.86
       let targetRotY = 0
       let targetRotX = 0
       let targetRotZ = 0
       let gazeBiasX = 0
       let gazeBiasY = 0
+      let targetShadowOpacity = 0.78
       let stageMood: AboutPuckMood = 'normal'
 
-      if (!compact && choreographyRef) {
-        const p = choreographyRef.current.progress
+      const p = choreographyRef.current.progress
+
+      if (isMobile) {
+        // Mobile portrait choreography: Puck anchors cleanly in upper stage during Act 2 & 3
+        const mobileTopY = visHeight * 0.285
+        const mobileCloseY = visHeight * 0.11
+
+        if (p < 0.14) {
+          targetX = 0
+          targetY = 0.02
+          targetScale = 0.76
+          targetRotY = 0
+          targetRotX = -0.04
+          stageMood = 'normal'
+        } else if (p < 0.26) {
+          const t = smoothstep((p - 0.14) / 0.12)
+          targetX = 0
+          targetY = lerp(0.02, mobileTopY, t)
+          targetScale = lerp(0.76, 0.62, t)
+          targetRotY = lerp(0, -0.18, t)
+          targetRotX = lerp(-0.04, 0.14, t)
+          targetRotZ = Math.sin(t * Math.PI) * -0.06
+          gazeBiasY = lerp(0, 0.42, t)
+          targetShadowOpacity = lerp(0.78, 0.46, t)
+        } else if (p < 0.44) {
+          targetX = 0
+          targetY = mobileTopY
+          targetScale = 0.62
+          targetRotY = -0.18
+          targetRotX = 0.14
+          gazeBiasY = 0.42
+          targetShadowOpacity = 0.46
+          stageMood = p > 0.36 ? 'happy' : 'normal'
+        } else if (p < 0.56) {
+          const t = smoothstep((p - 0.44) / 0.12)
+          targetX = Math.sin(t * Math.PI) * 0.14
+          targetY = mobileTopY - Math.sin(t * Math.PI) * 0.12
+          targetScale = 0.62 + Math.sin(t * Math.PI) * 0.06
+          targetRotY = lerp(-0.18, Math.PI * 2 + 0.18, t)
+          targetRotX = 0.14
+          targetRotZ = Math.sin(t * Math.PI) * 0.08
+          gazeBiasY = 0.42
+          targetShadowOpacity = 0.46
+        } else if (p < 0.74) {
+          targetX = 0
+          targetY = mobileTopY
+          targetScale = 0.62
+          targetRotY = Math.PI * 2 + 0.18
+          targetRotX = 0.14
+          gazeBiasY = 0.42
+          targetShadowOpacity = 0.46
+          stageMood = p > 0.66 ? 'wink' : 'normal'
+        } else if (p < 0.85) {
+          const t = smoothstep((p - 0.74) / 0.11)
+          targetX = 0
+          targetY = lerp(mobileTopY, mobileCloseY, t)
+          targetScale = lerp(0.62, 0.78, t)
+          targetRotY = lerp(Math.PI * 2 + 0.18, Math.PI * 2, t)
+          targetRotX = lerp(0.14, 0.04, t)
+          gazeBiasY = lerp(0.42, 0.2, t)
+          targetShadowOpacity = lerp(0.46, 0.78, t)
+        } else {
+          targetX = 0
+          targetY = mobileCloseY
+          targetScale = 0.78
+          targetRotY = Math.PI * 2
+          targetRotX = 0.04
+          gazeBiasY = 0.2
+          targetShadowOpacity = 0.78
+          stageMood = p > 0.91 ? 'sparkle' : 'happy'
+        }
+      } else {
+        // Desktop landscape choreography (left/right stage balance)
+        const sideOffset = Math.min(2.05, visWidth * 0.245)
 
         if (p < 0.14) {
           targetX = 0
@@ -675,10 +756,11 @@ export function AboutPuck3D({
         clickPopVel = 0
       }
 
-      const floatY = prefersReducedMotion ? 0 : Math.sin(elapsed * 1.9) * 0.055
+      const floatAmp = isMobile ? 0.036 : 0.055
+      const floatY = prefersReducedMotion ? 0 : Math.sin(elapsed * 1.9) * floatAmp
       const idleTiltZ = prefersReducedMotion ? 0 : Math.sin(elapsed * 1.25) * 0.022
-      const ptrRotY = prefersReducedMotion ? 0 : pointerNormX * 0.18
-      const ptrRotX = prefersReducedMotion ? 0 : -pointerNormY * 0.12
+      const ptrRotY = prefersReducedMotion || isMobile ? 0 : pointerNormX * 0.18
+      const ptrRotX = prefersReducedMotion || isMobile ? 0 : -pointerNormY * 0.12
 
       const damp = 0.11
       curX = lerp(curX, targetX, damp)
@@ -687,6 +769,7 @@ export function AboutPuck3D({
       curRotY = lerp(curRotY, targetRotY + clickSpinBoost + ptrRotY, damp)
       curRotX = lerp(curRotX, targetRotX + ptrRotX, damp)
       curRotZ = lerp(curRotZ, targetRotZ + idleTiltZ, damp)
+      curShadowOpacity = lerp(curShadowOpacity, targetShadowOpacity, damp)
 
       puckRoot.position.set(curX, curY, 0)
       puckRoot.scale.setScalar(curScale)
@@ -695,6 +778,7 @@ export function AboutPuck3D({
       const shadowScale = 1 - floatY * 0.65
       puckShadow.scale.set(shadowScale, shadowScale, 1)
       puckShadow.position.y = -1.24 - floatY * 0.55
+      puckShadowMat.opacity = curShadowOpacity
 
       let blinkAmount = 0
       if (!prefersReducedMotion && now >= nextBlinkAt) {
@@ -709,8 +793,10 @@ export function AboutPuck3D({
       const activeMood: AboutPuckMood =
         overrideMood && now < overrideMoodUntil ? overrideMood : stageMood
 
-      const desiredEyeX = THREE.MathUtils.clamp(gazeBiasX + pointerNormX * 0.35, -0.95, 0.95)
-      const desiredEyeY = THREE.MathUtils.clamp(gazeBiasY - pointerNormY * 0.25, -0.7, 0.7)
+      const ptrEyeX = isMobile ? 0 : pointerNormX * 0.35
+      const ptrEyeY = isMobile ? 0 : -pointerNormY * 0.25
+      const desiredEyeX = THREE.MathUtils.clamp(gazeBiasX + ptrEyeX, -0.95, 0.95)
+      const desiredEyeY = THREE.MathUtils.clamp(gazeBiasY + ptrEyeY, -0.7, 0.7)
       curEyeX = lerp(curEyeX, desiredEyeX, 0.14)
       curEyeY = lerp(curEyeY, desiredEyeY, 0.14)
 
@@ -741,17 +827,13 @@ export function AboutPuck3D({
         container.removeChild(renderer.domElement)
       }
     }
-  }, [choreographyRef, compact])
+  }, [choreographyRef])
 
   return (
     <div
       ref={containerRef}
       aria-hidden="true"
-      className={
-        compact
-          ? 'relative mx-auto h-[260px] w-full max-w-[300px] select-none'
-          : 'pointer-events-none absolute inset-0 z-20 select-none'
-      }
+      className="pointer-events-none absolute inset-0 z-20 select-none"
     />
   )
 }
