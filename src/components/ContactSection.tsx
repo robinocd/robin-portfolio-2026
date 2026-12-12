@@ -1,3 +1,4 @@
+import { scrollToTarget } from '../lib/scroll'
 import { useEffect, useRef, useState } from 'react'
 import { site } from '../data/projects'
 import { playClick, playKeycapSpringSound } from '../lib/sfx'
@@ -971,12 +972,7 @@ export function ContactSection() {
   }
 
   const handleScrollTop = () => {
-    try {
-      playClick('tick')
-    } catch {
-      // Respect audio state safely if unavailable
-    }
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    scrollToTarget(0, 0, { mode: 'fade' })
   }
 
   const isJa = lang === 'ja'
