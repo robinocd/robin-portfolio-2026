@@ -493,14 +493,6 @@ export function WorksSection() {
         })
       }
 
-      // 3. 3-tier staggered horizontal module assembly (locks flush at center stage)
-      const mod0 = cardEl.querySelector<HTMLElement>('[data-work-mod="0"]')
-      const mod1 = cardEl.querySelector<HTMLElement>('[data-work-mod="1"]')
-      const mod2 = cardEl.querySelector<HTMLElement>('[data-work-mod="2"]')
-
-      if (mod0) gsap.set(mod0, { x: d * 24, force3D: true })
-      if (mod1) gsap.set(mod1, { x: d * 48, force3D: true })
-      if (mod2) gsap.set(mod2, { x: d * 72, force3D: true })
 
       // 4. Editorial copy micro-lift into crisp focus
       const copyEl = cardEl.querySelector<HTMLElement>('[data-work-copy]')
@@ -718,8 +710,14 @@ export function WorksSection() {
             aria-valuenow={activeIndex + 1}
             tabIndex={0}
             onKeyDown={(e) => {
-              if (e.key === 'ArrowRight') scrollToCardIndex(activeIndex + 1)
-              if (e.key === 'ArrowLeft') scrollToCardIndex(activeIndex - 1)
+              if (e.key === 'ArrowRight') {
+                e.preventDefault()
+                scrollToCardIndex(activeIndex + 1)
+              }
+              if (e.key === 'ArrowLeft') {
+                e.preventDefault()
+                scrollToCardIndex(activeIndex - 1)
+              }
             }}
             className="group/vernier relative flex h-[28px] max-w-[280px] flex-1 cursor-pointer items-center select-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E84133]"
           >

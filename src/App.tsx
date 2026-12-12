@@ -3,7 +3,7 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
 import type { NavTab } from './data/projects'
-import { scrollState, scrollToTarget } from './lib/scroll'
+import { getHeaderScrollOffset, scrollState, scrollToTarget } from './lib/scroll'
 import {
   getPaperBackgroundStyle,
   getPaperGrainDataUrl,
@@ -142,18 +142,6 @@ export default function App() {
       { rootMargin: '-24% 0px -45% 0px', threshold: 0 }
     )
 
-    const onScrollTopCheck = () => {
-      if (performance.now() < navScrollLockUntilRef.current) return
-      if (
-        window.scrollY <= 80 &&
-        (activeTabRef.current === 'work' ||
-          activeTabRef.current === 'about' ||
-          activeTabRef.current === 'playground')
-      ) {
-        setActiveTabSafe(null)
-      }
-    }
-
     if (workEl) observer.observe(workEl)
     if (aboutEl) observer.observe(aboutEl)
     if (playgroundEl) observer.observe(playgroundEl)
@@ -162,40 +150,45 @@ export default function App() {
       navScrollLockUntilRef.current = 0
     }
     window.addEventListener('scroll', syncActive, { passive: true })
-    window.addEventListener('scroll', onScrollTopCheck, { passive: true })
     window.addEventListener('wheel', unlockOnManualScroll, { passive: true })
     window.addEventListener('touchstart', unlockOnManualScroll, { passive: true })
     return () => {
       observer.disconnect()
       window.removeEventListener('scroll', syncActive)
-      window.removeEventListener('scroll', onScrollTopCheck)
       window.removeEventListener('wheel', unlockOnManualScroll)
       window.removeEventListener('touchstart', unlockOnManualScroll)
     }
   }, [])
 
-  // Support direct /playground route or #playground hash on initial visit
+  // Support direct /playground route or section hash (#work, #about, #playground, #contact) on initial visit
   useEffect(() => {
-    if (
-      window.location.pathname.replace(/\/+$/, '') === '/playground' ||
-      window.location.hash === '#playground'
-    ) {
-      const playgroundEl = document.getElementById('playground')
-      if (playgroundEl) {
-        setActiveTabSafe('playground')
+    const cleanPath = window.location.pathname.replace(/\/+$/, '')
+    const hashId = window.location.hash.replace(/^#/, '')
+    const initialTab: NavTab | null =
+      cleanPath === '/playground'
+        ? 'playground'
+        : hashId === 'work' || hashId === 'about' || hashId === 'playground' || hashId === 'contact'
+          ? hashId
+          : null
+
+    if (initialTab) {
+      const targetEl = document.getElementById(initialTab)
+      if (targetEl) {
+        navScrollLockUntilRef.current = performance.now() + 1200
+        setActiveTabSafe(initialTab)
         window.requestAnimationFrame(() => {
-          scrollToTarget(playgroundEl, -84)
+          scrollToTarget(targetEl, getHeaderScrollOffset())
         })
       }
     }
   }, [])
 
   const handleTabChange = (next: NavTab) => {
-    navScrollLockUntilRef.current = performance.now() + 900
+    navScrollLockUntilRef.current = performance.now() + 1200
     setActiveTabSafe(next)
     const sectionEl = document.getElementById(next) || document.getElementById(`section-${next}`)
     if (sectionEl) {
-      scrollToTarget(sectionEl, -84)
+      scrollToTarget(sectionEl, getHeaderScrollOffset())
     }
   }
 

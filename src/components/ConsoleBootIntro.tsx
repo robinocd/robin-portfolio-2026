@@ -489,7 +489,16 @@ function drawEditorialEyes(
 export function ConsoleBootIntro() {
   const [visible, setVisible] = useState(() => {
     if (typeof window === 'undefined') return false
-    return !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false
+    const forceIntro = new URLSearchParams(window.location.search).has('intro')
+    if (!forceIntro) {
+      try {
+        if (window.sessionStorage.getItem('robin-portfolio-intro-seen') === '1') return false
+      } catch {
+        // Ignore storage errors
+      }
+    }
+    return true
   })
 
   const rootRef = useRef<HTMLDivElement>(null)
@@ -519,6 +528,11 @@ export function ConsoleBootIntro() {
   const dispatchReveal = () => {
     if (revealedRef.current) return
     revealedRef.current = true
+    try {
+      window.sessionStorage.setItem('robin-portfolio-intro-seen', '1')
+    } catch {
+      // Ignore storage errors
+    }
     scrollState.lenis?.start()
     window.dispatchEvent(new CustomEvent('portfolio:intro-reveal'))
   }
@@ -735,6 +749,7 @@ export function ConsoleBootIntro() {
           setVisible(false)
         },
       })
+      tl.timeScale(1.28)
       tlRef.current = tl
 
       // ACT 1 (0.00s -> 1.72s): Calm arrival & eye-tracking across razor-thin hairline (00 -> 94)
@@ -1001,7 +1016,10 @@ export function ConsoleBootIntro() {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' || e.key === ' ') {
         e.preventDefault()
-        tlRef.current?.progress(1)
+        tlRef.current?.progress(1, true)
+        document.documentElement.style.overflow = prevOverflow
+        dispatchReveal()
+        setVisible(false)
       }
     }
     window.addEventListener('keydown', onKeyDown)
@@ -1017,7 +1035,10 @@ export function ConsoleBootIntro() {
 
   const handleSkip = () => {
     playClick('tick')
-    tlRef.current?.progress(1)
+    tlRef.current?.progress(1, true)
+    document.documentElement.style.overflow = ''
+    dispatchReveal()
+    setVisible(false)
   }
 
   if (!visible) return null

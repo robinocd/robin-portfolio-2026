@@ -172,5 +172,5 @@ export const site = {
   behance: 'https://www.behance.net/robinranau2b4d',
   github: 'https://github.com/robinocd',
   linkedin: 'https://www.linkedin.com/in/ranahosen-work/',
-  resume: '#resume',
+  resume: '/resume.pdf',
 }

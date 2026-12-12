@@ -262,7 +262,7 @@ export function TelemetryStrip({
           {/* Far-Right Borderless Download CV CTA */}
           <a
             href="/resume.pdf"
-            download="resume.pdf"
+            download="Robin-Rana-CV.pdf"
             onClick={() => playClick('tick')}
             className="group/dl inline-flex h-[32px] items-center gap-[8px] whitespace-nowrap rounded-[8px] bg-[#F1F1EE] px-[16px] text-[13px] font-medium tracking-[-0.01em] text-[#141412] transition-colors duration-200 hover:bg-signal hover:text-white active:scale-[0.97]"
           >

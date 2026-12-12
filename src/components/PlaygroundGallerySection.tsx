@@ -39,13 +39,37 @@ function AutoPlayMedia({
   onAspectRatio?: (id: string, ratio: number) => void
 }) {
   const videoRef = useRef<HTMLVideoElement>(null)
+  const [shouldLoad, setShouldLoad] = useState(false)
+  const [hasMeta, setHasMeta] = useState(false)
 
   useEffect(() => {
     if (item.mediaType !== 'video') return
     const videoEl = videoRef.current
+    if (!videoEl || typeof IntersectionObserver === 'undefined') {
+      setShouldLoad(true)
+      return
+    }
+
+    const loadObserver = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setShouldLoad(true)
+          loadObserver.disconnect()
+        }
+      },
+      { rootMargin: '650px 0px', threshold: 0.01 }
+    )
+
+    loadObserver.observe(videoEl)
+    return () => loadObserver.disconnect()
+  }, [item.mediaType])
+
+  useEffect(() => {
+    if (item.mediaType !== 'video' || !shouldLoad) return
+    const videoEl = videoRef.current
     if (!videoEl || typeof IntersectionObserver === 'undefined') return
 
-    const observer = new IntersectionObserver(
+    const playObserver = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) void videoEl.play().catch(() => {})
         else videoEl.pause()
@@ -53,26 +77,31 @@ function AutoPlayMedia({
       { rootMargin: '220px 0px', threshold: 0.02 }
     )
 
-    observer.observe(videoEl)
-    return () => observer.disconnect()
-  }, [item.mediaType])
+    playObserver.observe(videoEl)
+    return () => playObserver.disconnect()
+  }, [item.mediaType, shouldLoad])
 
   if (item.mediaType === 'video') {
     return (
       <video
         ref={videoRef}
-        src={item.src}
+        src={shouldLoad ? item.src : undefined}
         muted
         loop
         playsInline
-        preload="metadata"
+        preload={shouldLoad ? 'metadata' : 'none'}
         onLoadedMetadata={(e) => {
+          setHasMeta(true)
           const v = e.currentTarget
           if (onAspectRatio && v.videoWidth > 0 && v.videoHeight > 0) {
             onAspectRatio(item.id, v.videoHeight / v.videoWidth)
           }
+          const rect = v.getBoundingClientRect()
+          if (rect.top < window.innerHeight + 220 && rect.bottom > -220) {
+            void v.play().catch(() => {})
+          }
         }}
-        className={className}
+        className={`${className}${!hasMeta ? ' aspect-[4/3]' : ''}`}
       />
     )
   }

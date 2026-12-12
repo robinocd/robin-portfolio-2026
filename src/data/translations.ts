@@ -291,6 +291,11 @@ export const translations: Record<Language, TranslationSchema> = {
           scope: 'フィンテック・ランディングページ',
           shortLabel: 'フィンテックLP',
         },
+        dispensary: {
+          title: 'Dispensary',
+          scope: 'インタラクティブ3D Webアプリ',
+          shortLabel: '空間3D · Webアプリ',
+        },
         'ryanair-app-revamp': {
           title: 'Ryanair App Revamp',
           scope: '航空モバイルアプリ刷新',

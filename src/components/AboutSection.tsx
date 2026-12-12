@@ -268,7 +268,7 @@ export function AboutSection() {
                 ref={act1BottomWordRef}
                 className="text-[clamp(56px,15vw,92px)] font-semibold leading-[0.88] tracking-[-0.058em] text-[#141412] will-change-transform lg:text-[clamp(78px,9.4vw,138px)]"
               >
-                hosen
+                rana
               </div>
             </div>
           </div>
@@ -379,7 +379,7 @@ export function AboutSection() {
                   </div>
                   <p className="text-[11.5px] leading-[1.52] tracking-[-0.005em] text-[#141412]/72 sm:text-[12.5px] sm:leading-[1.6]">
                     Worked remotely as a UI Designer at TarunSoft Pvt. Limited
-                    (Oct 2025 – Apr 2026) on product UI, reusable components,
+                    (Oct 2025 – Sep 2026) on product UI, reusable components,
                     and web pages.
                   </p>
                 </div>
