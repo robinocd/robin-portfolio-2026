@@ -251,14 +251,26 @@ export function HeroSection() {
                 className="inline-flex items-center gap-[8px] rounded-[12px] border border-[#141412]/[0.16] px-[24px] py-[12px] text-[14.5px] font-semibold tracking-[-0.02em] text-[#1D1D1B] transition-all duration-150 ease-out [background:linear-gradient(180deg,#F1F0EB_0%,#FAF9F6_46%,#FFFFFF_100%)] [box-shadow:inset_0_0_0_1.5px_rgba(255,255,255,0.96),inset_0_1px_2px_rgba(255,255,255,1),0_2px_3px_rgba(20,20,18,0.14),0_5px_10px_rgba(20,20,18,0.07)] group-hover:scale-[0.982] group-hover:border-[#141412]/[0.24] group-hover:[background:linear-gradient(180deg,#E8E5DC_0%,#F4F1EA_48%,#FAF9F6_100%)] group-hover:[box-shadow:inset_0_2.5px_5px_rgba(20,20,18,0.15),inset_0_0_0_1.5px_rgba(255,255,255,0.85),0_1px_2px_rgba(20,20,18,0.10)] group-active:scale-[0.972] group-active:[box-shadow:inset_0_3px_6px_rgba(20,20,18,0.20),inset_0_0_0_1.5px_rgba(255,255,255,0.68)]"
               >
                 <HeroDotMatrixCat />
-                <span role="status" aria-live="polite">
-                  {copied ? (lang === 'ja' ? 'コピー済 ✓' : 'Copied ✓') : t.hero.secondaryCta}
-                </span>
-                <span
-                  aria-hidden="true"
-                  className="font-mono text-[12.5px] text-[#141412]/60 transition-transform duration-150 group-hover:translate-x-[2px]"
-                >
-                  {copied ? '✓' : '→'}
+                <span className="inline-flex items-center justify-start">
+                  {copied ? (
+                    <span
+                      role="status"
+                      aria-live="polite"
+                      className="whitespace-nowrap text-[#E84133]"
+                    >
+                      {lang === 'ja' ? 'コピー済' : 'Copied'}
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-[8px]">
+                      <span className="whitespace-nowrap">{t.hero.secondaryCta}</span>
+                      <span
+                        aria-hidden="true"
+                        className="font-mono text-[12.5px] text-[#141412]/60 transition-transform duration-150 group-hover:translate-x-[2px]"
+                      >
+                        →
+                      </span>
+                    </span>
+                  )}
                 </span>
               </span>
             </button>
