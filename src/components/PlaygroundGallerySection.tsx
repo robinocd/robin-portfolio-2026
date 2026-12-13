@@ -321,10 +321,20 @@ export function PlaygroundGallerySection() {
     const buckets: PlaygroundGalleryItem[][] = Array.from({ length: colCount }, () => [])
     const heights = new Array<number>(colCount).fill(0)
 
-    filteredItems.forEach((item) => {
-      let shortestCol = 0
-      for (let c = 1; c < colCount; c++) {
-        if (heights[c] < heights[shortestCol]) shortestCol = c
+    // Keep first row in original curated order, then place remaining items tallest-first into shortest column for flush bottom alignment
+    const head = filteredItems.slice(0, colCount)
+    const tail = [...filteredItems.slice(colCount)].sort((a, b) => {
+      const ha = ratios[a.id] ?? (a.mediaType === 'video' ? 0.78 : 0.92)
+      const hb = ratios[b.id] ?? (b.mediaType === 'video' ? 0.78 : 0.92)
+      return hb - ha
+    })
+
+    ;[...head, ...tail].forEach((item, idx) => {
+      let shortestCol = idx < colCount ? idx : 0
+      if (idx >= colCount) {
+        for (let c = 1; c < colCount; c++) {
+          if (heights[c] < heights[shortestCol]) shortestCol = c
+        }
       }
       buckets[shortestCol].push(item)
       const h = ratios[item.id] ?? (item.mediaType === 'video' ? 0.78 : 0.92)
@@ -517,15 +527,15 @@ export function PlaygroundGallerySection() {
       ref={sectionRef}
       id="playground"
       aria-label="Playground"
-      className="relative w-full overflow-visible pt-[64px] pb-[96px] lg:pt-[96px] lg:pb-[136px]"
+      className="relative w-full overflow-visible pt-[56px] pb-[32px] lg:pt-[84px] lg:pb-[48px]"
     >
       <h2 className="sr-only">Playground</h2>
       {filterTabs.length > 1 && (
-        <div className="mb-[32px] flex justify-center overflow-x-auto px-[16px] pb-[2px] lg:mb-[44px] lg:overflow-visible lg:px-0">
+        <div className="no-scrollbar mb-[28px] flex w-full justify-start overflow-x-auto py-[2px] sm:justify-center lg:mb-[44px] lg:overflow-visible">
           <div
             role="tablist"
             aria-label="Filter playground items"
-            className="inline-flex max-w-full flex-nowrap items-center gap-[2px] rounded-[13px] border border-[#141412]/[0.09] bg-[#F3F2EE]/90 p-[3.5px] backdrop-blur-sm sm:flex-wrap sm:justify-center"
+            className="mx-auto inline-flex w-max flex-nowrap items-center gap-[2px] rounded-[12px] border border-[#141412]/[0.09] bg-[#F3F2EE]/90 p-[3px] backdrop-blur-sm sm:rounded-[13px] sm:p-[3.5px]"
             style={{
               boxShadow:
                 'inset 0 1px 2px rgba(20, 20, 18, 0.05), 0 1px 0 rgba(255, 255, 255, 0.92)',
@@ -540,7 +550,7 @@ export function PlaygroundGallerySection() {
                   role="tab"
                   aria-selected={selected}
                   onClick={() => setFilter(tab.id)}
-                  className={`inline-flex shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-[9.5px] px-[13px] py-[6.5px] text-[12px] tracking-[-0.012em] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E84133] sm:px-[15px] ${
+                  className={`inline-flex shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-[9px] px-[9.5px] py-[5.5px] text-[11px] tracking-[-0.012em] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E84133] sm:rounded-[9.5px] sm:px-[15px] sm:py-[6.5px] sm:text-[12px] ${
                     selected
                       ? 'bg-[#FAF8F2] font-medium text-[#141412] shadow-[0_1px_3px_rgba(20,20,18,0.1),inset_0_1px_0_rgba(255,255,255,1)]'
                       : 'font-normal text-[#141412]/54 hover:bg-[#FAF8F2]/60 hover:text-[#141412]'

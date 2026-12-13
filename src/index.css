@@ -260,3 +260,11 @@ html.lenis body {
 .group:focus-visible .dot-cat-tail-wag {
   animation: dotCatTailWagFast 0.65s ease-in-out infinite;
 }
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
