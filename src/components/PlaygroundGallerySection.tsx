@@ -449,7 +449,7 @@ export function PlaygroundGallerySection() {
 
       <div
         ref={wallRef}
-        className="group/wall flex items-start gap-[14px] py-[8px] lg:py-[24px]"
+        className="flex items-start gap-[14px] py-[8px] lg:py-[24px]"
       >
         {columns.map((colItems, colIdx) => (
           <div
@@ -466,7 +466,7 @@ export function PlaygroundGallerySection() {
                 data-pg-reveal
                 onClick={() => setActiveItem(item)}
                 aria-label={`Inspect ${item.title}`}
-                className="group/tile relative block w-full cursor-pointer overflow-hidden rounded-[16px] bg-[#F1F1EE] text-left transition-[opacity,filter,transform] duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E84133] [@media(hover:hover)_and_(pointer:fine)]:group-hover/wall:opacity-[0.5] [@media(hover:hover)_and_(pointer:fine)]:group-hover/wall:saturate-[0.85] [@media(hover:hover)_and_(pointer:fine)]:hover:!opacity-100 [@media(hover:hover)_and_(pointer:fine)]:hover:!saturate-100"
+                className="group/tile relative block w-full cursor-pointer overflow-hidden rounded-[16px] bg-[#F1F1EE] text-left transition-transform duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E84133]"
                 style={{ transform: 'translateZ(0)' }}
               >
                 <AutoPlayMedia
