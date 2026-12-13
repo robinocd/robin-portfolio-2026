@@ -16,6 +16,19 @@ interface TelemetryStripProps {
   onToggleSfx: () => void
 }
 
+function LanguageIcon() {
+  return (
+    <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M2.2 4.2h6.4" />
+      <path d="M5.4 2.5v1.7" />
+      <path d="M7.4 4.2c-.5 2.5-2.1 4.6-4.7 5.8" />
+      <path d="M3.6 6.1c1.1 1.6 2.6 2.9 4.5 3.8" />
+      <path d="M9.6 13.5l2.3-5.6 2.3 5.6" />
+      <path d="M10.3 11.9h3.2" />
+    </svg>
+  )
+}
+
 function PatternIcon({ pattern }: { pattern: PaperPattern }) {
   if (pattern === 'grid') {
     return (
@@ -196,12 +209,6 @@ export function TelemetryStrip({
                       : 'font-normal text-[#141412]/54 hover:text-[#141412]'
                   }`}
                 >
-                  {isActive && (
-                    <span
-                      aria-hidden="true"
-                      className="size-[4.5px] shrink-0 rounded-full bg-[#E84133] shadow-[0_0_6px_rgba(232,65,51,0.9)]"
-                    />
-                  )}
                   <span>{displayTabLabel}</span>
                 </button>
               )
@@ -219,7 +226,7 @@ export function TelemetryStrip({
                 'inset 0 1px 2px rgba(20, 20, 18, 0.055), 0 1px 0 rgba(255, 255, 255, 0.95)',
             }}
           >
-            {/* Language Slot-Roll Switch (EN <-> JP) */}
+            {/* Minimalist Bilingual Glyph Icon Switch (EN <-> JP) */}
             <button
               type="button"
               onClick={() => {
@@ -228,34 +235,13 @@ export function TelemetryStrip({
               }}
               title={lang === 'en' ? 'Switch language to Japanese (日本語)' : 'Switch language to English'}
               aria-label={`Language: ${lang === 'en' ? 'English' : 'Japanese'}. Click to toggle.`}
-              className="group/lang inline-flex h-[28px] cursor-pointer items-center gap-[6px] rounded-[8px] px-[9px] font-mono text-[11px] font-semibold tracking-[0.02em] text-[#141412]/78 transition-all duration-150 hover:bg-[#FAF8F2] hover:text-[#141412] hover:shadow-[0_1px_2px_rgba(20,20,18,0.08),inset_0_1px_0_rgba(255,255,255,0.95)] active:translate-y-[0.5px]"
+              className={`inline-flex h-[28px] w-[30px] cursor-pointer items-center justify-center rounded-[8px] transition-all duration-150 active:translate-y-[0.5px] ${
+                lang === 'ja'
+                  ? 'bg-[#FAF8F2] text-[#E84133] shadow-[0_1px_3px_rgba(20,20,18,0.1),inset_0_1px_0_rgba(255,255,255,1)]'
+                  : 'text-[#141412]/72 hover:bg-[#FAF8F2] hover:text-[#141412] hover:shadow-[0_1px_2px_rgba(20,20,18,0.08),inset_0_1px_0_rgba(255,255,255,0.95)]'
+              }`}
             >
-              <span
-                aria-hidden="true"
-                className={`size-[4.5px] shrink-0 rounded-full transition-all duration-200 ${
-                  lang === 'ja'
-                    ? 'bg-[#E84133] shadow-[0_0_5px_rgba(232,65,51,0.8)]'
-                    : 'bg-[#141412]/24'
-                }`}
-              />
-
-              <span className="relative inline-block h-[14px] w-[18px] overflow-hidden tnum">
-                <span
-                  className="flex flex-col transition-transform duration-300"
-                  style={{
-                    transform: lang === 'en' ? 'translate3d(0, 0, 0)' : 'translate3d(0, -14px, 0)',
-                    transitionTimingFunction: 'cubic-bezier(0.22, 1.25, 0.36, 1)',
-                    willChange: 'transform',
-                  }}
-                >
-                  <span className="flex h-[14px] w-[18px] items-center justify-center leading-none text-[#141412]">
-                    EN
-                  </span>
-                  <span className="flex h-[14px] w-[18px] items-center justify-center leading-none text-[#E84133]">
-                    JP
-                  </span>
-                </span>
-              </span>
+              <LanguageIcon />
             </button>
 
             <span aria-hidden="true" className="h-[14px] w-px bg-[#141412]/[0.08]" />
@@ -297,14 +283,6 @@ export function TelemetryStrip({
                   : 'text-[#141412]/48 hover:bg-[#FAF8F2]/60 hover:text-[#141412]/75'
               }`}
             >
-              <span
-                aria-hidden="true"
-                className={`size-[4.5px] shrink-0 rounded-full transition-all duration-200 ${
-                  sfxOn
-                    ? 'bg-[#E84133] shadow-[0_0_6px_rgba(232,65,51,0.9)]'
-                    : 'bg-[#141412]/22'
-                }`}
-              />
               <SfxIcon active={sfxOn} />
               <span className="hidden md:inline">SFX</span>
             </button>

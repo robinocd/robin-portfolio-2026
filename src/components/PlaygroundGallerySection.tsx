@@ -426,12 +426,6 @@ export function PlaygroundGallerySection() {
                       : 'font-normal text-[#141412]/54 hover:bg-[#FAF8F2]/60 hover:text-[#141412]'
                   }`}
                 >
-                  {selected && (
-                    <span
-                      aria-hidden="true"
-                      className="h-[4.5px] w-[4.5px] shrink-0 rounded-full bg-[#E84133] shadow-[0_0_6px_rgba(232,65,51,0.9)]"
-                    />
-                  )}
                   <span>{tab.label}</span>
                   <span
                     className={`font-mono text-[10px] tracking-[0.02em] tnum transition-colors duration-200 ${
