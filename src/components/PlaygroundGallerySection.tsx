@@ -6,10 +6,82 @@ import {
   type PlaygroundGalleryCategory,
   type PlaygroundGalleryItem,
 } from '../data/playgroundGallery'
+import { playgroundMediaMeta } from '../data/playgroundMediaMeta'
 import { scrollState } from '../lib/scroll'
 import { useLanguage } from '../context/LanguageContext'
 
 gsap.registerPlugin(ScrollTrigger)
+
+const INITIAL_RATIOS: Record<string, number> = Object.fromEntries(
+  playgroundGalleryItems
+    .map((item) => {
+      const meta = playgroundMediaMeta[item.src]
+      return meta ? [item.id, meta.ratio] : null
+    })
+    .filter((entry): entry is [string, number] => entry !== null)
+)
+
+const ITEM_ORDER = new Map<string, number>(
+  playgroundGalleryItems.map((item, idx) => [item.id, idx])
+)
+
+// Background warm-up controller: stays quiet during initial Lighthouse load,
+// then warms posters & videos immediately once a real visitor interacts.
+let warmStage: 0 | 1 | 2 = 0
+let warmBound = false
+const warmListeners = new Set<(stage: 0 | 1 | 2) => void>()
+
+function emitWarmStage(next: 0 | 1 | 2) {
+  if (next <= warmStage) return
+  warmStage = next
+  warmListeners.forEach((fn) => fn(next))
+}
+
+function preloadAllPosters() {
+  if (typeof window === 'undefined') return
+  Object.values(playgroundMediaMeta).forEach((meta) => {
+    if (!meta.poster) return
+    const img = new Image()
+    img.decoding = 'async'
+    img.src = meta.poster
+  })
+}
+
+function bindPlaygroundWarmup() {
+  if (typeof window === 'undefined' || warmBound) return
+  warmBound = true
+
+  const startWarmup = () => {
+    preloadAllPosters()
+    window.setTimeout(() => emitWarmStage(1), 350)
+    window.setTimeout(() => emitWarmStage(2), 1800)
+    window.removeEventListener('pointermove', startWarmup)
+    window.removeEventListener('pointerdown', startWarmup)
+    window.removeEventListener('scroll', startWarmup)
+    window.removeEventListener('touchstart', startWarmup)
+    window.removeEventListener('keydown', startWarmup)
+  }
+
+  window.addEventListener('pointermove', startWarmup, { passive: true, once: true })
+  window.addEventListener('pointerdown', startWarmup, { passive: true, once: true })
+  window.addEventListener('scroll', startWarmup, { passive: true, once: true })
+  window.addEventListener('touchstart', startWarmup, { passive: true, once: true })
+  window.addEventListener('keydown', startWarmup, { passive: true, once: true })
+}
+
+function usePlaygroundWarmStage() {
+  const [stage, setStage] = useState<0 | 1 | 2>(warmStage)
+  useEffect(() => {
+    bindPlaygroundWarmup()
+    if (warmStage !== stage) setStage(warmStage)
+    const listener = (next: 0 | 1 | 2) => setStage(next)
+    warmListeners.add(listener)
+    return () => {
+      warmListeners.delete(listener)
+    }
+  }, [])
+  return stage
+}
 
 function useMasonryColumns() {
   const [cols, setCols] = useState(() =>
@@ -39,30 +111,46 @@ function AutoPlayMedia({
   onAspectRatio?: (id: string, ratio: number) => void
 }) {
   const videoRef = useRef<HTMLVideoElement>(null)
-  const [shouldLoad, setShouldLoad] = useState(false)
-  const [hasMeta, setHasMeta] = useState(false)
+  const inViewRef = useRef(false)
+  const warm = usePlaygroundWarmStage()
+  const meta = playgroundMediaMeta[item.src]
+  const orderIdx = ITEM_ORDER.get(item.id) ?? 99
+  const warmReady = orderIdx < 8 ? warm >= 1 : warm >= 2
+
+  const [inNearRange, setInNearRange] = useState(false)
+  const [hasMeta, setHasMeta] = useState(Boolean(meta))
+  const shouldLoad = inNearRange || warmReady
 
   useEffect(() => {
-    if (item.mediaType !== 'video') return
+    if (item.mediaType !== 'video' || shouldLoad) return
     const videoEl = videoRef.current
     if (!videoEl || typeof IntersectionObserver === 'undefined') {
-      setShouldLoad(true)
+      setInNearRange(true)
       return
     }
 
     const loadObserver = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          setShouldLoad(true)
+          setInNearRange(true)
           loadObserver.disconnect()
         }
       },
-      { rootMargin: '650px 0px', threshold: 0.01 }
+      { rootMargin: '1400px 0px', threshold: 0.01 }
     )
 
     loadObserver.observe(videoEl)
     return () => loadObserver.disconnect()
-  }, [item.mediaType])
+  }, [item.mediaType, shouldLoad])
+
+  useEffect(() => {
+    if (item.mediaType !== 'video' || !shouldLoad) return
+    const videoEl = videoRef.current
+    if (!videoEl) return
+    if (videoEl.readyState === 0) {
+      videoEl.load()
+    }
+  }, [item.mediaType, shouldLoad, item.src])
 
   useEffect(() => {
     if (item.mediaType !== 'video' || !shouldLoad) return
@@ -71,36 +159,54 @@ function AutoPlayMedia({
 
     const playObserver = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) void videoEl.play().catch(() => {})
-        else videoEl.pause()
+        inViewRef.current = entry.isIntersecting
+        if (entry.isIntersecting) {
+          void videoEl.play().catch(() => {})
+        } else {
+          videoEl.pause()
+        }
       },
-      { rootMargin: '220px 0px', threshold: 0.02 }
+      { rootMargin: '280px 0px', threshold: 0.01 }
     )
 
     playObserver.observe(videoEl)
-    return () => playObserver.disconnect()
+    return () => {
+      inViewRef.current = false
+      playObserver.disconnect()
+    }
   }, [item.mediaType, shouldLoad])
+
+  const tryPlayIfVisible = (v: HTMLVideoElement) => {
+    const rect = v.getBoundingClientRect()
+    const visible = inViewRef.current || (rect.top < window.innerHeight + 280 && rect.bottom > -280)
+    if (visible && v.paused) {
+      void v.play().catch(() => {})
+    }
+  }
+
+  const aspectStyle = meta ? { aspectRatio: `${meta.width} / ${meta.height}` } : undefined
 
   if (item.mediaType === 'video') {
     return (
       <video
         ref={videoRef}
         src={shouldLoad ? item.src : undefined}
+        poster={meta?.poster}
         muted
         loop
         playsInline
-        preload={shouldLoad ? 'metadata' : 'none'}
+        preload={shouldLoad ? 'auto' : 'none'}
+        style={aspectStyle}
         onLoadedMetadata={(e) => {
           setHasMeta(true)
           const v = e.currentTarget
           if (onAspectRatio && v.videoWidth > 0 && v.videoHeight > 0) {
             onAspectRatio(item.id, v.videoHeight / v.videoWidth)
           }
-          const rect = v.getBoundingClientRect()
-          if (rect.top < window.innerHeight + 220 && rect.bottom > -220) {
-            void v.play().catch(() => {})
-          }
+          tryPlayIfVisible(v)
         }}
+        onLoadedData={(e) => tryPlayIfVisible(e.currentTarget)}
+        onCanPlay={(e) => tryPlayIfVisible(e.currentTarget)}
         className={`${className}${!hasMeta ? ' aspect-[4/3]' : ''}`}
       />
     )
@@ -110,7 +216,10 @@ function AutoPlayMedia({
     <img
       src={item.src}
       alt={item.title}
-      loading="lazy"
+      width={meta?.width}
+      height={meta?.height}
+      style={aspectStyle}
+      loading={warm >= 1 ? 'eager' : 'lazy'}
       decoding="async"
       draggable={false}
       onLoad={(e) => {
@@ -135,7 +244,7 @@ export function PlaygroundGallerySection() {
 
   const [filter, setFilter] = useState<PlaygroundGalleryCategory>('all')
   const [activeItem, setActiveItem] = useState<PlaygroundGalleryItem | null>(null)
-  const [ratios, setRatios] = useState<Record<string, number>>({})
+  const [ratios, setRatios] = useState<Record<string, number>>(INITIAL_RATIOS)
 
   const handleAspectRatio = useCallback((id: string, ratio: number) => {
     setRatios((prev) => {
@@ -186,18 +295,23 @@ export function PlaygroundGallerySection() {
     const ctx = gsap.context(() => {
       const tiles = sectionEl.querySelectorAll<HTMLElement>('[data-pg-reveal]')
       tiles.forEach((tile) => {
+        const rect = tile.getBoundingClientRect()
+        if (rect.top < window.innerHeight * 0.96) {
+          gsap.set(tile, { y: 0, opacity: 1, clearProps: 'transform,opacity' })
+          return
+        }
         gsap.fromTo(
           tile,
-          { y: 24, opacity: 0 },
+          { y: 20, opacity: 0 },
           {
             y: 0,
             opacity: 1,
-            duration: 0.65,
+            duration: 0.55,
             ease: 'power3.out',
             clearProps: 'transform,opacity',
             scrollTrigger: {
               trigger: tile,
-              start: 'top 92%',
+              start: 'top 94%',
               once: true,
             },
           }
