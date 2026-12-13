@@ -1,4 +1,13 @@
-export type PlaygroundGalleryCategory = 'all' | 'motion' | 'stills'
+export type PlaygroundGalleryCategory =
+  | 'all'
+  | 'saved'
+  | 'motion'
+  | 'ui'
+  | 'interaction'
+  | 'web'
+  | 'product'
+  | '3d'
+  | 'ai'
 
 export interface PlaygroundGalleryItem {
   id: string
@@ -6,7 +15,8 @@ export interface PlaygroundGalleryItem {
   title: string
   src: string
   mediaType: 'image' | 'video'
-  category: Exclude<PlaygroundGalleryCategory, 'all'>
+  category: 'motion' | 'stills'
+  tags: Exclude<PlaygroundGalleryCategory, 'all'>[]
   credit: string
 }
 
@@ -18,6 +28,7 @@ export const playgroundGalleryItems: PlaygroundGalleryItem[] = [
     src: '/playground-gallery/01-1.mp4',
     mediaType: 'video',
     category: 'motion',
+    tags: ['saved', 'motion', 'ui', 'interaction'],
     credit: '@marciforrest',
   },
   {
@@ -27,6 +38,7 @@ export const playgroundGalleryItems: PlaygroundGalleryItem[] = [
     src: '/playground-gallery/02-2.webp',
     mediaType: 'image',
     category: 'stills',
+    tags: ['saved', '3d', 'web', 'product'],
     credit: '@studiobakers',
   },
   {
@@ -36,6 +48,7 @@ export const playgroundGalleryItems: PlaygroundGalleryItem[] = [
     src: '/playground-gallery/03-3.mp4',
     mediaType: 'video',
     category: 'motion',
+    tags: ['saved', 'motion', 'ui', 'product'],
     credit: '@neilcdiv',
   },
   {
@@ -45,6 +58,7 @@ export const playgroundGalleryItems: PlaygroundGalleryItem[] = [
     src: '/playground-gallery/04-4.jpg',
     mediaType: 'image',
     category: 'stills',
+    tags: ['saved', 'ui', 'web', 'interaction'],
     credit: '@ux.amanda',
   },
   {
@@ -54,6 +68,7 @@ export const playgroundGalleryItems: PlaygroundGalleryItem[] = [
     src: '/playground-gallery/05-5.mp4',
     mediaType: 'video',
     category: 'motion',
+    tags: ['saved', 'motion', 'interaction', 'ui'],
     credit: '@madisgue',
   },
   {
@@ -63,6 +78,7 @@ export const playgroundGalleryItems: PlaygroundGalleryItem[] = [
     src: '/playground-gallery/06-6.webp',
     mediaType: 'image',
     category: 'stills',
+    tags: ['saved', '3d', 'product'],
     credit: '@suriadesign',
   },
   {
@@ -72,6 +88,7 @@ export const playgroundGalleryItems: PlaygroundGalleryItem[] = [
     src: '/playground-gallery/07-7.mp4',
     mediaType: 'video',
     category: 'motion',
+    tags: ['saved', 'motion', 'ui', 'web'],
     credit: '@_haylca',
   },
   {
@@ -81,6 +98,7 @@ export const playgroundGalleryItems: PlaygroundGalleryItem[] = [
     src: '/playground-gallery/08-8.mp4',
     mediaType: 'video',
     category: 'motion',
+    tags: ['saved', 'motion', '3d', 'ai'],
     credit: '@elias_',
   },
   {
@@ -90,6 +108,7 @@ export const playgroundGalleryItems: PlaygroundGalleryItem[] = [
     src: '/playground-gallery/09-9.mp4',
     mediaType: 'video',
     category: 'motion',
+    tags: ['saved', 'motion', 'interaction', 'product'],
     credit: '@cheungta',
   },
   {
@@ -99,6 +118,7 @@ export const playgroundGalleryItems: PlaygroundGalleryItem[] = [
     src: '/playground-gallery/10-10.mp4',
     mediaType: 'video',
     category: 'motion',
+    tags: ['saved', 'motion', 'ui', 'ai'],
     credit: '@studiobakers',
   },
   {
@@ -108,6 +128,7 @@ export const playgroundGalleryItems: PlaygroundGalleryItem[] = [
     src: '/playground-gallery/11-11.mp4',
     mediaType: 'video',
     category: 'motion',
+    tags: ['saved', 'motion', '3d', 'interaction'],
     credit: '@marciforrest',
   },
   {
@@ -117,6 +138,7 @@ export const playgroundGalleryItems: PlaygroundGalleryItem[] = [
     src: '/playground-gallery/12-12.mp4',
     mediaType: 'video',
     category: 'motion',
+    tags: ['saved', 'motion', 'web', 'ui'],
     credit: '@neilcdiv',
   },
   {
@@ -126,6 +148,7 @@ export const playgroundGalleryItems: PlaygroundGalleryItem[] = [
     src: '/playground-gallery/13-13.mp4',
     mediaType: 'video',
     category: 'motion',
+    tags: ['saved', 'motion', 'product', 'interaction'],
     credit: '@ux.amanda',
   },
   {
@@ -135,6 +158,7 @@ export const playgroundGalleryItems: PlaygroundGalleryItem[] = [
     src: '/playground-gallery/14-14.mp4',
     mediaType: 'video',
     category: 'motion',
+    tags: ['saved', 'motion', 'web', 'ai'],
     credit: '@madisgue',
   },
   {
@@ -144,6 +168,7 @@ export const playgroundGalleryItems: PlaygroundGalleryItem[] = [
     src: '/playground-gallery/15-15.mp4',
     mediaType: 'video',
     category: 'motion',
+    tags: ['saved', 'motion', 'ui', 'interaction'],
     credit: '@_haylca',
   },
   {
@@ -153,6 +178,7 @@ export const playgroundGalleryItems: PlaygroundGalleryItem[] = [
     src: '/playground-gallery/16-16.webp',
     mediaType: 'image',
     category: 'stills',
+    tags: ['saved', 'product', 'ui'],
     credit: '@suriadesign',
   },
   {
@@ -162,6 +188,7 @@ export const playgroundGalleryItems: PlaygroundGalleryItem[] = [
     src: '/playground-gallery/17-17.mp4',
     mediaType: 'video',
     category: 'motion',
+    tags: ['saved', 'motion', '3d', 'ai'],
     credit: '@elias_',
   },
   {
@@ -171,6 +198,7 @@ export const playgroundGalleryItems: PlaygroundGalleryItem[] = [
     src: '/playground-gallery/18-18.mp4',
     mediaType: 'video',
     category: 'motion',
+    tags: ['saved', 'motion', 'web', 'product'],
     credit: '@cheungta',
   },
   {
@@ -180,6 +208,7 @@ export const playgroundGalleryItems: PlaygroundGalleryItem[] = [
     src: '/playground-gallery/19-19.mp4',
     mediaType: 'video',
     category: 'motion',
+    tags: ['saved', 'motion', 'interaction', 'ui'],
     credit: '@studiobakers',
   },
   {
@@ -189,6 +218,7 @@ export const playgroundGalleryItems: PlaygroundGalleryItem[] = [
     src: '/playground-gallery/20-20.mp4',
     mediaType: 'video',
     category: 'motion',
+    tags: ['saved', 'motion', '3d', 'product'],
     credit: '@marciforrest',
   },
 ]

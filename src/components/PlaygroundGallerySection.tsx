@@ -297,8 +297,14 @@ export function PlaygroundGallerySection() {
   const counts = useMemo(
     () => ({
       all: playgroundGalleryItems.length,
-      motion: playgroundGalleryItems.filter((i) => i.category === 'motion').length,
-      stills: playgroundGalleryItems.filter((i) => i.category === 'stills').length,
+      saved: playgroundGalleryItems.filter((i) => i.tags.includes('saved')).length,
+      motion: playgroundGalleryItems.filter((i) => i.tags.includes('motion')).length,
+      ui: playgroundGalleryItems.filter((i) => i.tags.includes('ui')).length,
+      interaction: playgroundGalleryItems.filter((i) => i.tags.includes('interaction')).length,
+      web: playgroundGalleryItems.filter((i) => i.tags.includes('web')).length,
+      product: playgroundGalleryItems.filter((i) => i.tags.includes('product')).length,
+      '3d': playgroundGalleryItems.filter((i) => i.tags.includes('3d')).length,
+      ai: playgroundGalleryItems.filter((i) => i.tags.includes('ai')).length,
     }),
     []
   )
@@ -307,7 +313,7 @@ export function PlaygroundGallerySection() {
     () =>
       filter === 'all'
         ? playgroundGalleryItems
-        : playgroundGalleryItems.filter((item) => item.category === filter),
+        : playgroundGalleryItems.filter((item) => item.tags.includes(filter)),
     [filter]
   )
 
@@ -497,13 +503,12 @@ export function PlaygroundGallerySection() {
 
   const filterTabs: { id: PlaygroundGalleryCategory; label: string; count: number }[] = [
     { id: 'all', label: isJa ? 'すべて' : 'All', count: counts.all },
-    ...(counts.motion > 0
-      ? [{ id: 'motion' as const, label: isJa ? 'モーション' : 'Motion', count: counts.motion }]
-      : []),
-    ...(counts.stills > 0
-      ? [{ id: 'stills' as const, label: isJa ? '静止画' : 'Stills', count: counts.stills }]
-      : []),
-  ]
+    { id: 'motion', label: isJa ? 'モーション' : 'Motion', count: counts.motion },
+    { id: 'ui', label: 'UI', count: counts.ui },
+    { id: 'interaction', label: isJa ? 'インタラクション' : 'Interaction', count: counts.interaction },
+    { id: 'product', label: isJa ? 'プロダクト' : 'Product', count: counts.product },
+    { id: '3d', label: '3D', count: counts['3d'] },
+  ].filter((t) => t.id === 'all' || t.count > 0)
 
   const lightboxIdx = activeItem ? filteredItems.findIndex((i) => i.id === activeItem.id) : -1
 
@@ -516,11 +521,11 @@ export function PlaygroundGallerySection() {
     >
       <h2 className="sr-only">Playground</h2>
       {filterTabs.length > 1 && (
-        <div className="mb-[32px] flex justify-center lg:mb-[44px]">
+        <div className="mb-[32px] flex justify-center overflow-x-auto px-[16px] pb-[2px] lg:mb-[44px] lg:overflow-visible lg:px-0">
           <div
             role="tablist"
             aria-label="Filter playground items"
-            className="inline-flex items-center gap-[4px] rounded-[14px] border border-[#141412]/[0.09] bg-[#F3F2EE]/90 p-[4px] backdrop-blur-sm"
+            className="inline-flex max-w-full flex-nowrap items-center gap-[2px] rounded-[13px] border border-[#141412]/[0.09] bg-[#F3F2EE]/90 p-[3.5px] backdrop-blur-sm sm:flex-wrap sm:justify-center"
             style={{
               boxShadow:
                 'inset 0 1px 2px rgba(20, 20, 18, 0.05), 0 1px 0 rgba(255, 255, 255, 0.92)',
@@ -535,20 +540,13 @@ export function PlaygroundGallerySection() {
                   role="tab"
                   aria-selected={selected}
                   onClick={() => setFilter(tab.id)}
-                  className={`inline-flex cursor-pointer items-center gap-[7px] rounded-[10px] px-[12px] py-[7px] text-[12px] tracking-[-0.01em] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E84133] sm:px-[15px] ${
+                  className={`inline-flex shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-[9.5px] px-[13px] py-[6.5px] text-[12px] tracking-[-0.012em] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E84133] sm:px-[15px] ${
                     selected
-                      ? 'bg-[#FAF8F2] font-semibold text-[#141412] shadow-[0_1px_3px_rgba(20,20,18,0.1),inset_0_1px_0_rgba(255,255,255,1)]'
+                      ? 'bg-[#FAF8F2] font-medium text-[#141412] shadow-[0_1px_3px_rgba(20,20,18,0.1),inset_0_1px_0_rgba(255,255,255,1)]'
                       : 'font-normal text-[#141412]/54 hover:bg-[#FAF8F2]/60 hover:text-[#141412]'
                   }`}
                 >
                   <span>{tab.label}</span>
-                  <span
-                    className={`font-mono text-[10px] tracking-[0.02em] tnum transition-colors duration-200 ${
-                      selected ? 'text-[#141412]/52' : 'text-[#141412]/38'
-                    }`}
-                  >
-                    {String(tab.count).padStart(2, '0')}
-                  </span>
                 </button>
               )
             })}
