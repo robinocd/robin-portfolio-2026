@@ -718,10 +718,16 @@ export function PlaygroundGallerySection() {
                   <video
                     key={activeItem.id}
                     src={activeItem.src}
-                    controls
+                    poster={playgroundMediaMeta[activeItem.src]?.poster}
+                    muted
                     autoPlay
                     loop
                     playsInline
+                    disablePictureInPicture
+                    controlsList="nodownload nofullscreen noremoteplayback"
+                    onLoadedData={(e) => {
+                      void e.currentTarget.play().catch(() => {})
+                    }}
                     className="max-h-[78vh] w-auto max-w-full object-contain"
                   />
                 ) : (
