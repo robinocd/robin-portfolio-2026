@@ -521,14 +521,15 @@ export function PlaygroundGallerySection() {
     s.targetScale = 0.72
   }
 
-  const filterTabs: { id: PlaygroundGalleryCategory; label: string; count: number }[] = [
+  const rawFilterTabs: { id: PlaygroundGalleryCategory; label: string; count: number }[] = [
     { id: 'all', label: isJa ? 'すべて' : 'All', count: counts.all },
     { id: 'motion', label: isJa ? 'モーション' : 'Motion', count: counts.motion },
     { id: 'ui', label: 'UI', count: counts.ui },
     { id: 'interaction', label: isJa ? 'インタラクション' : 'Interaction', count: counts.interaction },
     { id: 'product', label: isJa ? 'プロダクト' : 'Product', count: counts.product },
     { id: '3d', label: '3D', count: counts['3d'] },
-  ].filter((t) => t.id === 'all' || t.count > 0)
+  ]
+  const filterTabs = rawFilterTabs.filter((t) => t.id === 'all' || t.count > 0)
 
   const lightboxIdx = activeItem ? filteredItems.findIndex((i) => i.id === activeItem.id) : -1
 
