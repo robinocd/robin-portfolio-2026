@@ -19,14 +19,14 @@ interface TelemetryStripProps {
 function PatternIcon({ pattern }: { pattern: PaperPattern }) {
   if (pattern === 'grid') {
     return (
-      <svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.25" aria-hidden>
+      <svg width="12" height="12" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.25" aria-hidden>
         <path d="M1 4.75h12M1 9.25h12M4.75 1v12M9.25 1v12" />
       </svg>
     )
   }
   if (pattern === 'dots') {
     return (
-      <svg width="13" height="13" viewBox="0 0 14 14" fill="currentColor" aria-hidden>
+      <svg width="12" height="12" viewBox="0 0 14 14" fill="currentColor" aria-hidden>
         {[2.5, 7, 11.5].map((cx) =>
           [2.5, 7, 11.5].map((cy) => <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r="1" />)
         )}
@@ -34,7 +34,7 @@ function PatternIcon({ pattern }: { pattern: PaperPattern }) {
     )
   }
   return (
-    <svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.25" aria-hidden>
+    <svg width="12" height="12" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.25" aria-hidden>
       <rect x="2" y="2" width="10" height="10" rx="2" />
     </svg>
   )
@@ -42,7 +42,7 @@ function PatternIcon({ pattern }: { pattern: PaperPattern }) {
 
 function SfxIcon({ active }: { active: boolean }) {
   return (
-    <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       <path d="M2.5 6.2H5.2L8.6 3.5V12.5L5.2 9.8H2.5V6.2Z" />
       {active ? (
         <>
@@ -80,7 +80,7 @@ export function TelemetryStrip({
       hadActiveRef.current = false
       gsap.to(pill, {
         opacity: 0,
-        duration: 0.12,
+        duration: 0.14,
         ease: 'power2.out',
         overwrite: true,
       })
@@ -116,8 +116,8 @@ export function TelemetryStrip({
         width: targetW,
         scaleX: 1,
         opacity: 1,
-        duration: 0.22,
-        ease: 'power2.out',
+        duration: 0.24,
+        ease: 'power3.out',
         force3D: true,
         overwrite: true,
       })
@@ -137,31 +137,45 @@ export function TelemetryStrip({
 
   return (
     <header
-      className="sticky top-[20px] z-[500] flex min-h-[64px] items-center bg-[#FBFBF9]"
-      style={{ borderBottom: '1px solid rgba(20, 20, 18, 0.09)' }}
+      className="sticky top-[20px] z-[500] flex min-h-[64px] items-center bg-[#FBFBF9]/92 backdrop-blur-md"
+      style={{
+        borderBottom: '1px solid rgba(20, 20, 18, 0.08)',
+        boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.9)',
+      }}
     >
       <div className="flex w-full flex-wrap items-center justify-between gap-x-[12px] gap-y-[8px] px-[16px] py-[12px] sm:gap-[16px] sm:px-[24px] sm:py-[12px] lg:flex-nowrap lg:px-[48px]">
-        {/* Left: Minimal VU-Meter + Tactile Rotary Selector + Borderless Sliding Nav Tabs */}
-        <div className="flex flex-wrap items-center gap-x-[12px] gap-y-[8px] sm:gap-[16px]">
+        {/* Left: VU-Meter + Rotary Selector + Recessed Tactile Nav Console */}
+        <div className="flex flex-wrap items-center gap-x-[12px] gap-y-[8px] sm:gap-[14px]">
           <VUMeter />
-          <div className="hidden h-[16px] w-px bg-[#141412]/10 sm:block" />
+          <div className="hidden h-[18px] w-px bg-[#141412]/[0.09] sm:block" />
           <RotaryDial value={activeTab} onChange={onTabChange} />
 
-          {/* Borderless Sliding Segmented Nav Track: Work | About me | Playground | Contact */}
+          {/* Recessed Segmented Nav Track */}
           <nav
             role="tablist"
             aria-label="Primary navigation"
-            className="relative inline-flex h-[32px] items-center rounded-[8px] bg-[#F1F1EE] p-[4px]"
+            className="relative inline-flex h-[36px] items-center rounded-[11px] border border-[#141412]/[0.09] bg-[#F2F1ED]/95 p-[3px]"
+            style={{
+              boxShadow:
+                'inset 0 1px 2px rgba(20, 20, 18, 0.055), 0 1px 0 rgba(255, 255, 255, 0.95)',
+            }}
           >
+            {/* Alabaster Keycap matching active SFX switch (#FAF8F2) */}
             <span
               ref={indicatorRef}
               aria-hidden="true"
-              className="pointer-events-none absolute top-[4px] bottom-[4px] left-0 rounded-[4px] bg-signal duration-300"
-              style={{ opacity: 0, willChange: 'transform, width, opacity' }}
+              className="pointer-events-none absolute top-[3px] bottom-[3px] left-0 rounded-[8px] bg-[#FAF8F2]"
+              style={{
+                opacity: 0,
+                willChange: 'transform, width, opacity',
+                boxShadow:
+                  '0 1px 3px rgba(20, 20, 18, 0.1), inset 0 1px 0 rgba(255, 255, 255, 1)',
+              }}
             />
+
             {NAV_TABS.map((tab, idx) => {
-              const navLabels = [t.nav.work, t.nav.about, t.nav.playground, t.nav.contact];
-              const displayTabLabel = navLabels[idx] ?? tab.label;
+              const navLabels = [t.nav.work, t.nav.about, t.nav.playground, t.nav.contact]
+              const displayTabLabel = navLabels[idx] ?? tab.label
               const isActive = tab.id === activeTab
               return (
                 <button
@@ -176,99 +190,136 @@ export function TelemetryStrip({
                     playClick('detent')
                     onTabChange(tab.id)
                   }}
-                  className={`relative z-10 inline-flex h-[24px] items-center whitespace-nowrap rounded-[4px] px-[8px] text-[12px] font-medium leading-none tracking-[-0.01em] transition-colors duration-200 sm:px-[12px] ${
-                    isActive ? 'text-white' : 'text-[#141412]/66 hover:text-signal'
+                  className={`relative z-10 inline-flex h-[28px] cursor-pointer items-center gap-[6px] whitespace-nowrap rounded-[8px] px-[10px] text-[12px] leading-none tracking-[-0.012em] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E84133] sm:px-[13px] ${
+                    isActive
+                      ? 'font-semibold text-[#141412]'
+                      : 'font-normal text-[#141412]/54 hover:text-[#141412]'
                   }`}
                 >
-                  {displayTabLabel}
+                  {isActive && (
+                    <span
+                      aria-hidden="true"
+                      className="size-[4.5px] shrink-0 rounded-full bg-[#E84133] shadow-[0_0_6px_rgba(232,65,51,0.9)]"
+                    />
+                  )}
+                  <span>{displayTabLabel}</span>
                 </button>
               )
             })}
           </nav>
         </div>
 
-        {/* Right: Paper Pattern Switcher + SFX Toggle + Borderless Download CV CTA */}
-        <div className="flex shrink-0 items-center gap-[8px]">
-          {/* Option 01: Flat Borderless Slot-Roll Shutter (EN <-> JP) */}
-          <button
-            type="button"
-            onClick={() => {
-              playClick('tick')
-              setLang(lang === 'en' ? 'ja' : 'en')
+        {/* Right: Unified Hardware Utility Switch Bank + Matching SFX-Style Download CV Keycap */}
+        <div className="flex shrink-0 items-center gap-[10px]">
+          {/* Recessed Utility Bank: Language | Surface Pattern | SFX Toggle */}
+          <div
+            className="inline-flex h-[36px] items-center gap-[2px] rounded-[11px] border border-[#141412]/[0.09] bg-[#F2F1ED]/95 p-[3px]"
+            style={{
+              boxShadow:
+                'inset 0 1px 2px rgba(20, 20, 18, 0.055), 0 1px 0 rgba(255, 255, 255, 0.95)',
             }}
-            title={lang === 'en' ? 'Switch language to Japanese (日本語)' : 'Switch language to English'}
-            aria-label={`Language: ${lang === 'en' ? 'English' : 'Japanese'}. Click to toggle.`}
-            className="group/lang inline-flex h-[32px] items-center gap-[8px] rounded-[8px] bg-[#F1F1EE] px-[12px] text-[11.5px] font-medium tracking-[-0.01em] text-[#141412]/80 transition-colors duration-200 hover:text-signal active:scale-[0.97]"
           >
-            {/* Precision detent pin */}
-            <span
-              aria-hidden="true"
-              className={`size-[5px] shrink-0 rounded-full transition-colors duration-200 ${
-                lang === 'ja' ? 'bg-signal' : 'bg-[#141412]/28'
-              }`}
-            />
-
-            {/* Vertical Slot-Roll Aperture */}
-            <span className="relative inline-block h-[15px] w-[20px] overflow-hidden tnum">
+            {/* Language Slot-Roll Switch (EN <-> JP) */}
+            <button
+              type="button"
+              onClick={() => {
+                playClick('tick')
+                setLang(lang === 'en' ? 'ja' : 'en')
+              }}
+              title={lang === 'en' ? 'Switch language to Japanese (日本語)' : 'Switch language to English'}
+              aria-label={`Language: ${lang === 'en' ? 'English' : 'Japanese'}. Click to toggle.`}
+              className="group/lang inline-flex h-[28px] cursor-pointer items-center gap-[6px] rounded-[8px] px-[9px] font-mono text-[11px] font-semibold tracking-[0.02em] text-[#141412]/78 transition-all duration-150 hover:bg-[#FAF8F2] hover:text-[#141412] hover:shadow-[0_1px_2px_rgba(20,20,18,0.08),inset_0_1px_0_rgba(255,255,255,0.95)] active:translate-y-[0.5px]"
+            >
               <span
-                className="flex flex-col transition-transform duration-300"
-                style={{
-                  transform: lang === 'en' ? 'translate3d(0, 0, 0)' : 'translate3d(0, -15px, 0)',
-                  transitionTimingFunction: 'cubic-bezier(0.22, 1.25, 0.36, 1)',
-                  willChange: 'transform',
-                }}
-              >
-                <span className="flex h-[15px] w-[20px] items-center justify-center font-semibold leading-none text-[#141412] group-hover/lang:text-signal">
-                  EN
-                </span>
-                <span className="flex h-[15px] w-[20px] items-center justify-center font-semibold leading-none text-signal">
-                  JP
+                aria-hidden="true"
+                className={`size-[4.5px] shrink-0 rounded-full transition-all duration-200 ${
+                  lang === 'ja'
+                    ? 'bg-[#E84133] shadow-[0_0_5px_rgba(232,65,51,0.8)]'
+                    : 'bg-[#141412]/24'
+                }`}
+              />
+
+              <span className="relative inline-block h-[14px] w-[18px] overflow-hidden tnum">
+                <span
+                  className="flex flex-col transition-transform duration-300"
+                  style={{
+                    transform: lang === 'en' ? 'translate3d(0, 0, 0)' : 'translate3d(0, -14px, 0)',
+                    transitionTimingFunction: 'cubic-bezier(0.22, 1.25, 0.36, 1)',
+                    willChange: 'transform',
+                  }}
+                >
+                  <span className="flex h-[14px] w-[18px] items-center justify-center leading-none text-[#141412]">
+                    EN
+                  </span>
+                  <span className="flex h-[14px] w-[18px] items-center justify-center leading-none text-[#E84133]">
+                    JP
+                  </span>
                 </span>
               </span>
-            </span>
-          </button>
+            </button>
 
-          <button
-            type="button"
-            onClick={() => {
-              playClick('tick')
-              onCyclePaperPattern()
-            }}
-            title="Switch paper background pattern"
-            aria-label={`Paper pattern: ${lang === 'ja' ? (paperPattern === 'dots' ? 'ドット' : paperPattern === 'grid' ? '方眼' : '無地') : patternMeta.label}. Click to cycle.`}
-            className="inline-flex h-[32px] items-center gap-[8px] rounded-[8px] bg-[#F1F1EE] px-[12px] text-[11.5px] font-medium tracking-[-0.01em] text-[#141412]/72 transition-colors duration-200 hover:text-signal active:scale-[0.97]"
-          >
-            <PatternIcon pattern={paperPattern} />
-            <span className="hidden sm:inline">{lang === 'ja' ? (paperPattern === 'dots' ? 'ドット' : paperPattern === 'grid' ? '方眼' : '無地') : patternMeta.label}</span>
-          </button>
+            <span aria-hidden="true" className="h-[14px] w-px bg-[#141412]/[0.08]" />
 
-          <button
-            type="button"
-            onClick={onToggleSfx}
-            aria-pressed={sfxOn}
-            title={sfxOn ? 'Disable tactile click SFX' : 'Enable subtle mechanical click SFX'}
-            className={`inline-flex h-[32px] items-center gap-[8px] rounded-[8px] px-[12px] text-[11.5px] font-medium tracking-[-0.01em] transition-colors duration-200 active:scale-[0.97] ${
-              sfxOn
-                ? 'bg-signal text-white'
-                : 'bg-[#F1F1EE] text-[#141412]/64 hover:text-signal'
-            }`}
-          >
-            <SfxIcon active={sfxOn} />
-            <span className="hidden md:inline">SFX</span>
-          </button>
+            {/* Paper Surface Pattern Switch */}
+            <button
+              type="button"
+              onClick={() => {
+                playClick('tick')
+                onCyclePaperPattern()
+              }}
+              title="Switch paper background pattern"
+              aria-label={`Paper pattern: ${lang === 'ja' ? (paperPattern === 'dots' ? 'ドット' : paperPattern === 'grid' ? '方眼' : '無地') : patternMeta.label}. Click to cycle.`}
+              className="inline-flex h-[28px] cursor-pointer items-center gap-[6px] rounded-[8px] px-[9px] text-[11.5px] font-medium tracking-[-0.01em] text-[#141412]/72 transition-all duration-150 hover:bg-[#FAF8F2] hover:text-[#141412] hover:shadow-[0_1px_2px_rgba(20,20,18,0.08),inset_0_1px_0_rgba(255,255,255,0.95)] active:translate-y-[0.5px]"
+            >
+              <PatternIcon pattern={paperPattern} />
+              <span className="hidden sm:inline">
+                {lang === 'ja'
+                  ? paperPattern === 'dots'
+                    ? 'ドット'
+                    : paperPattern === 'grid'
+                      ? '方眼'
+                      : '無地'
+                  : patternMeta.label}
+              </span>
+            </button>
 
-          <div className="mx-[4px] hidden h-[16px] w-px bg-[#141412]/10 sm:block" />
+            <span aria-hidden="true" className="h-[14px] w-px bg-[#141412]/[0.08]" />
 
-          {/* Far-Right Borderless Download CV CTA */}
+            {/* Tactile SFX Micro-Switch with Live Signal LED */}
+            <button
+              type="button"
+              onClick={onToggleSfx}
+              aria-pressed={sfxOn}
+              title={sfxOn ? 'Disable tactile click SFX' : 'Enable subtle mechanical click SFX'}
+              className={`inline-flex h-[28px] cursor-pointer items-center gap-[6px] rounded-[8px] px-[9px] font-mono text-[11px] font-semibold tracking-[0.03em] transition-all duration-150 active:translate-y-[0.5px] ${
+                sfxOn
+                  ? 'bg-[#FAF8F2] text-[#141412] shadow-[0_1px_3px_rgba(20,20,18,0.1),inset_0_1px_0_rgba(255,255,255,1)]'
+                  : 'text-[#141412]/48 hover:bg-[#FAF8F2]/60 hover:text-[#141412]/75'
+              }`}
+            >
+              <span
+                aria-hidden="true"
+                className={`size-[4.5px] shrink-0 rounded-full transition-all duration-200 ${
+                  sfxOn
+                    ? 'bg-[#E84133] shadow-[0_0_6px_rgba(232,65,51,0.9)]'
+                    : 'bg-[#141412]/22'
+                }`}
+              />
+              <SfxIcon active={sfxOn} />
+              <span className="hidden md:inline">SFX</span>
+            </button>
+          </div>
+
+          {/* Matching Alabaster Keycap Download CV CTA (#FAF8F2) */}
           <a
             href="/resume.pdf"
             download="Robin-Rana-CV.pdf"
             onClick={() => playClick('tick')}
-            className="group/dl inline-flex h-[32px] items-center gap-[8px] whitespace-nowrap rounded-[8px] bg-[#F1F1EE] px-[16px] text-[13px] font-medium tracking-[-0.01em] text-[#141412] transition-colors duration-200 hover:bg-signal hover:text-white active:scale-[0.97]"
+            className="group/dl inline-flex h-[36px] items-center gap-[7px] whitespace-nowrap rounded-[11px] border border-[#141412]/[0.1] bg-[#FAF8F2] px-[14px] text-[12px] font-semibold tracking-[-0.01em] text-[#141412] shadow-[0_1px_3px_rgba(20,20,18,0.1),inset_0_1px_0_rgba(255,255,255,1)] transition-all duration-150 hover:border-[#141412]/[0.18] hover:bg-white active:translate-y-[0.5px]"
           >
             <svg
-              width="15"
-              height="15"
+              width="14"
+              height="14"
               viewBox="0 0 16 16"
               fill="none"
               stroke="currentColor"
@@ -276,9 +327,9 @@ export function TelemetryStrip({
               strokeLinecap="round"
               strokeLinejoin="round"
               aria-hidden="true"
-              className="shrink-0"
+              className="shrink-0 text-[#E84133]"
             >
-              <g className="transition-transform duration-200 ease-out group-hover/dl:translate-y-[2px]">
+              <g className="transition-transform duration-200 ease-out group-hover/dl:translate-y-[1.5px]">
                 <path d="M8 2.25V10.25" />
                 <path d="M5 7.5L8 10.5L11 7.5" />
               </g>
