@@ -689,14 +689,6 @@ export function PlaygroundGallerySection() {
               ))}
             </div>
 
-            {/* Minimal Click Affordance Pill along Lower Lens Rim */}
-            <div className="pointer-events-none absolute inset-x-0 bottom-[12px] z-20 flex justify-center">
-              <span className="inline-flex items-center gap-[4px] rounded-full border border-white/60 bg-[#FAF8F2]/88 px-[9px] py-[3.5px] font-mono text-[9.5px] font-medium tracking-[0.03em] text-[#141412]/88 uppercase shadow-[0_2px_10px_rgba(20,20,18,0.14)] backdrop-blur-md">
-                <span>Open</span>
-                <span aria-hidden="true">↗</span>
-              </span>
-            </div>
-
             {/* Tactile Optical Glass Bevel Rim & Specular Sheen */}
             <div
               className="pointer-events-none absolute inset-0 rounded-full"
