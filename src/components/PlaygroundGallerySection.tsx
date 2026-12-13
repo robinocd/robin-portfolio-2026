@@ -319,26 +319,36 @@ export function PlaygroundGallerySection() {
 
   const columns = useMemo(() => {
     const buckets: PlaygroundGalleryItem[][] = Array.from({ length: colCount }, () => [])
-    const heights = new Array<number>(colCount).fill(0)
+    if (colCount <= 1) {
+      buckets[0] = [...filteredItems]
+      return buckets
+    }
 
-    // Keep first row in original curated order, then place remaining items tallest-first into shortest column for flush bottom alignment
+    const heights = new Array<number>(colCount).fill(0)
+    // Give middle column a slight base offset so it gets 1 fewer card and aligns flush at the bottom with outer columns
+    if (colCount === 3) {
+      heights[1] = 0.65
+    }
+
+    const getH = (item: PlaygroundGalleryItem) =>
+      (ratios[item.id] ?? (item.mediaType === 'video' ? 0.78 : 0.92)) + 0.045
+
+    // Keep first row in original curated order
     const head = filteredItems.slice(0, colCount)
-    const tail = [...filteredItems.slice(colCount)].sort((a, b) => {
-      const ha = ratios[a.id] ?? (a.mediaType === 'video' ? 0.78 : 0.92)
-      const hb = ratios[b.id] ?? (b.mediaType === 'video' ? 0.78 : 0.92)
-      return hb - ha
+    head.forEach((item, idx) => {
+      buckets[idx].push(item)
+      heights[idx] += getH(item)
     })
 
-    ;[...head, ...tail].forEach((item, idx) => {
-      let shortestCol = idx < colCount ? idx : 0
-      if (idx >= colCount) {
-        for (let c = 1; c < colCount; c++) {
-          if (heights[c] < heights[shortestCol]) shortestCol = c
-        }
+    // Distribute remaining items strictly into the shortest column
+    const tail = filteredItems.slice(colCount)
+    tail.forEach((item) => {
+      let shortestCol = 0
+      for (let c = 1; c < colCount; c++) {
+        if (heights[c] < heights[shortestCol]) shortestCol = c
       }
       buckets[shortestCol].push(item)
-      const h = ratios[item.id] ?? (item.mediaType === 'video' ? 0.78 : 0.92)
-      heights[shortestCol] += h + 0.04
+      heights[shortestCol] += getH(item)
     })
 
     return buckets

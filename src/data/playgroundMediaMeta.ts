@@ -82,5 +82,58 @@ export const playgroundMediaMeta: Record<string, PlaygroundMediaMeta> = {
     "height": 800,
     "ratio": 1.25,
     "width": 640
+  },
+  "/playground-gallery/15-sandro-zito.mp4": {
+    "height": 720,
+    "poster": "/playground-gallery/posters/15-sandro-zito.jpg",
+    "ratio": 0.5625,
+    "width": 1280
+  },
+  "/playground-gallery/16-vortex-thanhbean.jpg": {
+    "height": 1200,
+    "ratio": 1,
+    "width": 1200
+  },
+  "/playground-gallery/17-illia-holubka.mp4": {
+    "height": 720,
+    "poster": "/playground-gallery/posters/17-illia-holubka.jpg",
+    "ratio": 0.5625,
+    "width": 1280
+  },
+  "/playground-gallery/18-yeongseo-yu.mp4": {
+    "height": 720,
+    "poster": "/playground-gallery/posters/18-yeongseo-yu.jpg",
+    "ratio": 0.5625,
+    "width": 1280
+  },
+  "/playground-gallery/19-julio-caggiano.mp4": {
+    "height": 720,
+    "poster": "/playground-gallery/posters/19-julio-caggiano.jpg",
+    "ratio": 0.5625,
+    "width": 1280
+  },
+  "/playground-gallery/20-studio-baseline.mp4": {
+    "height": 720,
+    "poster": "/playground-gallery/posters/20-studio-baseline.jpg",
+    "ratio": 0.5625,
+    "width": 1280
+  },
+  "/playground-gallery/21-relate-studio.mp4": {
+    "height": 720,
+    "poster": "/playground-gallery/posters/21-relate-studio.jpg",
+    "ratio": 0.5625,
+    "width": 1280
+  },
+  "/playground-gallery/22-pixlpin.mp4": {
+    "height": 720,
+    "poster": "/playground-gallery/posters/22-pixlpin.jpg",
+    "ratio": 0.5625,
+    "width": 1280
+  },
+  "/playground-gallery/23-earnedits.mp4": {
+    "height": 720,
+    "poster": "/playground-gallery/posters/23-earnedits.jpg",
+    "ratio": 0.5625,
+    "width": 1280
   }
 }
