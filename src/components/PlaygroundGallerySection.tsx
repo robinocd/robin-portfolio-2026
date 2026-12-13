@@ -25,8 +25,6 @@ const ITEM_ORDER = new Map<string, number>(
   playgroundGalleryItems.map((item, idx) => [item.id, idx])
 )
 
-// Background warm-up controller: stays quiet during initial Lighthouse load,
-// then warms posters & videos immediately once a real visitor interacts.
 let warmStage: 0 | 1 | 2 = 0
 let warmBound = false
 const warmListeners = new Set<(stage: 0 | 1 | 2) => void>()
@@ -101,14 +99,40 @@ function useMasonryColumns() {
   return cols
 }
 
+function useDesktopGlassMode() {
+  const [enabled, setEnabled] = useState(() => {
+    if (typeof window === 'undefined') return false
+    return (
+      window.innerWidth >= 1024 &&
+      window.matchMedia('(hover: hover) and (pointer: fine)').matches
+    )
+  })
+
+  useEffect(() => {
+    const mq = window.matchMedia('(hover: hover) and (pointer: fine)')
+    const check = () => setEnabled(window.innerWidth >= 1024 && mq.matches)
+    check()
+    window.addEventListener('resize', check, { passive: true })
+    mq.addEventListener?.('change', check)
+    return () => {
+      window.removeEventListener('resize', check)
+      mq.removeEventListener?.('change', check)
+    }
+  }, [])
+
+  return enabled
+}
+
 function AutoPlayMedia({
   item,
   className = '',
   onAspectRatio,
+  mirror = false,
 }: {
   item: PlaygroundGalleryItem
   className?: string
   onAspectRatio?: (id: string, ratio: number) => void
+  mirror?: boolean
 }) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const inViewRef = useRef(false)
@@ -200,7 +224,7 @@ function AutoPlayMedia({
         onLoadedMetadata={(e) => {
           setHasMeta(true)
           const v = e.currentTarget
-          if (onAspectRatio && v.videoWidth > 0 && v.videoHeight > 0) {
+          if (!mirror && onAspectRatio && v.videoWidth > 0 && v.videoHeight > 0) {
             onAspectRatio(item.id, v.videoHeight / v.videoWidth)
           }
           tryPlayIfVisible(v)
@@ -215,7 +239,7 @@ function AutoPlayMedia({
   return (
     <img
       src={item.src}
-      alt={item.title}
+      alt={mirror ? '' : item.title}
       width={meta?.width}
       height={meta?.height}
       style={aspectStyle}
@@ -224,7 +248,7 @@ function AutoPlayMedia({
       draggable={false}
       onLoad={(e) => {
         const img = e.currentTarget
-        if (onAspectRatio && img.naturalWidth > 0 && img.naturalHeight > 0) {
+        if (!mirror && onAspectRatio && img.naturalWidth > 0 && img.naturalHeight > 0) {
           onAspectRatio(item.id, img.naturalHeight / img.naturalWidth)
         }
       }}
@@ -237,10 +261,26 @@ export function PlaygroundGallerySection() {
   const { lang } = useLanguage()
   const isJa = lang === 'ja'
   const colCount = useMasonryColumns()
+  const desktopGlass = useDesktopGlassMode()
 
   const sectionRef = useRef<HTMLElement>(null)
   const wallRef = useRef<HTMLDivElement>(null)
   const colRefs = useRef<(HTMLDivElement | null)[]>([])
+  const mirrorColRefs = useRef<(HTMLDivElement | null)[]>([])
+  const lensRef = useRef<HTMLDivElement>(null)
+  const lensInnerRef = useRef<HTMLDivElement>(null)
+
+  const lensStateRef = useRef({
+    targetX: -999,
+    targetY: -999,
+    curX: -999,
+    curY: -999,
+    targetOpacity: 0,
+    curOpacity: 0,
+    targetScale: 0.72,
+    curScale: 0.72,
+    active: false,
+  })
 
   const [filter, setFilter] = useState<PlaygroundGalleryCategory>('all')
   const [activeItem, setActiveItem] = useState<PlaygroundGalleryItem | null>(null)
@@ -287,6 +327,54 @@ export function PlaygroundGallerySection() {
     return buckets
   }, [filteredItems, colCount, ratios])
 
+  // Smooth spring physics loop for the desktop glass lens
+  useEffect(() => {
+    if (!desktopGlass) return
+
+    const LENS_RADIUS = 102 // 204px compact optical glass diameter
+    const MAGNIFY = 1.045 // subtle physical lens refraction zoom
+    let rafId = 0
+
+    const tick = () => {
+      rafId = window.requestAnimationFrame(tick)
+      const s = lensStateRef.current
+      const lensEl = lensRef.current
+      const innerEl = lensInnerRef.current
+      const wallEl = wallRef.current
+      if (!lensEl || !innerEl || !wallEl) return
+
+      s.curX += (s.targetX - s.curX) * 0.145
+      s.curY += (s.targetY - s.curY) * 0.145
+      s.curOpacity += (s.targetOpacity - s.curOpacity) * 0.13
+      s.curScale += (s.targetScale - s.curScale) * 0.13
+
+      if (s.curOpacity < 0.005 && s.targetOpacity === 0) {
+        lensEl.style.opacity = '0'
+        return
+      }
+
+      const wallW = wallEl.offsetWidth
+      const wallH = wallEl.offsetHeight
+      if (innerEl.style.width !== `${wallW}px`) {
+        innerEl.style.width = `${wallW}px`
+      }
+      if (innerEl.style.height !== `${wallH}px`) {
+        innerEl.style.height = `${wallH}px`
+      }
+
+      lensEl.style.opacity = s.curOpacity.toFixed(3)
+      lensEl.style.transform = `translate3d(${s.curX - LENS_RADIUS}px, ${s.curY - LENS_RADIUS}px, 0) scale(${s.curScale.toFixed(4)})`
+
+      // Counter-translate mirrored wall so items inside the lens align 1:1 with subtle optical zoom
+      const offsetX = LENS_RADIUS - s.curX * MAGNIFY
+      const offsetY = LENS_RADIUS - s.curY * MAGNIFY
+      innerEl.style.transform = `translate3d(${offsetX}px, ${offsetY}px, 0) scale(${MAGNIFY})`
+    }
+
+    rafId = window.requestAnimationFrame(tick)
+    return () => window.cancelAnimationFrame(rafId)
+  }, [desktopGlass])
+
   useEffect(() => {
     const sectionEl = sectionRef.current
     if (!sectionEl) return
@@ -326,9 +414,11 @@ export function PlaygroundGallerySection() {
           const drifts = [18, -26, 18]
           colRefs.current.forEach((colEl, idx) => {
             if (!colEl) return
+            const mirrorEl = mirrorColRefs.current[idx]
+            const targets = mirrorEl ? [colEl, mirrorEl] : [colEl]
             const offset = drifts[idx] ?? 0
             gsap.fromTo(
-              colEl,
+              targets,
               { y: offset },
               {
                 y: -offset,
@@ -352,7 +442,7 @@ export function PlaygroundGallerySection() {
       window.cancelAnimationFrame(raf)
       ctx.revert()
     }
-  }, [filter, colCount])
+  }, [filter, colCount, desktopGlass])
 
   useEffect(() => {
     if (!activeItem) return
@@ -379,6 +469,30 @@ export function PlaygroundGallerySection() {
       scrollState.lenis?.start()
     }
   }, [activeItem, filteredItems])
+
+  const handleWallPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!desktopGlass || !wallRef.current) return
+    const rect = wallRef.current.getBoundingClientRect()
+    const x = e.clientX - rect.left
+    const y = e.clientY - rect.top
+    const s = lensStateRef.current
+    if (!s.active) {
+      s.active = true
+      s.curX = x
+      s.curY = y
+    }
+    s.targetX = x
+    s.targetY = y
+    s.targetOpacity = 1
+    s.targetScale = 1
+  }
+
+  const handleWallPointerLeave = () => {
+    const s = lensStateRef.current
+    s.active = false
+    s.targetOpacity = 0
+    s.targetScale = 0.72
+  }
 
   const filterTabs: { id: PlaygroundGalleryCategory; label: string; count: number }[] = [
     { id: 'all', label: isJa ? 'すべて' : 'All', count: counts.all },
@@ -441,46 +555,126 @@ export function PlaygroundGallerySection() {
         </div>
       )}
 
+      {/* Masonry Wall Stage */}
       <div
         ref={wallRef}
-        className="flex items-start gap-[14px] py-[8px] lg:py-[24px]"
+        onPointerMove={handleWallPointerMove}
+        onPointerLeave={handleWallPointerLeave}
+        className="relative py-[8px] lg:py-[24px]"
       >
-        {columns.map((colItems, colIdx) => (
+        {/* Base Layer: Full opacity on mobile/tablet; softly veiled on desktop until revealed through glass lens */}
+        <div
+          className={`flex items-start gap-[14px] transition-opacity duration-300 ${
+            desktopGlass ? 'opacity-[0.22] saturate-[0.72]' : 'opacity-100'
+          }`}
+        >
+          {columns.map((colItems, colIdx) => (
+            <div
+              key={colIdx}
+              ref={(el) => {
+                colRefs.current[colIdx] = el
+              }}
+              className="flex min-w-0 flex-1 flex-col gap-[14px] will-change-transform"
+            >
+              {colItems.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  data-pg-reveal
+                  onClick={() => setActiveItem(item)}
+                  aria-label={`Inspect ${item.title}`}
+                  className="group/tile relative block w-full cursor-pointer overflow-hidden rounded-[16px] bg-[#F1F1EE] text-left transition-transform duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E84133]"
+                  style={{ transform: 'translateZ(0)' }}
+                >
+                  <AutoPlayMedia
+                    item={item}
+                    onAspectRatio={handleAspectRatio}
+                    className={`block h-auto w-full object-cover ${
+                      desktopGlass
+                        ? ''
+                        : 'transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/tile:scale-[1.018]'
+                    }`}
+                  />
+                  {!desktopGlass && item.credit && (
+                    <span className="pointer-events-none absolute bottom-[10px] left-[10px] z-10 inline-flex translate-y-[4px] items-center gap-[4px] rounded-[7px] border border-white/45 bg-[#FAF8F2]/68 px-[8px] py-[4px] text-[10.5px] font-normal leading-none tracking-[-0.01em] text-[#141412]/78 opacity-0 shadow-[0_2px_8px_rgba(20,20,18,0.06)] backdrop-blur-md transition-all duration-200 ease-out group-hover/tile:translate-y-0 group-hover/tile:opacity-100 group-focus-visible/tile:translate-y-0 group-focus-visible/tile:opacity-100">
+                      <span className="text-[#141412]/52">saved</span>
+                      <span aria-hidden="true" className="text-[#141412]/35">
+                        ·
+                      </span>
+                      <span className="font-medium text-[#141412]/82">{item.credit}</span>
+                    </span>
+                  )}
+                </button>
+              ))}
+            </div>
+          ))}
+        </div>
+
+        {/* Desktop-Only Optical Glass Lens Portal: Reveals 100% crisp full-opacity elements inside the glass */}
+        {desktopGlass && (
           <div
-            key={colIdx}
-            ref={(el) => {
-              colRefs.current[colIdx] = el
+            ref={lensRef}
+            aria-hidden="true"
+            className="pointer-events-none absolute top-0 left-0 z-30 h-[204px] w-[204px] overflow-hidden rounded-full"
+            style={{
+              opacity: 0,
+              willChange: 'transform, opacity',
+              boxShadow:
+                '0 18px 38px -10px rgba(20, 20, 18, 0.24), 0 4px 12px rgba(20, 20, 18, 0.1)',
             }}
-            className="flex min-w-0 flex-1 flex-col gap-[14px] will-change-transform"
           >
-            {colItems.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                data-pg-reveal
-                onClick={() => setActiveItem(item)}
-                aria-label={`Inspect ${item.title}`}
-                className="group/tile relative block w-full cursor-pointer overflow-hidden rounded-[16px] bg-[#F1F1EE] text-left transition-transform duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E84133]"
-                style={{ transform: 'translateZ(0)' }}
-              >
-                <AutoPlayMedia
-                  item={item}
-                  onAspectRatio={handleAspectRatio}
-                  className="block h-auto w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/tile:scale-[1.018]"
-                />
-                {item.credit && (
-                  <span
-                    className="pointer-events-none absolute bottom-[10px] left-[10px] z-10 inline-flex translate-y-[4px] items-center gap-[4px] rounded-[7px] border border-white/45 bg-[#FAF8F2]/68 px-[8px] py-[4px] text-[10.5px] font-normal leading-none tracking-[-0.01em] text-[#141412]/78 opacity-0 shadow-[0_2px_8px_rgba(20,20,18,0.06)] backdrop-blur-md transition-all duration-200 ease-out group-hover/tile:translate-y-0 group-hover/tile:opacity-100 group-focus-visible/tile:translate-y-0 group-focus-visible/tile:opacity-100"
-                  >
-                    <span className="text-[#141412]/52">saved</span>
-                    <span aria-hidden="true" className="text-[#141412]/35">·</span>
-                    <span className="font-medium text-[#141412]/82">{item.credit}</span>
-                  </span>
-                )}
-              </button>
-            ))}
+            {/* Full-opacity sharp mirrored gallery wall inside the glass aperture */}
+            <div
+              ref={lensInnerRef}
+              className="flex items-start gap-[14px] py-[24px] will-change-transform"
+              style={{ transformOrigin: '0 0' }}
+            >
+              {columns.map((colItems, colIdx) => (
+                <div
+                  key={`mirror-${colIdx}`}
+                  ref={(el) => {
+                    mirrorColRefs.current[colIdx] = el
+                  }}
+                  className="flex min-w-0 flex-1 flex-col gap-[14px] will-change-transform"
+                >
+                  {colItems.map((item) => (
+                    <div
+                      key={`mirror-${item.id}`}
+                      className="relative block w-full overflow-hidden rounded-[16px] bg-[#F1F1EE]"
+                    >
+                      <AutoPlayMedia
+                        item={item}
+                        mirror
+                        className="block h-auto w-full object-cover"
+                      />
+                      {item.credit && (
+                        <span className="absolute bottom-[10px] left-[10px] z-10 inline-flex items-center gap-[4px] rounded-[7px] border border-white/50 bg-[#FAF8F2]/78 px-[8px] py-[4px] text-[10.5px] font-normal leading-none tracking-[-0.01em] text-[#141412]/85 shadow-[0_2px_8px_rgba(20,20,18,0.08)] backdrop-blur-md">
+                          <span className="text-[#141412]/55">saved</span>
+                          <span aria-hidden="true" className="text-[#141412]/38">
+                            ·
+                          </span>
+                          <span className="font-medium text-[#141412]">{item.credit}</span>
+                        </span>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
+
+            {/* Tactile Optical Glass Bevel Rim & Specular Sheen */}
+            <div
+              className="pointer-events-none absolute inset-0 rounded-full"
+              style={{
+                border: '1px solid rgba(255, 255, 255, 0.72)',
+                boxShadow:
+                  'inset 0 2px 5px rgba(255, 255, 255, 0.75), inset 0 -4px 10px rgba(20, 20, 18, 0.16), inset 0 0 0 2.5px rgba(255, 255, 255, 0.22)',
+                background:
+                  'radial-gradient(circle at 28% 22%, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.04) 36%, rgba(255, 255, 255, 0) 64%, rgba(20, 20, 18, 0.06) 100%)',
+              }}
+            />
           </div>
-        ))}
+        )}
       </div>
 
       {activeItem && (
@@ -523,7 +717,9 @@ export function PlaygroundGallerySection() {
                 {activeItem.credit && (
                   <span className="inline-flex items-center gap-[4px] rounded-[6px] bg-white/[0.08] px-[8px] py-[3px] text-[11px] leading-none tracking-[-0.01em] text-[#FAF8F2]/85">
                     <span className="text-[#FAF8F2]/55">saved</span>
-                    <span aria-hidden="true" className="text-[#FAF8F2]/35">·</span>
+                    <span aria-hidden="true" className="text-[#FAF8F2]/35">
+                      ·
+                    </span>
                     <span className="font-medium text-[#FAF8F2]">{activeItem.credit}</span>
                   </span>
                 )}
