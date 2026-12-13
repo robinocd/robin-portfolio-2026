@@ -258,71 +258,6 @@ function AutoPlayMedia({
   )
 }
 
-interface AdaptivePreviewTheme {
-  frameBg: string
-  frameBorder: string
-  frameShadow: string
-  mediaBg: string
-  pillBg: string
-  pillBorder: string
-  textPrimary: string
-  textMuted: string
-  backdropTint: string
-}
-
-const DEFAULT_LIGHT_PREVIEW_THEME: AdaptivePreviewTheme = {
-  frameBg: '#FAF8F2',
-  frameBorder: 'rgba(20, 20, 18, 0.12)',
-  frameShadow:
-    '0 32px 72px -16px rgba(20, 20, 18, 0.42), 0 8px 24px -6px rgba(20, 20, 18, 0.18), inset 0 1px 0 rgba(255, 255, 255, 1)',
-  mediaBg: '#ECEBE6',
-  pillBg: '#F0EFEA',
-  pillBorder: 'rgba(20, 20, 18, 0.09)',
-  textPrimary: '#141412',
-  textMuted: 'rgba(20, 20, 18, 0.56)',
-  backdropTint: 'rgba(20, 20, 18, 0.60)',
-}
-
-const ITEM_THEME_OVERRIDES: Record<string, [number, number, number]> = {
-  '/playground-gallery/28-heydarylll.mp4': [44, 92, 235],
-  '/playground-gallery/25-mrblackstudio.mp4': [22, 22, 24],
-  '/playground-gallery/22-maksimux.jpg': [26, 26, 28],
-  '/playground-gallery/21-postiaux-charles.mp4': [38, 36, 42],
-  '/playground-gallery/32-oppo-chenxi.mp4': [34, 32, 38],
-  '/playground-gallery/20-studio-baseline.mp4': [42, 42, 46],
-}
-
-function buildAdaptiveThemeFromRgb(r: number, g: number, b: number): AdaptivePreviewTheme {
-  const luminance = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255
-  const maxC = Math.max(r, g, b)
-  const minC = Math.min(r, g, b)
-  const saturation = maxC === 0 ? 0 : (maxC - minC) / maxC
-
-  const useDarkOrRichFrame = luminance < 0.66 || saturation > 0.16
-
-  if (useDarkOrRichFrame) {
-    const fr = Math.round(r * 0.48 + 10)
-    const fg = Math.round(g * 0.48 + 10)
-    const fb = Math.round(b * 0.48 + 10)
-    const pr = Math.round(r * 0.60 + 22)
-    const pg = Math.round(g * 0.60 + 22)
-    const pb = Math.round(b * 0.60 + 22)
-    return {
-      frameBg: `rgb(${fr}, ${fg}, ${fb})`,
-      frameBorder: `rgba(${Math.min(255, r + 140)}, ${Math.min(255, g + 140)}, ${Math.min(255, b + 140)}, 0.24)`,
-      frameShadow: `0 36px 84px -16px rgba(0, 0, 0, 0.76), 0 0 64px -12px rgba(${r}, ${g}, ${b}, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.16)`,
-      mediaBg: `rgb(${Math.max(6, fr - 5)}, ${Math.max(6, fg - 5)}, ${Math.max(6, fb - 5)})`,
-      pillBg: `rgb(${pr}, ${pg}, ${pb})`,
-      pillBorder: 'rgba(255, 255, 255, 0.16)',
-      textPrimary: '#F7F6F2',
-      textMuted: 'rgba(247, 246, 242, 0.64)',
-      backdropTint: `rgba(${Math.round(r * 0.24 + 8)}, ${Math.round(g * 0.24 + 8)}, ${Math.round(b * 0.24 + 8)}, 0.70)`,
-    }
-  }
-
-  return DEFAULT_LIGHT_PREVIEW_THEME
-}
-
 export function PlaygroundGallerySection() {
   const { lang } = useLanguage()
   const isJa = lang === 'ja'
@@ -597,12 +532,7 @@ export function PlaygroundGallerySection() {
   const filterTabs = rawFilterTabs.filter((t) => t.id === 'all' || t.count > 0)
 
   const lightboxIdx = activeItem ? filteredItems.findIndex((i) => i.id === activeItem.id) : -1
-  const previewTheme = useMemo<AdaptivePreviewTheme>(() => {
-    if (!activeItem) return DEFAULT_LIGHT_PREVIEW_THEME
-    const rgb = ITEM_THEME_OVERRIDES[activeItem.src] ?? playgroundMediaMeta[activeItem.src]?.rgb
-    if (!rgb) return DEFAULT_LIGHT_PREVIEW_THEME
-    return buildAdaptiveThemeFromRgb(rgb[0], rgb[1], rgb[2])
-  }, [activeItem])
+
 
   return (
     <section
@@ -776,23 +706,14 @@ export function PlaygroundGallerySection() {
             aria-modal="true"
             aria-label={activeItem.title}
             onClick={() => setActiveItem(null)}
-            style={{ backgroundColor: previewTheme.backdropTint }}
-            className="fixed inset-0 z-[9999] flex items-center justify-center p-[16px] backdrop-blur-md transition-colors duration-300 sm:p-[36px]"
+            className="fixed inset-0 z-[9999] flex items-center justify-center bg-[#141412]/58 p-[16px] backdrop-blur-md transition-opacity duration-200 sm:p-[36px]"
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              style={{
-                backgroundColor: previewTheme.frameBg,
-                borderColor: previewTheme.frameBorder,
-                boxShadow: previewTheme.frameShadow,
-              }}
-              className="relative flex max-h-[90vh] max-w-[1040px] flex-col items-center overflow-hidden rounded-[20px] border p-[4px] backdrop-blur-xl transition-all duration-300"
+              className="relative flex max-h-[90vh] max-w-[1040px] flex-col items-center overflow-hidden rounded-[20px] border border-[#141412]/[0.1] bg-[#FAF8F2]/96 p-[4px] shadow-[0_32px_72px_-16px_rgba(20,20,18,0.42),0_8px_24px_-6px_rgba(20,20,18,0.18),inset_0_1px_0_rgba(255,255,255,1)] backdrop-blur-xl"
             >
               {/* Crisp Framed Media Viewport */}
-              <div
-                style={{ backgroundColor: previewTheme.mediaBg }}
-                className="relative flex max-h-[78vh] items-center justify-center overflow-hidden rounded-[16px] transition-colors duration-300"
-              >
+              <div className="relative flex max-h-[78vh] items-center justify-center overflow-hidden rounded-[16px] bg-[#ECEBE6]">
                 {activeItem.mediaType === 'video' ? (
                   <video
                     key={activeItem.id}
@@ -812,48 +733,28 @@ export function PlaygroundGallerySection() {
                 )}
               </div>
 
-              {/* Adaptive Tactile Hardware Control Footer */}
-              <div
-                style={{ color: previewTheme.textPrimary }}
-                className="flex w-full items-center justify-between gap-[16px] px-[6px] pt-[8px] pb-[4px] transition-colors duration-300"
-              >
+              {/* Tactile Hardware Control Footer */}
+              <div className="flex w-full items-center justify-between gap-[16px] px-[6px] pt-[8px] pb-[4px] text-[#141412]">
                 <div className="flex items-center gap-[8px]">
-                  <span
-                    style={{
-                      backgroundColor: previewTheme.pillBg,
-                      borderColor: previewTheme.pillBorder,
-                      color: previewTheme.textMuted,
-                    }}
-                    className="inline-flex h-[26px] items-center rounded-[7px] border px-[8px] font-mono text-[11px] font-medium tracking-[0.03em] tnum transition-colors duration-300"
-                  >
+                  <span className="inline-flex h-[26px] items-center rounded-[7px] border border-[#141412]/[0.07] bg-[#F2F1ED] px-[8px] font-mono text-[11px] font-medium tracking-[0.03em] text-[#141412]/65 tnum">
                     {String(lightboxIdx + 1).padStart(2, '0')} /{' '}
                     {String(filteredItems.length).padStart(2, '0')}
                   </span>
                   {activeItem.credit && (
-                    <span
-                      style={{
-                        backgroundColor: previewTheme.pillBg,
-                        borderColor: previewTheme.pillBorder,
-                        color: previewTheme.textPrimary,
-                      }}
-                      className="inline-flex h-[26px] items-center gap-[4px] rounded-[7px] border px-[9px] text-[11px] leading-none tracking-[-0.01em] transition-colors duration-300"
-                    >
-                      <span style={{ color: previewTheme.textMuted }}>saved</span>
-                      <span aria-hidden="true" style={{ color: previewTheme.textMuted, opacity: 0.6 }}>
+                    <span className="inline-flex h-[26px] items-center gap-[4px] rounded-[7px] border border-[#141412]/[0.07] bg-[#F2F1ED] px-[9px] text-[11px] leading-none tracking-[-0.01em] text-[#141412]/80">
+                      <span className="text-[#141412]/50">saved</span>
+                      <span aria-hidden="true" className="text-[#141412]/35">
                         ·
                       </span>
-                      <span className="font-medium">{activeItem.credit}</span>
+                      <span className="font-medium text-[#141412]">{activeItem.credit}</span>
                     </span>
                   )}
                 </div>
 
                 <div className="flex items-center gap-[6px]">
                   <div
-                    style={{
-                      backgroundColor: previewTheme.pillBg,
-                      borderColor: previewTheme.pillBorder,
-                    }}
-                    className="inline-flex h-[28px] items-center gap-[2px] rounded-[8px] border p-[2px] transition-colors duration-300"
+                    className="inline-flex h-[28px] items-center gap-[2px] rounded-[8px] border border-[#141412]/[0.08] bg-[#F2F1ED] p-[2px]"
+                    style={{ boxShadow: 'inset 0 1px 1.5px rgba(20, 20, 18, 0.04)' }}
                   >
                     <button
                       type="button"
@@ -865,24 +766,18 @@ export function PlaygroundGallerySection() {
                         )
                       }
                       aria-label="Previous item"
-                      style={{ color: previewTheme.textPrimary }}
-                      className="inline-flex h-[22px] w-[26px] cursor-pointer items-center justify-center rounded-[6px] font-mono text-[11.5px] opacity-80 transition-all duration-150 hover:opacity-100 active:translate-y-[0.5px]"
+                      className="inline-flex h-[22px] w-[26px] cursor-pointer items-center justify-center rounded-[6px] font-mono text-[11.5px] text-[#141412]/72 transition-all duration-150 hover:bg-[#FAF8F2] hover:text-[#141412] hover:shadow-[0_1px_2px_rgba(20,20,18,0.08)] active:translate-y-[0.5px]"
                     >
                       ←
                     </button>
-                    <span
-                      aria-hidden="true"
-                      style={{ backgroundColor: previewTheme.pillBorder }}
-                      className="h-[12px] w-px"
-                    />
+                    <span aria-hidden="true" className="h-[12px] w-px bg-[#141412]/[0.08]" />
                     <button
                       type="button"
                       onClick={() =>
                         setActiveItem(filteredItems[(lightboxIdx + 1) % filteredItems.length])
                       }
                       aria-label="Next item"
-                      style={{ color: previewTheme.textPrimary }}
-                      className="inline-flex h-[22px] w-[26px] cursor-pointer items-center justify-center rounded-[6px] font-mono text-[11.5px] opacity-80 transition-all duration-150 hover:opacity-100 active:translate-y-[0.5px]"
+                      className="inline-flex h-[22px] w-[26px] cursor-pointer items-center justify-center rounded-[6px] font-mono text-[11.5px] text-[#141412]/72 transition-all duration-150 hover:bg-[#FAF8F2] hover:text-[#141412] hover:shadow-[0_1px_2px_rgba(20,20,18,0.08)] active:translate-y-[0.5px]"
                     >
                       →
                     </button>
@@ -892,12 +787,7 @@ export function PlaygroundGallerySection() {
                     type="button"
                     onClick={() => setActiveItem(null)}
                     aria-label="Close preview"
-                    style={{
-                      backgroundColor: previewTheme.pillBg,
-                      borderColor: previewTheme.pillBorder,
-                      color: previewTheme.textPrimary,
-                    }}
-                    className="inline-flex h-[28px] cursor-pointer items-center justify-center rounded-[8px] border px-[10px] font-mono text-[10.5px] font-medium tracking-[0.03em] opacity-85 transition-all duration-150 hover:border-[#E84133]/50 hover:text-[#E84133] hover:opacity-100 active:translate-y-[0.5px]"
+                    className="inline-flex h-[28px] cursor-pointer items-center justify-center rounded-[8px] border border-[#141412]/[0.1] bg-[#FAF8F2] px-[10px] font-mono text-[10.5px] font-medium tracking-[0.03em] text-[#141412]/78 shadow-[0_1px_2px_rgba(20,20,18,0.07),inset_0_1px_0_rgba(255,255,255,1)] transition-all duration-150 hover:border-[#E84133]/35 hover:text-[#E84133] active:translate-y-[0.5px]"
                   >
                     ESC
                   </button>
