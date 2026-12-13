@@ -634,7 +634,6 @@ export function WorksSection() {
   }, [])
 
   const getCardStopRatios = useCallback((viewportEl: HTMLDivElement) => {
-    const maxScroll = Math.max(1, viewportEl.scrollWidth - viewportEl.clientWidth)
     return works.map((_, idx) => {
       const left = getCardScrollLeft(idx, viewportEl)
       return Math.min(1, Math.max(0, left / maxScroll))
@@ -646,8 +645,6 @@ export function WorksSection() {
     if (typeof window !== 'undefined' && window.innerWidth >= 1024) return
     const viewportEl = viewportRef.current
     if (!viewportEl) return
-
-    const maxScroll = Math.max(1, viewportEl.scrollWidth - viewportEl.clientWidth)
 
     let closestIdx = 0
     let closestDist = Infinity
@@ -690,7 +687,6 @@ export function WorksSection() {
       lastIndexRef.current = clamped
       setActiveIndex(clamped)
       const targetLeft = getCardScrollLeft(clamped, viewportEl)
-      const maxScroll = Math.max(1, viewportEl.scrollWidth - viewportEl.clientWidth)
       const ratio = Math.min(1, Math.max(0, targetLeft / maxScroll))
       if (needleRef.current) {
         needleRef.current.style.left = `${ratio * 100}%`
