@@ -422,20 +422,20 @@ export function PlaygroundGallerySection() {
                   onClick={() => setFilter(tab.id)}
                   className={`inline-flex cursor-pointer items-center gap-[7px] rounded-[10px] px-[12px] py-[7px] text-[12px] tracking-[-0.01em] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E84133] sm:px-[15px] ${
                     selected
-                      ? 'bg-[#141412] font-medium text-[#FAF8F2] shadow-[0_6px_14px_-6px_rgba(20,20,18,0.5)]'
-                      : 'font-normal text-[#141412]/54 hover:bg-[#141412]/[0.05] hover:text-[#141412]'
+                      ? 'bg-[#FAF8F2] font-semibold text-[#141412] shadow-[0_1px_3px_rgba(20,20,18,0.1),inset_0_1px_0_rgba(255,255,255,1)]'
+                      : 'font-normal text-[#141412]/54 hover:bg-[#FAF8F2]/60 hover:text-[#141412]'
                   }`}
                 >
                   {selected && (
                     <span
                       aria-hidden="true"
-                      className="h-[4.5px] w-[4.5px] shrink-0 rounded-full bg-[#E84133]"
+                      className="h-[4.5px] w-[4.5px] shrink-0 rounded-full bg-[#E84133] shadow-[0_0_6px_rgba(232,65,51,0.9)]"
                     />
                   )}
                   <span>{tab.label}</span>
                   <span
                     className={`font-mono text-[10px] tracking-[0.02em] tnum transition-colors duration-200 ${
-                      selected ? 'text-[#FAF8F2]/55' : 'text-[#141412]/35'
+                      selected ? 'text-[#141412]/52' : 'text-[#141412]/38'
                     }`}
                   >
                     {String(tab.count).padStart(2, '0')}
