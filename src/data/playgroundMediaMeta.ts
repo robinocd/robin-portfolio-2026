@@ -13,9 +13,9 @@ export const playgroundMediaMeta: Record<string, PlaygroundMediaMeta> = {
     "ratio": 0.5625,
     "width": 1280,
     "rgb": [
-      96,
-      95,
-      93
+      94,
+      88,
+      99
     ]
   },
   "/playground-gallery/22-maksimux.jpg": {
@@ -23,9 +23,9 @@ export const playgroundMediaMeta: Record<string, PlaygroundMediaMeta> = {
     "ratio": 1.1793,
     "width": 736,
     "rgb": [
-      53,
-      53,
-      53
+      51,
+      51,
+      51
     ]
   },
   "/playground-gallery/23-threejs.mp4": {
@@ -34,9 +34,9 @@ export const playgroundMediaMeta: Record<string, PlaygroundMediaMeta> = {
     "ratio": 0.5625,
     "width": 1280,
     "rgb": [
-      234,
-      234,
-      234
+      232,
+      232,
+      231
     ]
   },
   "/playground-gallery/24-slavikbushko.jpg": {
@@ -44,9 +44,9 @@ export const playgroundMediaMeta: Record<string, PlaygroundMediaMeta> = {
     "ratio": 1.1058,
     "width": 1200,
     "rgb": [
-      241,
-      241,
-      241
+      238,
+      238,
+      239
     ]
   },
   "/playground-gallery/25-mrblackstudio.mp4": {
@@ -55,9 +55,9 @@ export const playgroundMediaMeta: Record<string, PlaygroundMediaMeta> = {
     "ratio": 0.5625,
     "width": 1280,
     "rgb": [
-      80,
-      80,
-      80
+      91,
+      84,
+      98
     ]
   },
   "/playground-gallery/26-marina-ulux.mp4": {
@@ -66,9 +66,9 @@ export const playgroundMediaMeta: Record<string, PlaygroundMediaMeta> = {
     "ratio": 0.5625,
     "width": 1280,
     "rgb": [
-      228,
-      229,
-      228
+      215,
+      213,
+      214
     ]
   },
   "/playground-gallery/27-newpo.jpg": {
@@ -77,8 +77,8 @@ export const playgroundMediaMeta: Record<string, PlaygroundMediaMeta> = {
     "width": 520,
     "rgb": [
       116,
-      99,
-      81
+      98,
+      75
     ]
   },
   "/playground-gallery/28-heydarylll.mp4": {
@@ -87,9 +87,9 @@ export const playgroundMediaMeta: Record<string, PlaygroundMediaMeta> = {
     "ratio": 0.5625,
     "width": 1280,
     "rgb": [
-      174,
-      176,
-      174
+      175,
+      167,
+      168
     ]
   },
   "/playground-gallery/29-rondesignlab.jpg": {
@@ -97,7 +97,7 @@ export const playgroundMediaMeta: Record<string, PlaygroundMediaMeta> = {
     "ratio": 1.3333,
     "width": 720,
     "rgb": [
-      162,
+      152,
       50,
       50
     ]
@@ -108,9 +108,9 @@ export const playgroundMediaMeta: Record<string, PlaygroundMediaMeta> = {
     "ratio": 0.5625,
     "width": 1280,
     "rgb": [
-      211,
-      211,
-      212
+      180,
+      174,
+      173
     ]
   },
   "/playground-gallery/31-uix-vikram.jpg": {
@@ -118,9 +118,9 @@ export const playgroundMediaMeta: Record<string, PlaygroundMediaMeta> = {
     "ratio": 1.25,
     "width": 1200,
     "rgb": [
-      241,
-      241,
-      241
+      231,
+      231,
+      231
     ]
   },
   "/playground-gallery/32-oppo-chenxi.mp4": {
@@ -129,9 +129,9 @@ export const playgroundMediaMeta: Record<string, PlaygroundMediaMeta> = {
     "ratio": 0.5625,
     "width": 1280,
     "rgb": [
-      79,
-      79,
-      79
+      85,
+      76,
+      87
     ]
   },
   "/playground-gallery/33-ttchocolates.jpg": {
@@ -139,9 +139,9 @@ export const playgroundMediaMeta: Record<string, PlaygroundMediaMeta> = {
     "ratio": 1,
     "width": 1200,
     "rgb": [
-      242,
-      242,
-      243
+      238,
+      238,
+      240
     ]
   },
   "/playground-gallery/34-tanakatomiko.jpg": {
@@ -149,9 +149,9 @@ export const playgroundMediaMeta: Record<string, PlaygroundMediaMeta> = {
     "ratio": 1.25,
     "width": 640,
     "rgb": [
-      165,
-      167,
-      139
+      109,
+      139,
+      126
     ]
   },
   "/playground-gallery/15-sandro-zito.mp4": {
@@ -160,9 +160,9 @@ export const playgroundMediaMeta: Record<string, PlaygroundMediaMeta> = {
     "ratio": 0.5625,
     "width": 1280,
     "rgb": [
-      244,
-      244,
-      245
+      223,
+      224,
+      222
     ]
   },
   "/playground-gallery/16-vortex-thanhbean.jpg": {
@@ -170,9 +170,9 @@ export const playgroundMediaMeta: Record<string, PlaygroundMediaMeta> = {
     "ratio": 1,
     "width": 1200,
     "rgb": [
-      241,
-      223,
-      217
+      222,
+      145,
+      120
     ]
   },
   "/playground-gallery/17-illia-holubka.mp4": {
@@ -181,9 +181,9 @@ export const playgroundMediaMeta: Record<string, PlaygroundMediaMeta> = {
     "ratio": 0.5625,
     "width": 1280,
     "rgb": [
-      230,
-      230,
-      229
+      202,
+      200,
+      214
     ]
   },
   "/playground-gallery/18-yeongseo-yu.mp4": {
@@ -192,9 +192,9 @@ export const playgroundMediaMeta: Record<string, PlaygroundMediaMeta> = {
     "ratio": 0.5625,
     "width": 1280,
     "rgb": [
-      234,
-      234,
-      235
+      215,
+      212,
+      212
     ]
   },
   "/playground-gallery/19-julio-caggiano.mp4": {
@@ -203,9 +203,9 @@ export const playgroundMediaMeta: Record<string, PlaygroundMediaMeta> = {
     "ratio": 0.5625,
     "width": 1280,
     "rgb": [
-      242,
-      242,
-      243
+      191,
+      190,
+      192
     ]
   },
   "/playground-gallery/20-studio-baseline.mp4": {
@@ -215,8 +215,8 @@ export const playgroundMediaMeta: Record<string, PlaygroundMediaMeta> = {
     "width": 1280,
     "rgb": [
       109,
-      110,
-      111
+      105,
+      113
     ]
   },
   "/playground-gallery/21-relate-studio.mp4": {
@@ -225,9 +225,9 @@ export const playgroundMediaMeta: Record<string, PlaygroundMediaMeta> = {
     "ratio": 0.5625,
     "width": 1280,
     "rgb": [
-      190,
-      189,
-      190
+      181,
+      172,
+      177
     ]
   },
   "/playground-gallery/22-pixlpin.mp4": {
@@ -236,9 +236,9 @@ export const playgroundMediaMeta: Record<string, PlaygroundMediaMeta> = {
     "ratio": 0.5625,
     "width": 1280,
     "rgb": [
-      245,
-      245,
-      245
+      200,
+      201,
+      205
     ]
   },
   "/playground-gallery/23-earnedits.mp4": {
@@ -247,9 +247,9 @@ export const playgroundMediaMeta: Record<string, PlaygroundMediaMeta> = {
     "ratio": 0.5625,
     "width": 1280,
     "rgb": [
-      245,
-      245,
-      245
+      234,
+      235,
+      234
     ]
   }
 }
