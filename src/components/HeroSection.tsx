@@ -8,7 +8,7 @@ import { useLanguage } from '../context/LanguageContext'
 import { Hero3DObjects } from './Hero3DObjects'
 import { site } from '../data/projects'
 
-function HeroDotMatrixCat() {
+function HeroDotMatrixCat({ copied }: { copied: boolean }) {
   return (
     <span
       aria-hidden="true"
@@ -28,7 +28,7 @@ function HeroDotMatrixCat() {
           <path
             d="M17.8 16.4 C21.8 16.2, 23.8 13.3, 22.8 10.1 C22.2 8.2, 20.6 8.5, 20.5 10.1 C20.4 11.5, 21.8 12.1, 23.4 11.2"
             fill="none"
-            stroke="#E84133"
+            stroke={copied ? '#E84133' : '#171715'}
             strokeWidth="2.2"
             strokeLinecap="round"
           />
@@ -36,18 +36,18 @@ function HeroDotMatrixCat() {
 
         <path
           d="M7.6 9.6 L6.5 5.4 L10.1 7.6 C11.3 7.1, 12.7 7.1, 13.9 7.6 L17.5 5.4 L16.4 9.6 C18.3 11.0, 19.2 13.5, 18.8 16.2 C18.5 18.4, 16.5 19.6, 12.8 19.6 C8.8 19.6, 7.0 18.3, 6.8 16.0 C6.6 13.3, 7.0 11.0, 7.6 9.6 Z"
-          fill="#E84133"
+          fill={copied ? '#E84133' : '#171715'}
         />
 
         <circle cx="10.4" cy="11.9" r="1.45" fill="#FBFBF9" />
         <circle cx="14.2" cy="11.9" r="1.45" fill="#FBFBF9" />
-        <circle cx="10.5" cy="12.0" r="0.68" fill="#E84133" />
-        <circle cx="14.3" cy="12.0" r="0.68" fill="#E84133" />
+        <circle cx="10.5" cy="12.0" r="0.68" fill={copied ? '#E84133' : '#171715'} />
+        <circle cx="14.3" cy="12.0" r="0.68" fill={copied ? '#E84133' : '#171715'} />
 
         <circle cx="12.3" cy="13.3" r="0.6" fill="#FBFBF9" />
         <path
           d="M7.2 13.2 L4.5 12.7 M7.2 14.2 L4.6 14.6 M17.4 13.2 L20.1 12.7 M17.4 14.2 L20.0 14.6"
-          stroke="#E84133"
+          stroke={copied ? '#E84133' : '#171715'}
           strokeWidth="1.25"
           strokeLinecap="round"
         />
@@ -218,7 +218,7 @@ export function HeroSection() {
               <span
                 className="inline-flex items-center gap-[8px] rounded-[12px] border border-[#141412]/[0.16] px-[24px] py-[12px] text-[14.5px] font-semibold tracking-[-0.02em] text-[#1D1D1B] transition-all duration-150 ease-out [background:linear-gradient(180deg,#F4F4F1_0%,#FBFBF9_46%,#FFFFFF_100%)] [box-shadow:inset_0_0_0_1.5px_rgba(255,255,255,0.96),inset_0_1px_2px_rgba(255,255,255,1),0_2px_3px_rgba(20,20,18,0.14),0_5px_10px_rgba(20,20,18,0.07)] group-hover:scale-[0.982] group-hover:border-[#141412]/[0.24] group-hover:[background:linear-gradient(180deg,#ECECE8_0%,#F5F5F2_48%,#FBFBF9_100%)] group-hover:[box-shadow:inset_0_2.5px_5px_rgba(20,20,18,0.15),inset_0_0_0_1.5px_rgba(255,255,255,0.85),0_1px_2px_rgba(20,20,18,0.10)] group-active:scale-[0.972] group-active:[box-shadow:inset_0_3px_6px_rgba(20,20,18,0.20),inset_0_0_0_1.5px_rgba(255,255,255,0.68)]"
               >
-                <HeroDotMatrixCat />
+                <HeroDotMatrixCat copied={copied} />
                 <span className="inline-flex items-center justify-start">
                   {copied ? (
                     <span
