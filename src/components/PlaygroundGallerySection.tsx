@@ -343,10 +343,10 @@ export function PlaygroundGallerySection() {
       const wallEl = wallRef.current
       if (!lensEl || !innerEl || !wallEl) return
 
-      s.curX += (s.targetX - s.curX) * 0.145
-      s.curY += (s.targetY - s.curY) * 0.145
-      s.curOpacity += (s.targetOpacity - s.curOpacity) * 0.13
-      s.curScale += (s.targetScale - s.curScale) * 0.13
+      s.curX += (s.targetX - s.curX) * 0.105
+      s.curY += (s.targetY - s.curY) * 0.105
+      s.curOpacity += (s.targetOpacity - s.curOpacity) * 0.095
+      s.curScale += (s.targetScale - s.curScale) * 0.095
 
       if (s.curOpacity < 0.005 && s.targetOpacity === 0) {
         lensEl.style.opacity = '0'
