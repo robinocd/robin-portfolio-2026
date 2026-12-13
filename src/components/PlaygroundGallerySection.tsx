@@ -468,6 +468,15 @@ export function PlaygroundGallerySection() {
                   onAspectRatio={handleAspectRatio}
                   className="block h-auto w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/tile:scale-[1.018]"
                 />
+                {item.credit && (
+                  <span
+                    className="pointer-events-none absolute bottom-[10px] left-[10px] z-10 inline-flex translate-y-[4px] items-center gap-[4px] rounded-[7px] border border-white/45 bg-[#FAF8F2]/68 px-[8px] py-[4px] text-[10.5px] font-normal leading-none tracking-[-0.01em] text-[#141412]/78 opacity-0 shadow-[0_2px_8px_rgba(20,20,18,0.06)] backdrop-blur-md transition-all duration-200 ease-out group-hover/tile:translate-y-0 group-hover/tile:opacity-100 group-focus-visible/tile:translate-y-0 group-focus-visible/tile:opacity-100"
+                  >
+                    <span className="text-[#141412]/52">saved</span>
+                    <span aria-hidden="true" className="text-[#141412]/35">·</span>
+                    <span className="font-medium text-[#141412]/82">{item.credit}</span>
+                  </span>
+                )}
               </button>
             ))}
           </div>
@@ -506,10 +515,19 @@ export function PlaygroundGallerySection() {
               )}
             </div>
             <div className="flex w-full items-center justify-between gap-[16px] px-[8px] pt-[10px] pb-[4px] text-[#FAF8F2]">
-              <span className="font-mono text-[11px] tracking-[0.04em] text-[#FAF8F2]/60 tnum">
-                {String(lightboxIdx + 1).padStart(2, '0')} /{' '}
-                {String(filteredItems.length).padStart(2, '0')}
-              </span>
+              <div className="flex items-center gap-[10px]">
+                <span className="font-mono text-[11px] tracking-[0.04em] text-[#FAF8F2]/60 tnum">
+                  {String(lightboxIdx + 1).padStart(2, '0')} /{' '}
+                  {String(filteredItems.length).padStart(2, '0')}
+                </span>
+                {activeItem.credit && (
+                  <span className="inline-flex items-center gap-[4px] rounded-[6px] bg-white/[0.08] px-[8px] py-[3px] text-[11px] leading-none tracking-[-0.01em] text-[#FAF8F2]/85">
+                    <span className="text-[#FAF8F2]/55">saved</span>
+                    <span aria-hidden="true" className="text-[#FAF8F2]/35">·</span>
+                    <span className="font-medium text-[#FAF8F2]">{activeItem.credit}</span>
+                  </span>
+                )}
+              </div>
               <div className="flex items-center gap-[6px]">
                 <button
                   type="button"

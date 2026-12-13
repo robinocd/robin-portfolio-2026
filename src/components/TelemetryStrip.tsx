@@ -205,7 +205,7 @@ export function TelemetryStrip({
                   }}
                   className={`relative z-10 inline-flex h-[28px] cursor-pointer items-center gap-[6px] whitespace-nowrap rounded-[8px] px-[10px] text-[12px] leading-none tracking-[-0.012em] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E84133] sm:px-[13px] ${
                     isActive
-                      ? 'font-semibold text-[#141412]'
+                      ? 'font-medium text-[#141412]'
                       : 'font-normal text-[#141412]/54 hover:text-[#141412]'
                   }`}
                 >
@@ -277,7 +277,7 @@ export function TelemetryStrip({
               onClick={onToggleSfx}
               aria-pressed={sfxOn}
               title={sfxOn ? 'Disable tactile click SFX' : 'Enable subtle mechanical click SFX'}
-              className={`inline-flex h-[28px] cursor-pointer items-center gap-[6px] rounded-[8px] px-[9px] font-mono text-[11px] font-semibold tracking-[0.03em] transition-all duration-150 active:translate-y-[0.5px] ${
+              className={`inline-flex h-[28px] cursor-pointer items-center gap-[6px] rounded-[8px] px-[9px] font-mono text-[11px] font-medium tracking-[0.03em] transition-all duration-150 active:translate-y-[0.5px] ${
                 sfxOn
                   ? 'bg-[#FAF8F2] text-[#141412] shadow-[0_1px_3px_rgba(20,20,18,0.1),inset_0_1px_0_rgba(255,255,255,1)]'
                   : 'text-[#141412]/48 hover:bg-[#FAF8F2]/60 hover:text-[#141412]/75'
@@ -293,7 +293,7 @@ export function TelemetryStrip({
             href="/resume.pdf"
             download="Robin-Rana-CV.pdf"
             onClick={() => playClick('tick')}
-            className="group/dl inline-flex h-[36px] items-center gap-[7px] whitespace-nowrap rounded-[11px] border border-[#141412]/[0.1] bg-[#FAF8F2] px-[14px] text-[12px] font-semibold tracking-[-0.01em] text-[#141412] shadow-[0_1px_3px_rgba(20,20,18,0.1),inset_0_1px_0_rgba(255,255,255,1)] transition-all duration-150 hover:border-[#141412]/[0.18] hover:bg-white active:translate-y-[0.5px]"
+            className="group/dl inline-flex h-[36px] items-center gap-[7px] whitespace-nowrap rounded-[11px] border border-[#141412]/[0.1] bg-[#FAF8F2] px-[14px] text-[12px] font-medium tracking-[-0.01em] text-[#141412] shadow-[0_1px_3px_rgba(20,20,18,0.1),inset_0_1px_0_rgba(255,255,255,1)] transition-all duration-150 hover:border-[#141412]/[0.18] hover:bg-white active:translate-y-[0.5px]"
           >
             <svg
               width="14"
