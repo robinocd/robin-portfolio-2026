@@ -563,8 +563,8 @@ export function PlaygroundGallerySection() {
       >
         {/* Base Layer: Full opacity on mobile/tablet; softly veiled on desktop until revealed through glass lens */}
         <div
-          className={`flex items-start gap-[14px] transition-opacity duration-300 ${
-            desktopGlass ? 'opacity-[0.22] saturate-[0.72]' : 'opacity-100'
+          className={`flex items-start gap-[14px] transition-all duration-300 ${
+            desktopGlass ? 'opacity-[0.56] grayscale-[0.92] contrast-[0.92]' : 'opacity-100'
           }`}
         >
           {columns.map((colItems, colIdx) => (
@@ -582,7 +582,7 @@ export function PlaygroundGallerySection() {
                   data-pg-reveal
                   onClick={() => setActiveItem(item)}
                   aria-label={`Inspect ${item.title}`}
-                  className="group/tile relative block w-full cursor-pointer overflow-hidden rounded-[16px] bg-[#F1F1EE] text-left transition-transform duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E84133]"
+                  className="group/tile relative block w-full cursor-pointer overflow-hidden rounded-[16px] border border-[#141412]/[0.07] bg-[#F1F1EE] text-left transition-transform duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E84133]"
                   style={{ transform: 'translateZ(0)' }}
                 >
                   <AutoPlayMedia

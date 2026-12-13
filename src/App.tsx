@@ -41,9 +41,12 @@ export default function App() {
     }
   }
 
+  const effectivePaperPattern: PaperPattern =
+    activeTab === 'playground' ? 'plain' : paperPattern
+
   const paperStyle = useMemo(
-    () => getPaperBackgroundStyle(paperPattern, grainUrl),
-    [paperPattern, grainUrl]
+    () => getPaperBackgroundStyle(effectivePaperPattern, grainUrl),
+    [effectivePaperPattern, grainUrl]
   )
 
   useEffect(() => {
