@@ -142,7 +142,7 @@ function AutoPlayMedia({
   const orderIdx = ITEM_ORDER.get(item.id) ?? 99
   const warmReady = orderIdx < 8 ? warm >= 1 : warm >= 2
 
-  const [inNearRange, setInNearRange] = useState(false)
+  const [inNearRange, setInNearRange] = useState(() => warm >= 1)
   const [hasMeta, setHasMeta] = useState(Boolean(meta))
   const shouldLoad = inNearRange || warmReady
 
@@ -244,7 +244,7 @@ function AutoPlayMedia({
       width={meta?.width}
       height={meta?.height}
       style={aspectStyle}
-      loading={warm >= 1 ? 'eager' : 'lazy'}
+      loading="eager"
       decoding="async"
       draggable={false}
       onLoad={(e) => {
@@ -272,6 +272,9 @@ export function PlaygroundGallerySection() {
   const lensInnerRef = useRef<HTMLDivElement>(null)
 
   const lensStateRef = useRef({
+    clientX: -9999,
+    clientY: -9999,
+    hasPointer: false,
     targetX: -999,
     targetY: -999,
     curX: -999,
@@ -325,27 +328,13 @@ export function PlaygroundGallerySection() {
     }
 
     const heights = new Array<number>(colCount).fill(0)
-    // Give middle column a slight base offset so it gets 1 fewer card and aligns flush at the bottom with outer columns
-    if (colCount === 3) {
-      heights[1] = 0.65
-    }
-
     const getH = (item: PlaygroundGalleryItem) =>
       (ratios[item.id] ?? (item.mediaType === 'video' ? 0.78 : 0.92)) + 0.045
 
-    // Keep first row in original curated order
-    const head = filteredItems.slice(0, colCount)
-    head.forEach((item, idx) => {
-      buckets[idx].push(item)
-      heights[idx] += getH(item)
-    })
-
-    // Distribute remaining items strictly into the shortest column
-    const tail = filteredItems.slice(colCount)
-    tail.forEach((item) => {
+    filteredItems.forEach((item) => {
       let shortestCol = 0
       for (let c = 1; c < colCount; c++) {
-        if (heights[c] < heights[shortestCol]) shortestCol = c
+        if (heights[c] < heights[shortestCol] - 1e-6) shortestCol = c
       }
       buckets[shortestCol].push(item)
       heights[shortestCol] += getH(item)
@@ -354,13 +343,31 @@ export function PlaygroundGallerySection() {
     return buckets
   }, [filteredItems, colCount, ratios])
 
-  // Smooth spring physics loop for the desktop glass lens
+  // Smooth spring physics loop for the desktop glass lens (scroll-synced 1:1)
   useEffect(() => {
     if (!desktopGlass) return
 
     const LENS_RADIUS = 102 // 204px compact optical glass diameter
     const MAGNIFY = 1.045 // subtle physical lens refraction zoom
     let rafId = 0
+
+    const onGlobalPointerMove = (e: PointerEvent) => {
+      const s = lensStateRef.current
+      s.clientX = e.clientX
+      s.clientY = e.clientY
+      s.hasPointer = true
+    }
+
+    const onGlobalPointerLeave = () => {
+      const s = lensStateRef.current
+      s.hasPointer = false
+      s.active = false
+      s.targetOpacity = 0
+      s.targetScale = 0.72
+    }
+
+    window.addEventListener('pointermove', onGlobalPointerMove, { passive: true })
+    document.addEventListener('mouseleave', onGlobalPointerLeave)
 
     const tick = () => {
       rafId = window.requestAnimationFrame(tick)
@@ -370,10 +377,37 @@ export function PlaygroundGallerySection() {
       const wallEl = wallRef.current
       if (!lensEl || !innerEl || !wallEl) return
 
-      s.curX += (s.targetX - s.curX) * 0.105
-      s.curY += (s.targetY - s.curY) * 0.105
-      s.curOpacity += (s.targetOpacity - s.curOpacity) * 0.095
-      s.curScale += (s.targetScale - s.curScale) * 0.095
+      const rect = wallEl.getBoundingClientRect()
+      if (s.hasPointer && rect.width > 0 && rect.height > 0) {
+        const inside =
+          s.clientX >= rect.left &&
+          s.clientX <= rect.right &&
+          s.clientY >= rect.top &&
+          s.clientY <= rect.bottom
+
+        if (inside) {
+          const x = s.clientX - rect.left
+          const y = s.clientY - rect.top
+          if (!s.active) {
+            s.active = true
+            s.curX = x
+            s.curY = y
+          }
+          s.targetX = x
+          s.targetY = y
+          s.targetOpacity = 1
+          s.targetScale = 1
+        } else if (s.active) {
+          s.active = false
+          s.targetOpacity = 0
+          s.targetScale = 0.72
+        }
+      }
+
+      s.curX += (s.targetX - s.curX) * 0.14
+      s.curY += (s.targetY - s.curY) * 0.14
+      s.curOpacity += (s.targetOpacity - s.curOpacity) * 0.12
+      s.curScale += (s.targetScale - s.curScale) * 0.12
 
       if (s.curOpacity < 0.005 && s.targetOpacity === 0) {
         lensEl.style.opacity = '0'
@@ -399,7 +433,11 @@ export function PlaygroundGallerySection() {
     }
 
     rafId = window.requestAnimationFrame(tick)
-    return () => window.cancelAnimationFrame(rafId)
+    return () => {
+      window.cancelAnimationFrame(rafId)
+      window.removeEventListener('pointermove', onGlobalPointerMove)
+      document.removeEventListener('mouseleave', onGlobalPointerLeave)
+    }
   }, [desktopGlass])
 
   useEffect(() => {
@@ -464,9 +502,17 @@ export function PlaygroundGallerySection() {
       }
     }, sectionRef)
 
-    const raf = window.requestAnimationFrame(() => ScrollTrigger.refresh())
+    const raf = window.requestAnimationFrame(() => {
+      ScrollTrigger.refresh()
+      window.dispatchEvent(new Event('resize'))
+    })
+    const settleTimer = window.setTimeout(() => {
+      ScrollTrigger.refresh()
+      window.dispatchEvent(new Event('resize'))
+    }, 180)
     return () => {
       window.cancelAnimationFrame(raf)
+      window.clearTimeout(settleTimer)
       ctx.revert()
     }
   }, [filter, colCount, desktopGlass])
