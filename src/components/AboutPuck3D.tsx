@@ -1,7 +1,7 @@
 import { useEffect, useRef, type MutableRefObject } from 'react'
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
-import { playPuckExpressionSound } from '../lib/sfx'
+import { playClick, playPuckExpressionSound } from '../lib/sfx'
 
 export type AboutPuckMood = 'normal' | 'happy' | 'wink' | 'sparkle'
 
@@ -18,19 +18,15 @@ function drawDotMatrixFace(
   eyeOffsetX: number,
   eyeOffsetY: number,
   blinkAmount: number,
-  mood: AboutPuckMood
+  mood: AboutPuckMood,
+  portraitImg: HTMLImageElement | null,
+  portraitBlend: number
 ) {
   const size = ctx.canvas.width
   ctx.clearRect(0, 0, size, size)
 
+  // Deep OLED black base
   ctx.fillStyle = '#060605'
-  ctx.fillRect(0, 0, size, size)
-
-  const cornerSheen = ctx.createLinearGradient(size * 0.1, size * 0.08, size * 0.56, size * 0.52)
-  cornerSheen.addColorStop(0, 'rgba(255, 255, 255, 0.055)')
-  cornerSheen.addColorStop(0.45, 'rgba(255, 255, 255, 0.012)')
-  cornerSheen.addColorStop(1, 'rgba(0, 0, 0, 0)')
-  ctx.fillStyle = cornerSheen
   ctx.fillRect(0, 0, size, size)
 
   const gridCols = 23
@@ -38,88 +34,153 @@ function drawDotMatrixFace(
   const cell = size / (gridCols + 3.2)
   const startX = (size - (gridCols - 1) * cell) / 2
   const startY = (size - (gridRows - 1) * cell) / 2
+  const screenRadius = size * 0.438
 
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.032)'
-  for (let r = 0; r < gridRows; r++) {
-    for (let c = 0; c < gridCols; c++) {
-      const cx = startX + c * cell
-      const cy = startY + r * cell
-      if (Math.hypot(cx - size / 2, cy - size / 2) < size * 0.435) {
-        ctx.fillRect(cx - cell * 0.24, cy - cell * 0.24, cell * 0.48, cell * 0.48)
-      }
-    }
-  }
-
-  const shiftX = Math.round(eyeOffsetX * 2.2) * cell
-  const shiftY = Math.round(eyeOffsetY * 1.9) * cell
-
-  const drawPixel = (
-    gx: number,
-    gy: number,
-    color = '#FBFBF8',
-    glow = 'rgba(255,255,255,0.62)'
-  ) => {
-    const px = size / 2 + gx * cell + shiftX
-    const py = size / 2 + gy * cell + shiftY
-    const dotSize = cell * 0.68
+  // 1. Portrait Layer inside Circular OLED Screen (when portraitBlend > 0)
+  const clampedBlend = Math.min(1, Math.max(0, portraitBlend))
+  if (clampedBlend > 0.01 && portraitImg && portraitImg.complete && portraitImg.naturalWidth > 0) {
     ctx.save()
-    ctx.shadowColor = glow
-    ctx.shadowBlur = 10
-    ctx.fillStyle = color
     ctx.beginPath()
-    ctx.roundRect(px - dotSize / 2, py - dotSize / 2, dotSize, dotSize, dotSize * 0.22)
-    ctx.fill()
+    ctx.arc(size / 2, size / 2, screenRadius, 0, Math.PI * 2)
+    ctx.clip()
+
+    // Subtle iris zoom-in & cursor depth parallax
+    const zoom = 0.94 + clampedBlend * 0.06
+    const drawSize = screenRadius * 2.06 * zoom
+    const panX = eyeOffsetX * (size * 0.022)
+    const panY = -eyeOffsetY * (size * 0.018)
+    const dx = (size - drawSize) / 2 + panX
+    const dy = (size - drawSize) / 2 + panY
+
+    ctx.globalAlpha = clampedBlend
+    ctx.drawImage(portraitImg, dx, dy, drawSize, drawSize)
+
+    // Seamless radial edge vignette so portrait melts naturally into the black OLED bezel
+    const vignette = ctx.createRadialGradient(
+      size / 2,
+      size / 2,
+      screenRadius * 0.56,
+      size / 2,
+      size / 2,
+      screenRadius * 0.99
+    )
+    vignette.addColorStop(0, 'rgba(6, 6, 5, 0)')
+    vignette.addColorStop(0.62, 'rgba(6, 6, 5, 0.34)')
+    vignette.addColorStop(1, 'rgba(6, 6, 5, 0.98)')
+    ctx.fillStyle = vignette
+    ctx.fillRect(0, 0, size, size)
+
+    // Subtle hardware OLED micro-grid texture over portrait so it feels displayed on the screen
+    ctx.fillStyle = `rgba(6, 6, 5, ${(0.22 * clampedBlend).toFixed(3)})`
+    const pitch = Math.max(4, Math.round(size / 96))
+    for (let y = 0; y < size; y += pitch) {
+      ctx.fillRect(0, y, size, 1)
+    }
+    for (let x = 0; x < size; x += pitch) {
+      ctx.fillRect(x, 0, 1, size)
+    }
+
     ctx.restore()
   }
 
-  const drawNormalEye = (centerCol: number) => {
-    const cols = [-2, -1, 0, 1, 2]
-    const rows =
-      blinkAmount > 0.62 ? [0] : blinkAmount > 0.24 ? [-1, 0, 1] : [-2, -1, 0, 1, 2]
-    for (const r of rows) {
-      for (const c of cols) {
-        if (rows.length === 5 && Math.abs(r) === 2 && Math.abs(c) === 2) continue
+  // 2. Dot-Matrix Eyes Layer (fades out cleanly as portrait fades in)
+  const eyesAlpha = 1 - clampedBlend
+  if (eyesAlpha > 0.01) {
+    ctx.save()
+    ctx.globalAlpha = eyesAlpha
+
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.032)'
+    for (let r = 0; r < gridRows; r++) {
+      for (let c = 0; c < gridCols; c++) {
+        const cx = startX + c * cell
+        const cy = startY + r * cell
+        if (Math.hypot(cx - size / 2, cy - size / 2) < size * 0.435) {
+          ctx.fillRect(cx - cell * 0.24, cy - cell * 0.24, cell * 0.48, cell * 0.48)
+        }
+      }
+    }
+
+    const shiftX = Math.round(eyeOffsetX * 2.2) * cell
+    const shiftY = Math.round(eyeOffsetY * 1.9) * cell
+
+    const drawPixel = (
+      gx: number,
+      gy: number,
+      color = '#FBFBF8',
+      glow = 'rgba(255,255,255,0.62)'
+    ) => {
+      const px = size / 2 + gx * cell + shiftX
+      const py = size / 2 + gy * cell + shiftY
+      const dotSize = cell * 0.68
+      ctx.save()
+      ctx.shadowColor = glow
+      ctx.shadowBlur = 10 * eyesAlpha
+      ctx.fillStyle = color
+      ctx.beginPath()
+      ctx.roundRect(px - dotSize / 2, py - dotSize / 2, dotSize, dotSize, dotSize * 0.22)
+      ctx.fill()
+      ctx.restore()
+    }
+
+    const drawNormalEye = (centerCol: number) => {
+      const cols = [-2, -1, 0, 1, 2]
+      const rows =
+        blinkAmount > 0.62 ? [0] : blinkAmount > 0.24 ? [-1, 0, 1] : [-2, -1, 0, 1, 2]
+      for (const r of rows) {
+        for (const c of cols) {
+          if (rows.length === 5 && Math.abs(r) === 2 && Math.abs(c) === 2) continue
+          drawPixel(centerCol + c, r - 0.35)
+        }
+      }
+    }
+
+    const drawHappyEye = (centerCol: number) => {
+      const pts: [number, number][] = [
+        [-1, -1], [0, -1], [1, -1],
+        [-2, 0], [-1, 0], [1, 0], [2, 0],
+        [-2, 1], [2, 1],
+      ]
+      for (const [c, r] of pts) {
         drawPixel(centerCol + c, r - 0.35)
       }
     }
+
+    const drawSparkleEye = (centerCol: number) => {
+      const pts: [number, number][] = [
+        [0, -2], [0, -1], [0, 0], [0, 1], [0, 2],
+        [-2, 0], [-1, 0], [1, 0], [2, 0],
+      ]
+      for (const [c, r] of pts) {
+        drawPixel(centerCol + c, r - 0.35, '#FF5C4D', 'rgba(232,65,51,0.85)')
+      }
+    }
+
+    if (mood === 'normal') {
+      drawNormalEye(-4.5)
+      drawNormalEye(4.5)
+    } else if (mood === 'happy') {
+      drawHappyEye(-4.5)
+      drawHappyEye(4.5)
+    } else if (mood === 'wink') {
+      drawNormalEye(-4.5)
+      for (const c of [-2, -1, 0, 1, 2]) {
+        drawPixel(4.5 + c, -0.35)
+      }
+    } else {
+      drawSparkleEye(-4.5)
+      drawSparkleEye(4.5)
+    }
+
+    ctx.restore()
   }
 
-  const drawHappyEye = (centerCol: number) => {
-    const pts: [number, number][] = [
-      [-1, -1], [0, -1], [1, -1],
-      [-2, 0], [-1, 0], [1, 0], [2, 0],
-      [-2, 1], [2, 1],
-    ]
-    for (const [c, r] of pts) {
-      drawPixel(centerCol + c, r - 0.35)
-    }
-  }
-
-  const drawSparkleEye = (centerCol: number) => {
-    const pts: [number, number][] = [
-      [0, -2], [0, -1], [0, 0], [0, 1], [0, 2],
-      [-2, 0], [-1, 0], [1, 0], [2, 0],
-    ]
-    for (const [c, r] of pts) {
-      drawPixel(centerCol + c, r - 0.35, '#FF5C4D', 'rgba(232,65,51,0.85)')
-    }
-  }
-
-  if (mood === 'normal') {
-    drawNormalEye(-4.5)
-    drawNormalEye(4.5)
-  } else if (mood === 'happy') {
-    drawHappyEye(-4.5)
-    drawHappyEye(4.5)
-  } else if (mood === 'wink') {
-    drawNormalEye(-4.5)
-    for (const c of [-2, -1, 0, 1, 2]) {
-      drawPixel(4.5 + c, -0.35)
-    }
-  } else {
-    drawSparkleEye(-4.5)
-    drawSparkleEye(4.5)
-  }
+  // 3. Curved Glass Corner Specular Reflection (always on top of the OLED lens)
+  const cornerSheen = ctx.createLinearGradient(size * 0.1, size * 0.08, size * 0.56, size * 0.52)
+  cornerSheen.addColorStop(0, 'rgba(255, 255, 255, 0.065)')
+  cornerSheen.addColorStop(0.45, 'rgba(255, 255, 255, 0.015)')
+  cornerSheen.addColorStop(1, 'rgba(0, 0, 0, 0)')
+  ctx.fillStyle = cornerSheen
+  ctx.fillRect(0, 0, size, size)
 }
 
 function createSoftShadowTexture(): THREE.CanvasTexture {
@@ -395,14 +456,24 @@ export function AboutPuck3D({
     bezelMesh.userData.interactive = 'puck'
     puckBodyGroup.add(bezelMesh)
 
+    // High-DPI 768x768 OLED Screen Canvas
     const faceCanvas = document.createElement('canvas')
-    faceCanvas.width = 512
-    faceCanvas.height = 512
+    faceCanvas.width = 768
+    faceCanvas.height = 768
     const faceCtx = faceCanvas.getContext('2d')!
-    drawDotMatrixFace(faceCtx, 0, 0, 0, 'normal')
+
+    let portraitReady = false
+    const portraitImg = new Image()
+    portraitImg.decoding = 'async'
+    portraitImg.src = '/robin-puck.jpg'
+    portraitImg.onload = () => {
+      portraitReady = true
+    }
+
+    drawDotMatrixFace(faceCtx, 0, 0, 0, 'normal', null, 0)
     const faceTex = track(new THREE.CanvasTexture(faceCanvas))
     faceTex.colorSpace = THREE.SRGBColorSpace
-    faceTex.anisotropy = 4
+    faceTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy())
 
     const screenMesh = new THREE.Mesh(
       track(new THREE.CircleGeometry(0.71, 64)),
@@ -502,6 +573,8 @@ export function AboutPuck3D({
     let moodCycleIdx = 0
     let overrideMood: AboutPuckMood | null = null
     let overrideMoodUntil = 0
+    let manualPortraitOverride: boolean | null = null
+    let lastScrollZone: 'intro' | 'story' | 'outro' = 'intro'
     let clickSpinBoost = 0
     let clickPopVel = 0
     let clickPopScale = 0
@@ -515,6 +588,7 @@ export function AboutPuck3D({
     let curRotZ = 0
     let curEyeX = 0
     let curEyeY = 0
+    let curPortraitBlend = 0
     let curShadowOpacity = 0.78
     let lastDrawKey = ''
 
@@ -548,16 +622,29 @@ export function AboutPuck3D({
       if (target && target.closest('a, button, [role="button"], [role="tab"]')) return
       if (!hitTestPuck(e.clientX, e.clientY)) return
 
-      const nextMood = CLICK_MOOD_CYCLE[moodCycleIdx % CLICK_MOOD_CYCLE.length]
-      moodCycleIdx++
-      overrideMood = nextMood
-      overrideMoodUntil = performance.now() + 1850
-      clickPopVel = 0.24
-      clickSpinBoost += Math.PI * 2
-      try {
-        playPuckExpressionSound(nextMood)
-      } catch {
-        // Ignore if audio is muted or unavailable
+      const currentlyShowingPortrait = curPortraitBlend >= 0.5
+      if (!currentlyShowingPortrait && portraitReady) {
+        manualPortraitOverride = true
+        overrideMood = null
+        clickPopVel = 0.22
+        try {
+          playClick('detent')
+        } catch {
+          // Ignore audio restrictions
+        }
+      } else {
+        manualPortraitOverride = false
+        const nextMood = CLICK_MOOD_CYCLE[moodCycleIdx % CLICK_MOOD_CYCLE.length]
+        moodCycleIdx++
+        overrideMood = nextMood
+        overrideMoodUntil = performance.now() + 1850
+        clickPopVel = 0.24
+        clickSpinBoost += Math.PI * 2
+        try {
+          playPuckExpressionSound(nextMood)
+        } catch {
+          // Ignore if audio is muted or unavailable
+        }
       }
     }
 
@@ -592,7 +679,6 @@ export function AboutPuck3D({
       const elapsed = (now - startTime) * 0.001
       const isMobile = window.innerWidth < 1024
 
-      // Keep camera distance responsive so Puck fits comfortably on both mobile & desktop
       const desiredCamZ = isMobile
         ? Math.max(9.6, 5.1 / Math.max(0.45, camera.aspect))
         : 9.4
@@ -617,8 +703,15 @@ export function AboutPuck3D({
 
       const p = choreographyRef.current.progress
 
+      // Reset manual click override if user scrolls into a different choreography zone
+      const scrollZone: 'intro' | 'story' | 'outro' =
+        p < 0.2 ? 'intro' : p > 0.8 ? 'outro' : 'story'
+      if (scrollZone !== lastScrollZone) {
+        lastScrollZone = scrollZone
+        manualPortraitOverride = null
+      }
+
       if (isMobile) {
-        // Mobile portrait choreography: Puck anchors cleanly in upper stage during Act 2 & 3
         const mobileTopY = visHeight * 0.285
         const mobileCloseY = visHeight * 0.11
 
@@ -687,7 +780,6 @@ export function AboutPuck3D({
           stageMood = p > 0.91 ? 'sparkle' : 'happy'
         }
       } else {
-        // Desktop landscape choreography (left/right stage balance)
         const sideOffset = Math.min(2.05, visWidth * 0.245)
 
         if (p < 0.14) {
@@ -793,6 +885,22 @@ export function AboutPuck3D({
       const activeMood: AboutPuckMood =
         overrideMood && now < overrideMoodUntil ? overrideMood : stageMood
 
+      // Determine target portrait blend:
+      // Show portrait during Acts 2 & 3 (when bio/story text is active) or when toggled by clicking Puck
+      const autoPortraitTarget =
+        portraitReady && p >= 0.21 && p <= 0.79 ? 1 : 0
+      const targetPortraitBlend =
+        manualPortraitOverride !== null
+          ? manualPortraitOverride && portraitReady
+            ? 1
+            : 0
+          : autoPortraitTarget
+
+      curPortraitBlend = lerp(curPortraitBlend, targetPortraitBlend, 0.14)
+      if (Math.abs(curPortraitBlend - targetPortraitBlend) < 0.004) {
+        curPortraitBlend = targetPortraitBlend
+      }
+
       const ptrEyeX = isMobile ? 0 : pointerNormX * 0.35
       const ptrEyeY = isMobile ? 0 : -pointerNormY * 0.25
       const desiredEyeX = THREE.MathUtils.clamp(gazeBiasX + ptrEyeX, -0.95, 0.95)
@@ -800,10 +908,18 @@ export function AboutPuck3D({
       curEyeX = lerp(curEyeX, desiredEyeX, 0.14)
       curEyeY = lerp(curEyeY, desiredEyeY, 0.14)
 
-      const drawKey = `${Math.round(curEyeX * 14)}|${Math.round(curEyeY * 14)}|${Math.round(blinkAmount * 6)}|${activeMood}`
+      const drawKey = `${Math.round(curEyeX * 14)}|${Math.round(curEyeY * 14)}|${Math.round(blinkAmount * 6)}|${activeMood}|${Math.round(curPortraitBlend * 48)}|${portraitReady ? 1 : 0}`
       if (drawKey !== lastDrawKey) {
         lastDrawKey = drawKey
-        drawDotMatrixFace(faceCtx, curEyeX, curEyeY, blinkAmount, activeMood)
+        drawDotMatrixFace(
+          faceCtx,
+          curEyeX,
+          curEyeY,
+          blinkAmount,
+          activeMood,
+          portraitReady ? portraitImg : null,
+          curPortraitBlend
+        )
         faceTex.needsUpdate = true
       }
 
