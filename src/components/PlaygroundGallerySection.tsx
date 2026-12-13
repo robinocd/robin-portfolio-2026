@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import {
@@ -677,91 +678,105 @@ export function PlaygroundGallerySection() {
         )}
       </div>
 
-      {activeItem && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={activeItem.title}
-          onClick={() => setActiveItem(null)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#141412]/82 p-[20px] backdrop-blur-md sm:p-[40px]"
-        >
+      {activeItem &&
+        typeof document !== 'undefined' &&
+        createPortal(
           <div
-            onClick={(e) => e.stopPropagation()}
-            className="relative flex max-h-[88vh] max-w-[1040px] flex-col items-center overflow-hidden rounded-[24px] bg-[#141412] p-[8px]"
+            role="dialog"
+            aria-modal="true"
+            aria-label={activeItem.title}
+            onClick={() => setActiveItem(null)}
+            className="fixed inset-0 z-[9999] flex items-center justify-center bg-[#141412]/58 p-[16px] backdrop-blur-md transition-opacity duration-200 sm:p-[36px]"
           >
-            <div className="relative flex max-h-[78vh] items-center justify-center overflow-hidden rounded-[16px] bg-[#0D0D0C]">
-              {activeItem.mediaType === 'video' ? (
-                <video
-                  key={activeItem.id}
-                  src={activeItem.src}
-                  controls
-                  autoPlay
-                  loop
-                  playsInline
-                  className="max-h-[78vh] w-auto max-w-full object-contain"
-                />
-              ) : (
-                <img
-                  src={activeItem.src}
-                  alt={activeItem.title}
-                  className="max-h-[78vh] w-auto max-w-full object-contain"
-                />
-              )}
-            </div>
-            <div className="flex w-full items-center justify-between gap-[16px] px-[8px] pt-[10px] pb-[4px] text-[#FAF8F2]">
-              <div className="flex items-center gap-[10px]">
-                <span className="font-mono text-[11px] tracking-[0.04em] text-[#FAF8F2]/60 tnum">
-                  {String(lightboxIdx + 1).padStart(2, '0')} /{' '}
-                  {String(filteredItems.length).padStart(2, '0')}
-                </span>
-                {activeItem.credit && (
-                  <span className="inline-flex items-center gap-[4px] rounded-[6px] bg-white/[0.08] px-[8px] py-[3px] text-[11px] leading-none tracking-[-0.01em] text-[#FAF8F2]/85">
-                    <span className="text-[#FAF8F2]/55">saved</span>
-                    <span aria-hidden="true" className="text-[#FAF8F2]/35">
-                      ·
-                    </span>
-                    <span className="font-medium text-[#FAF8F2]">{activeItem.credit}</span>
-                  </span>
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="relative flex max-h-[90vh] max-w-[1040px] flex-col items-center overflow-hidden rounded-[20px] border border-[#141412]/[0.1] bg-[#FAF8F2]/96 p-[4px] shadow-[0_32px_72px_-16px_rgba(20,20,18,0.42),0_8px_24px_-6px_rgba(20,20,18,0.18),inset_0_1px_0_rgba(255,255,255,1)] backdrop-blur-xl"
+            >
+              {/* Crisp Framed Media Viewport */}
+              <div className="relative flex max-h-[78vh] items-center justify-center overflow-hidden rounded-[16px] bg-[#ECEBE6]">
+                {activeItem.mediaType === 'video' ? (
+                  <video
+                    key={activeItem.id}
+                    src={activeItem.src}
+                    controls
+                    autoPlay
+                    loop
+                    playsInline
+                    className="max-h-[78vh] w-auto max-w-full object-contain"
+                  />
+                ) : (
+                  <img
+                    src={activeItem.src}
+                    alt={activeItem.title}
+                    className="max-h-[78vh] w-auto max-w-full object-contain"
+                  />
                 )}
               </div>
-              <div className="flex items-center gap-[6px]">
-                <button
-                  type="button"
-                  onClick={() =>
-                    setActiveItem(
-                      filteredItems[
-                        (lightboxIdx - 1 + filteredItems.length) % filteredItems.length
-                      ]
-                    )
-                  }
-                  aria-label="Previous item"
-                  className="inline-flex h-[28px] w-[28px] cursor-pointer items-center justify-center rounded-[8px] bg-white/[0.08] font-mono text-[12px] text-[#FAF8F2] hover:bg-white/[0.16]"
-                >
-                  ←
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setActiveItem(filteredItems[(lightboxIdx + 1) % filteredItems.length])
-                  }
-                  aria-label="Next item"
-                  className="inline-flex h-[28px] w-[28px] cursor-pointer items-center justify-center rounded-[8px] bg-white/[0.08] font-mono text-[12px] text-[#FAF8F2] hover:bg-white/[0.16]"
-                >
-                  →
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveItem(null)}
-                  aria-label="Close preview"
-                  className="ml-[4px] inline-flex h-[28px] cursor-pointer items-center justify-center rounded-[8px] bg-white/[0.08] px-[10px] font-mono text-[11px] text-[#FAF8F2] hover:bg-[#E84133]"
-                >
-                  ESC
-                </button>
+
+              {/* Tactile Hardware Control Footer */}
+              <div className="flex w-full items-center justify-between gap-[16px] px-[6px] pt-[8px] pb-[4px] text-[#141412]">
+                <div className="flex items-center gap-[8px]">
+                  <span className="inline-flex h-[26px] items-center rounded-[7px] border border-[#141412]/[0.07] bg-[#F2F1ED] px-[8px] font-mono text-[11px] font-medium tracking-[0.03em] text-[#141412]/65 tnum">
+                    {String(lightboxIdx + 1).padStart(2, '0')} /{' '}
+                    {String(filteredItems.length).padStart(2, '0')}
+                  </span>
+                  {activeItem.credit && (
+                    <span className="inline-flex h-[26px] items-center gap-[4px] rounded-[7px] border border-[#141412]/[0.07] bg-[#F2F1ED] px-[9px] text-[11px] leading-none tracking-[-0.01em] text-[#141412]/80">
+                      <span className="text-[#141412]/50">saved</span>
+                      <span aria-hidden="true" className="text-[#141412]/35">
+                        ·
+                      </span>
+                      <span className="font-medium text-[#141412]">{activeItem.credit}</span>
+                    </span>
+                  )}
+                </div>
+
+                <div className="flex items-center gap-[6px]">
+                  <div
+                    className="inline-flex h-[28px] items-center gap-[2px] rounded-[8px] border border-[#141412]/[0.08] bg-[#F2F1ED] p-[2px]"
+                    style={{ boxShadow: 'inset 0 1px 1.5px rgba(20, 20, 18, 0.04)' }}
+                  >
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setActiveItem(
+                          filteredItems[
+                            (lightboxIdx - 1 + filteredItems.length) % filteredItems.length
+                          ]
+                        )
+                      }
+                      aria-label="Previous item"
+                      className="inline-flex h-[22px] w-[26px] cursor-pointer items-center justify-center rounded-[6px] font-mono text-[11.5px] text-[#141412]/72 transition-all duration-150 hover:bg-[#FAF8F2] hover:text-[#141412] hover:shadow-[0_1px_2px_rgba(20,20,18,0.08)] active:translate-y-[0.5px]"
+                    >
+                      ←
+                    </button>
+                    <span aria-hidden="true" className="h-[12px] w-px bg-[#141412]/[0.08]" />
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setActiveItem(filteredItems[(lightboxIdx + 1) % filteredItems.length])
+                      }
+                      aria-label="Next item"
+                      className="inline-flex h-[22px] w-[26px] cursor-pointer items-center justify-center rounded-[6px] font-mono text-[11.5px] text-[#141412]/72 transition-all duration-150 hover:bg-[#FAF8F2] hover:text-[#141412] hover:shadow-[0_1px_2px_rgba(20,20,18,0.08)] active:translate-y-[0.5px]"
+                    >
+                      →
+                    </button>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setActiveItem(null)}
+                    aria-label="Close preview"
+                    className="inline-flex h-[28px] cursor-pointer items-center justify-center rounded-[8px] border border-[#141412]/[0.1] bg-[#FAF8F2] px-[10px] font-mono text-[10.5px] font-medium tracking-[0.03em] text-[#141412]/78 shadow-[0_1px_2px_rgba(20,20,18,0.07),inset_0_1px_0_rgba(255,255,255,1)] transition-all duration-150 hover:border-[#E84133]/35 hover:text-[#E84133] active:translate-y-[0.5px]"
+                  >
+                    ESC
+                  </button>
+                </div>
               </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </section>
   )
 }
