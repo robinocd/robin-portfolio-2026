@@ -689,6 +689,7 @@ export function WorksSection() {
       lastIndexRef.current = clamped
       setActiveIndex(clamped)
       const targetLeft = getCardScrollLeft(clamped, viewportEl)
+        const maxScroll = Math.max(1, viewportEl.scrollWidth - viewportEl.clientWidth)
       const ratio = Math.min(1, Math.max(0, targetLeft / maxScroll))
       if (needleRef.current) {
         needleRef.current.style.left = `${ratio * 100}%`
