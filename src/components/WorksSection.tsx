@@ -633,8 +633,10 @@ export function WorksSection() {
     return Math.min(maxScroll, Math.max(0, cardEl.offsetLeft - padLeft))
   }, [])
 
-  const getCardStopRatios = useCallback((viewportEl: HTMLDivElement) => {
-    return works.map((_, idx) => {
+  const getCardStopRatios = useCallback(
+    (viewportEl: HTMLDivElement) => {
+      const maxScroll = Math.max(1, viewportEl.scrollWidth - viewportEl.clientWidth)
+      return works.map((_, idx) => {
       const left = getCardScrollLeft(idx, viewportEl)
       return Math.min(1, Math.max(0, left / maxScroll))
     })
