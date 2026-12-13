@@ -255,23 +255,68 @@ function ModularWorkCard({
         </a>
       )}
 
-      {/* RIGHT / BOTTOM COLUMN: 3-Tier Staggered Architectural Modules */}
-      <div className="flex min-w-0 flex-col gap-[6px] lg:gap-[8px]">
+      {/* MOBILE/TABLET (< lg): Single Unified Compact Project Card */}
+      <div className="flex flex-col justify-between rounded-[14px] border border-[#141412]/[0.08] bg-[#FFFFFF] p-[12px] lg:hidden">
+        <div>
+          <div className="flex items-center justify-between gap-[8px] pb-[10px]">
+            <div className="flex items-center gap-[7px]">
+              <span
+                aria-hidden="true"
+                className="h-[5.5px] w-[5.5px] shrink-0 rounded-[1.5px] bg-[#E84133]"
+              />
+              <span className="font-mono text-[10px] font-medium uppercase tracking-[0.09em] text-[#141412]/80">
+                {displayEyebrow}
+              </span>
+            </div>
+            {work.year && (
+              <span className="font-mono text-[10px] text-[#141412]/42 tnum">
+                {work.year}
+              </span>
+            )}
+          </div>
+
+          <h3 className="text-[17px] font-semibold leading-[1.24] tracking-[-0.025em] text-[#141412]">
+            {displayHeadline}
+          </h3>
+
+          <p className="mt-[6px] line-clamp-2 text-[12.5px] leading-[1.52] text-[#141412]/62">
+            {displayDescription}
+          </p>
+        </div>
+
+        <div className="mt-[12px] flex items-center justify-between border-t border-[#141412]/[0.075] pt-[10px]">
+          <span className="truncate font-mono text-[10px] text-[#141412]/50">
+            {formattedTags.slice(0, 2).join(' · ')}
+          </span>
+          <a
+            href={work.behanceUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex shrink-0 items-center gap-[6px] text-[12px] font-medium text-[#141412]"
+          >
+            <span>{displayCta}</span>
+            <DotMatrixArrow className="text-[#141412]/70" />
+          </a>
+        </div>
+      </div>
+
+      {/* DESKTOP (lg+): RIGHT COLUMN 3-Tier Staggered Architectural Modules */}
+      <div className="hidden min-w-0 flex-col lg:flex lg:gap-[8px]">
         {/* MODULE 0: Swiss Editorial Spec Sheet */}
         <div
           data-work-mod="0"
-          className="flex flex-1 flex-col justify-between rounded-[16px] border border-[#141412]/[0.075] bg-[#FFFFFF] p-[16px] will-change-transform lg:rounded-[20px] lg:p-[24px] xl:p-[32px]"
+          className="flex flex-1 flex-col justify-between rounded-[20px] border border-[#141412]/[0.075] bg-[#FFFFFF] p-[24px] will-change-transform xl:p-[32px]"
           style={{
             boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.95)',
           }}
         >
           <div>
             {/* Project Eyebrow & Year Header */}
-            <div className="flex items-center justify-between gap-[12px] border-b border-[#141412]/[0.075] pb-[10px] lg:pb-[15px]">
-              <div className="flex items-center gap-[8px] lg:gap-[9px]">
+            <div className="flex items-center justify-between gap-[12px] border-b border-[#141412]/[0.075] pb-[15px]">
+              <div className="flex items-center gap-[9px]">
                 <span
                   aria-hidden="true"
-                  className={`h-[5.5px] w-[5.5px] shrink-0 rounded-[1.5px] transition-colors duration-300 lg:h-[6px] lg:w-[6px] ${
+                  className={`h-[6px] w-[6px] shrink-0 rounded-[1.5px] transition-colors duration-300 ${
                     isSoon
                       ? 'bg-[#141412]/25'
                       : isActive
@@ -279,13 +324,13 @@ function ModularWorkCard({
                         : 'bg-[#141412]/35'
                   }`}
                 />
-                <span className="font-mono text-[10px] font-medium uppercase tracking-[0.09em] text-[#141412]/82 lg:text-[11px]">
+                <span className="font-mono text-[11px] font-medium uppercase tracking-[0.09em] text-[#141412]/82">
                   {displayEyebrow}
                 </span>
               </div>
 
               {work.year && (
-                <span className="shrink-0 font-mono text-[10px] tracking-[0.04em] text-[#141412]/40 tnum lg:text-[11px]">
+                <span className="shrink-0 font-mono text-[11px] tracking-[0.04em] text-[#141412]/40 tnum">
                   {work.year}
                 </span>
               )}
@@ -293,25 +338,25 @@ function ModularWorkCard({
 
             {/* Editorial Copy Block */}
             <div data-work-copy className="will-change-transform">
-              <h3 className="mt-[12px] text-[17.5px] font-semibold leading-[1.22] tracking-[-0.026em] text-[#141412] lg:mt-[22px] lg:text-[22px] lg:leading-[1.18] lg:tracking-[-0.03em] xl:text-[26px]">
+              <h3 className="mt-[22px] text-[22px] font-semibold leading-[1.18] tracking-[-0.03em] text-[#141412] xl:text-[26px]">
                 {displayHeadline}
               </h3>
 
-              <p className="mt-[8px] line-clamp-3 text-[12.5px] leading-[1.55] tracking-[-0.005em] text-[#141412]/62 lg:mt-[14px] lg:line-clamp-none lg:text-[13.5px] lg:leading-[1.64] xl:text-[14px]">
+              <p className="mt-[14px] text-[13.5px] leading-[1.64] tracking-[-0.005em] text-[#141412]/62 xl:text-[14px]">
                 {displayDescription}
               </p>
             </div>
           </div>
 
           {/* Native Swiss Spec Ledger */}
-          <div className="mt-[14px] grid grid-cols-[1fr_auto] items-end gap-[12px] border-t border-[#141412]/[0.075] pt-[12px] lg:mt-[22px] lg:gap-[16px] lg:pt-[16px]">
+          <div className="mt-[22px] grid grid-cols-[1fr_auto] items-end gap-[16px] border-t border-[#141412]/[0.075] pt-[16px]">
             <div className="min-w-0">
-              <div className="font-mono text-[8.5px] uppercase tracking-[0.11em] text-[#141412]/38 lg:text-[9px]">
+              <div className="font-mono text-[9px] uppercase tracking-[0.11em] text-[#141412]/38">
                 {isJa ? '領域' : 'Scope'}
               </div>
-              <div className="mt-[4px] flex flex-wrap items-center gap-x-[6px] gap-y-[2px] text-[11px] font-medium tracking-[-0.01em] text-[#141412]/76 lg:mt-[5px] lg:gap-x-[7px] lg:text-[12px]">
+              <div className="mt-[5px] flex flex-wrap items-center gap-x-[7px] gap-y-[2px] text-[12px] font-medium tracking-[-0.01em] text-[#141412]/76">
                 {formattedTags.map((tag, i) => (
-                  <span key={tag} className="inline-flex items-center gap-[6px] lg:gap-[7px]">
+                  <span key={tag} className="inline-flex items-center gap-[7px]">
                     {i > 0 && (
                       <span aria-hidden="true" className="text-[#E84133]/75">
                         ·
@@ -324,10 +369,10 @@ function ModularWorkCard({
             </div>
 
             <div className="text-right">
-              <div className="font-mono text-[8.5px] uppercase tracking-[0.11em] text-[#141412]/38 lg:text-[9px]">
+              <div className="font-mono text-[9px] uppercase tracking-[0.11em] text-[#141412]/38">
                 {isJa ? '担当' : 'Role'}
               </div>
-              <div className="mt-[4px] whitespace-nowrap text-[11px] font-medium tracking-[-0.01em] text-[#141412]/76 lg:mt-[5px] lg:text-[12px]">
+              <div className="mt-[5px] whitespace-nowrap text-[12px] font-medium tracking-[-0.01em] text-[#141412]/76">
                 {isJa ? 'UI / 設計' : 'UI Design'}
               </div>
             </div>
@@ -337,13 +382,13 @@ function ModularWorkCard({
         {/* MODULE 1: Architectural Metric Readout with Vertical Hairline */}
         <div
           data-work-mod="1"
-          className="flex items-center gap-[14px] rounded-[16px] border border-[#141412]/[0.075] bg-[#FFFFFF] px-[16px] py-[12px] will-change-transform lg:gap-[18px] lg:rounded-[20px] lg:px-[24px] lg:py-[18px] xl:gap-[22px] xl:px-[32px] xl:py-[20px]"
+          className="flex items-center gap-[18px] rounded-[20px] border border-[#141412]/[0.075] bg-[#FFFFFF] px-[24px] py-[18px] will-change-transform xl:gap-[22px] xl:px-[32px] xl:py-[20px]"
           style={{
             boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.95)',
           }}
         >
           <span
-            className={`shrink-0 text-[26px] font-light leading-none tracking-[-0.045em] transition-colors duration-300 tnum lg:text-[34px] xl:text-[40px] ${
+            className={`shrink-0 text-[34px] font-light leading-none tracking-[-0.045em] transition-colors duration-300 tnum xl:text-[40px] ${
               isSoon
                 ? 'text-[#141412]/40'
                 : isActive
@@ -356,10 +401,10 @@ function ModularWorkCard({
 
           <span
             aria-hidden="true"
-            className="h-[24px] w-[1px] shrink-0 bg-[#141412]/[0.10] lg:h-[32px]"
+            className="h-[32px] w-[1px] shrink-0 bg-[#141412]/[0.10]"
           />
 
-          <p className="text-[11.5px] leading-[1.42] tracking-[-0.01em] text-[#141412]/66 lg:text-[12px] lg:leading-[1.48] xl:text-[12.5px]">
+          <p className="text-[12px] leading-[1.48] tracking-[-0.01em] text-[#141412]/66 xl:text-[12.5px]">
             {displayMetricCaption}
           </p>
         </div>
@@ -369,10 +414,10 @@ function ModularWorkCard({
           <div
             data-work-mod="2"
             aria-disabled="true"
-            className="flex items-center justify-between rounded-[16px] border border-[#141412]/[0.06] bg-[#F2F1EC] px-[16px] py-[12px] text-[13px] font-medium tracking-[-0.01em] text-[#141412]/40 will-change-transform lg:rounded-[20px] lg:px-[24px] lg:py-[16px] lg:text-[13.5px] xl:px-[32px] xl:py-[18px]"
+            className="flex items-center justify-between rounded-[20px] border border-[#141412]/[0.06] bg-[#F2F1EC] px-[24px] py-[16px] text-[13.5px] font-medium tracking-[-0.01em] text-[#141412]/40 will-change-transform xl:px-[32px] xl:py-[18px]"
           >
             <span className="whitespace-nowrap">{displayCta}</span>
-            <span className="inline-flex h-[28px] w-[28px] items-center justify-center rounded-[8px] bg-[#141412]/[0.04] lg:h-[30px] lg:w-[30px] lg:rounded-[9px]">
+            <span className="inline-flex h-[30px] w-[30px] items-center justify-center rounded-[9px] bg-[#141412]/[0.04]">
               <DotMatrixArrow className="opacity-40" />
             </span>
           </div>
@@ -382,7 +427,7 @@ function ModularWorkCard({
             href={work.behanceUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="group/cta relative flex cursor-pointer items-center justify-between overflow-hidden rounded-[16px] border border-[#141412]/[0.09] bg-[#FFFFFF] px-[16px] py-[12px] text-[13px] font-medium tracking-[-0.01em] text-[#141412] transition-colors duration-300 hover:border-[#141412] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E84133] will-change-transform lg:rounded-[20px] lg:px-[24px] lg:py-[16px] lg:text-[13.5px] xl:px-[32px] xl:py-[18px]"
+            className="group/cta relative flex cursor-pointer items-center justify-between overflow-hidden rounded-[20px] border border-[#141412]/[0.09] bg-[#FFFFFF] px-[24px] py-[16px] text-[13.5px] font-medium tracking-[-0.01em] text-[#141412] transition-colors duration-300 hover:border-[#141412] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E84133] will-change-transform xl:px-[32px] xl:py-[18px]"
           >
             {/* Directional Obsidian Fill Sweep on Hover */}
             <span
@@ -394,7 +439,7 @@ function ModularWorkCard({
               {displayCta}
             </span>
 
-            <span className="relative z-10 inline-flex h-[28px] w-[28px] items-center justify-center rounded-[8px] bg-[#F4F2EC] transition-colors duration-300 group-hover/cta:bg-white/[0.12] lg:h-[30px] lg:w-[30px] lg:rounded-[9px]">
+            <span className="relative z-10 inline-flex h-[30px] w-[30px] items-center justify-center rounded-[9px] bg-[#F4F2EC] transition-colors duration-300 group-hover/cta:bg-white/[0.12]">
               <DotMatrixArrow className="text-[#141412]/65 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/cta:translate-x-[2px] group-hover/cta:text-[#E84133]" />
             </span>
           </a>
@@ -425,6 +470,14 @@ export function WorksSection() {
 
   const [activeIndex, setActiveIndex] = useState(0)
 
+  const setNeedleToIndex = useCallback((idx: number) => {
+    if (!needleRef.current) return
+    const clamped = Math.min(works.length - 1, Math.max(0, idx))
+    const pct = works.length > 1 ? (clamped / (works.length - 1)) * 100 : 0
+    needleRef.current.style.left = `${pct}%`
+  }, [])
+
+
   /**
    * Drives every card's 3D perspective arc, lens-settle parallax, and 3-tier right-column
    * module assembly from a single smooth scrubbed progress value (0..1).
@@ -433,15 +486,13 @@ export function WorksSection() {
     const totalSteps = Math.max(1, works.length - 1)
     const floatIdx = smoothProgress * totalSteps
 
-    // Frame-locked vernier needle glide
-    if (needleRef.current) {
-      needleRef.current.style.left = `${smoothProgress * 100}%`
-    }
-
     const nextIndex = Math.min(
       works.length - 1,
       Math.max(0, Math.round(floatIdx))
     )
+
+    // Lock vernier needle to the active project major tick
+    setNeedleToIndex(nextIndex)
     if (nextIndex !== lastIndexRef.current) {
       lastIndexRef.current = nextIndex
       setActiveIndex(nextIndex)
@@ -572,6 +623,24 @@ export function WorksSection() {
     }
   }, [syncExhibitionChoreography])
 
+  const getCardScrollLeft = useCallback((idx: number, viewportEl: HTMLDivElement) => {
+    const cardEl = cardRefs.current[idx]
+    if (!cardEl) return 0
+    const maxScroll = Math.max(0, viewportEl.scrollWidth - viewportEl.clientWidth)
+    if (idx === 0) return 0
+    if (idx === works.length - 1) return maxScroll
+    const padLeft = window.innerWidth >= 768 ? 48 : 24
+    return Math.min(maxScroll, Math.max(0, cardEl.offsetLeft - padLeft))
+  }, [])
+
+  const getCardStopRatios = useCallback((viewportEl: HTMLDivElement) => {
+    const maxScroll = Math.max(1, viewportEl.scrollWidth - viewportEl.clientWidth)
+    return works.map((_, idx) => {
+      const left = getCardScrollLeft(idx, viewportEl)
+      return Math.min(1, Math.max(0, left / maxScroll))
+    })
+  }, [getCardScrollLeft])
+
   // Sync vernier needle & exact snapped card index on mobile/tablet swipe
   const handleMobileRailScroll = useCallback(() => {
     if (typeof window !== 'undefined' && window.innerWidth >= 1024) return
@@ -579,33 +648,26 @@ export function WorksSection() {
     if (!viewportEl) return
 
     const maxScroll = Math.max(1, viewportEl.scrollWidth - viewportEl.clientWidth)
-    const ratio = Math.min(1, Math.max(0, viewportEl.scrollLeft / maxScroll))
-    if (needleRef.current) {
-      needleRef.current.style.left = `${ratio * 100}%`
-    }
 
-    const padLeft = window.innerWidth >= 768 ? 48 : 24
     let closestIdx = 0
     let closestDist = Infinity
+    const curLeft = viewportEl.scrollLeft
 
-    cardRefs.current.forEach((el, idx) => {
-      if (!el) return
-      const dist = Math.abs(el.offsetLeft - padLeft - viewportEl.scrollLeft)
+    works.forEach((_, idx) => {
+      const stopLeft = getCardScrollLeft(idx, viewportEl)
+      const dist = Math.abs(curLeft - stopLeft)
       if (dist < closestDist) {
         closestDist = dist
         closestIdx = idx
       }
     })
 
-    if (viewportEl.scrollLeft >= maxScroll - 6) {
-      closestIdx = works.length - 1
-    }
-
     if (closestIdx !== lastIndexRef.current) {
       lastIndexRef.current = closestIdx
       setActiveIndex(closestIdx)
     }
-  }, [])
+    setNeedleToIndex(closestIdx)
+  }, [getCardScrollLeft])
 
   const scrollToCardIndex = useCallback((targetIdx: number) => {
     const clamped = Math.min(works.length - 1, Math.max(0, targetIdx))
@@ -625,24 +687,48 @@ export function WorksSection() {
     const viewportEl = viewportRef.current
     const cardEl = cardRefs.current[clamped]
     if (viewportEl && cardEl) {
-      const padLeft = window.innerWidth >= 768 ? 48 : 24
+      lastIndexRef.current = clamped
+      setActiveIndex(clamped)
+      const targetLeft = getCardScrollLeft(clamped, viewportEl)
+      const maxScroll = Math.max(1, viewportEl.scrollWidth - viewportEl.clientWidth)
+      const ratio = Math.min(1, Math.max(0, targetLeft / maxScroll))
+      if (needleRef.current) {
+        needleRef.current.style.left = `${ratio * 100}%`
+      }
+
       viewportEl.scrollTo({
-        left: Math.max(0, cardEl.offsetLeft - padLeft),
+        left: targetLeft,
         behavior: 'smooth',
       })
     }
-  }, [])
+  }, [getCardScrollLeft])
 
   const handleVernierClick = useCallback(
     (e: React.MouseEvent<HTMLDivElement>) => {
       const el = vernierTrackRef.current
       if (!el) return
       const rect = el.getBoundingClientRect()
-      const clickRatio = (e.clientX - rect.left) / Math.max(1, rect.width)
+      const clickRatio = Math.min(1, Math.max(0, (e.clientX - rect.left) / Math.max(1, rect.width)))
+
+      if (typeof window !== 'undefined' && window.innerWidth < 1024 && viewportRef.current) {
+        const stops = getCardStopRatios(viewportRef.current)
+        let nearestIdx = 0
+        let bestDiff = Infinity
+        stops.forEach((stopRatio, idx) => {
+          const diff = Math.abs(clickRatio - stopRatio)
+          if (diff < bestDiff) {
+            bestDiff = diff
+            nearestIdx = idx
+          }
+        })
+        scrollToCardIndex(nearestIdx)
+        return
+      }
+
       const nearestIdx = Math.round(clickRatio * (works.length - 1))
       scrollToCardIndex(nearestIdx)
     },
-    [scrollToCardIndex]
+    [getCardStopRatios, scrollToCardIndex]
   )
 
   return (
@@ -655,7 +741,7 @@ export function WorksSection() {
       <h2 className="sr-only">Selected Work</h2>
       <div
         ref={pinStageRef}
-        className="relative flex w-full flex-col justify-center overflow-hidden pt-[48px] pb-[52px] lg:min-h-screen lg:pt-[72px] lg:pb-[32px]"
+        className="relative flex w-full flex-col justify-center overflow-hidden pt-[20px] pb-[24px] lg:min-h-screen lg:pt-[72px] lg:pb-[32px]"
       >
 
         {/* Horizontal Exhibition Stage: Crisp snap-scroll on mobile/tablet, 3D pinned rail on desktop */}
@@ -682,7 +768,7 @@ export function WorksSection() {
         </div>
 
         {/* Bottom Precision Drafting Vernier Scale & Tactile Index Controls */}
-        <div className="mt-[14px] flex items-center justify-between gap-[16px] px-[24px] md:px-[48px] lg:mt-[22px] lg:gap-[20px] lg:px-[112px]">
+        <div className="mt-[8px] flex items-center justify-between gap-[12px] px-[24px] md:px-[48px] lg:mt-[22px] lg:gap-[20px] lg:px-[112px]">
           <div
             ref={vernierTrackRef}
             onClick={handleVernierClick}
@@ -727,7 +813,7 @@ export function WorksSection() {
             <div
               ref={needleRef}
               aria-hidden="true"
-              className="pointer-events-none absolute top-1/2 -translate-x-1/2 -translate-y-1/2 will-change-[left]"
+              className="pointer-events-none absolute top-1/2 -translate-x-1/2 -translate-y-1/2 transition-[left] duration-200 ease-out will-change-[left]"
               style={{ left: '0%' }}
             >
               <div className="flex flex-col items-center">

@@ -266,8 +266,8 @@ export function AboutSection() {
     >
       <h2 className="sr-only">About Robin Rana</h2>
       {/* Unified Responsive 4-Act Sticky Stage (Mobile + Desktop) */}
-      <div ref={trackRef} className="relative h-[360vh] lg:h-[420vh]">
-        <div className="sticky top-[116px] flex h-[calc(100svh-116px)] w-full items-center justify-center overflow-hidden lg:top-[84px] lg:h-[calc(100vh-84px)]">
+      <div ref={trackRef} className="relative h-[250vh] lg:h-[420vh]">
+        <div className="sticky top-[132px] flex h-[calc(100svh-132px)] w-full items-center justify-center overflow-hidden lg:top-[84px] lg:h-[calc(100vh-84px)]">
           {/* ACT 1: Clean Split Monumental Display Type Framing the Centered 3D Puck */}
           <div
             ref={act1WrapRef}
@@ -282,7 +282,7 @@ export function AboutSection() {
               </div>
 
               <div
-                className="h-[clamp(185px,31svh,260px)] w-full shrink-0 lg:h-[clamp(225px,34vh,325px)]"
+                className="h-[clamp(196px,28svh,245px)] w-full shrink-0 lg:h-[clamp(225px,34vh,325px)]"
                 aria-hidden="true"
               />
 
@@ -298,7 +298,7 @@ export function AboutSection() {
           {/* ACT 2: Borderless Editorial Copy (Lower Stage on Mobile, Left on Desktop) */}
           <div
             ref={act2WrapRef}
-            className="pointer-events-none absolute inset-x-0 top-[37%] bottom-0 z-10 flex items-center justify-center px-[24px] opacity-0 will-change-transform md:px-[48px] lg:inset-y-0 lg:right-auto lg:left-0 lg:top-0 lg:w-[54%] lg:justify-start lg:pl-[56px] lg:pr-[24px] xl:pl-[104px] xl:pr-[32px]"
+            className="pointer-events-none absolute inset-x-0 top-[28%] bottom-0 z-10 flex items-center justify-center px-[24px] opacity-0 will-change-transform md:px-[48px] lg:inset-y-0 lg:right-auto lg:left-0 lg:top-0 lg:w-[54%] lg:justify-start lg:pl-[56px] lg:pr-[24px] xl:pl-[104px] xl:pr-[32px]"
           >
             <div className="w-full max-w-[540px]">
               {isJa ? (
@@ -332,7 +332,7 @@ export function AboutSection() {
 
               <div
                 ref={act2NotesRef}
-                className="mt-[22px] grid grid-cols-2 gap-[18px] opacity-0 will-change-transform sm:mt-[30px] sm:gap-[28px] lg:mt-[40px] lg:gap-[36px]"
+                className="mt-[14px] grid grid-cols-2 gap-[14px] opacity-0 will-change-transform sm:mt-[24px] sm:gap-[24px] lg:mt-[40px] lg:gap-[36px]"
               >
                 <div>
                   <div className="mb-[6px] text-[10.5px] font-medium tracking-[-0.005em] text-[#141412]/68 lg:mb-[8px] lg:text-[11px]">
@@ -361,7 +361,7 @@ export function AboutSection() {
           {/* ACT 3: Borderless Editorial Copy (Lower Stage on Mobile, Right on Desktop) */}
           <div
             ref={act3WrapRef}
-            className="pointer-events-none absolute inset-x-0 top-[37%] bottom-0 z-10 flex items-center justify-center px-[24px] opacity-0 will-change-transform md:px-[48px] lg:inset-y-0 lg:left-auto lg:right-0 lg:top-0 lg:w-[54%] lg:justify-end lg:pl-[24px] lg:pr-[56px] xl:pl-[32px] xl:pr-[104px]"
+            className="pointer-events-none absolute inset-x-0 top-[28%] bottom-0 z-10 flex items-center justify-center px-[24px] opacity-0 will-change-transform md:px-[48px] lg:inset-y-0 lg:left-auto lg:right-0 lg:top-0 lg:w-[54%] lg:justify-end lg:pl-[24px] lg:pr-[56px] xl:pl-[32px] xl:pr-[104px]"
           >
             <div className="w-full max-w-[540px]">
               {isJa ? (
@@ -393,7 +393,7 @@ export function AboutSection() {
 
               <div
                 ref={act3NotesRef}
-                className="mt-[22px] grid grid-cols-2 gap-[18px] opacity-0 will-change-transform sm:mt-[30px] sm:gap-[28px] lg:mt-[40px] lg:gap-[36px]"
+                className="mt-[14px] grid grid-cols-2 gap-[14px] opacity-0 will-change-transform sm:mt-[24px] sm:gap-[24px] lg:mt-[40px] lg:gap-[36px]"
               >
                 <div>
                   <div className="mb-[6px] text-[10.5px] font-medium tracking-[-0.005em] text-[#141412]/68 lg:mb-[8px] lg:text-[11px]">
@@ -422,7 +422,7 @@ export function AboutSection() {
           {/* ACT 4: Pure Minimal Closing Lockup Below Upper-Center 3D Puck */}
           <div
             ref={act4WrapRef}
-            className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-end px-[24px] pb-[64px] opacity-0 will-change-transform md:px-[48px] lg:px-[56px] lg:pb-[76px] xl:px-[96px]"
+            className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-end px-[24px] pb-[32px] opacity-0 will-change-transform md:px-[48px] lg:px-[56px] lg:pb-[76px] xl:px-[96px]"
           >
             <div
               ref={act4TypeRef}
