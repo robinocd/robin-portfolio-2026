@@ -31,7 +31,6 @@ export const playgroundGalleryItems: PlaygroundGalleryItem[] = [
     "tags": [
       "saved",
       "motion",
-      "ui",
       "interaction"
     ],
     "credit": "@artntek"
@@ -60,8 +59,7 @@ export const playgroundGalleryItems: PlaygroundGalleryItem[] = [
     "tags": [
       "saved",
       "motion",
-      "ui",
-      "interaction"
+      "ui"
     ],
     "credit": "@marina_ulux"
   },
@@ -75,7 +73,6 @@ export const playgroundGalleryItems: PlaygroundGalleryItem[] = [
     "tags": [
       "saved",
       "motion",
-      "ui",
       "interaction"
     ],
     "credit": "@studiobaseline"
@@ -90,7 +87,6 @@ export const playgroundGalleryItems: PlaygroundGalleryItem[] = [
     "tags": [
       "saved",
       "motion",
-      "ui",
       "interaction"
     ],
     "credit": "@sandrozito"
@@ -105,8 +101,7 @@ export const playgroundGalleryItems: PlaygroundGalleryItem[] = [
     "tags": [
       "saved",
       "motion",
-      "interaction",
-      "ui"
+      "interaction"
     ],
     "credit": "@withanimation"
   },
@@ -119,8 +114,7 @@ export const playgroundGalleryItems: PlaygroundGalleryItem[] = [
     "category": "stills",
     "tags": [
       "saved",
-      "product",
-      "ui"
+      "product"
     ],
     "credit": "@tanakatomiko"
   },
@@ -133,8 +127,7 @@ export const playgroundGalleryItems: PlaygroundGalleryItem[] = [
     "category": "stills",
     "tags": [
       "saved",
-      "ui",
-      "interaction"
+      "ui"
     ],
     "credit": "@uix.vikram"
   },
@@ -163,7 +156,7 @@ export const playgroundGalleryItems: PlaygroundGalleryItem[] = [
     "tags": [
       "saved",
       "ui",
-      "interaction"
+      "product"
     ],
     "credit": "@ttchocolates"
   },
@@ -191,8 +184,7 @@ export const playgroundGalleryItems: PlaygroundGalleryItem[] = [
     "tags": [
       "saved",
       "motion",
-      "ui",
-      "interaction"
+      "product"
     ],
     "credit": "@oppo_chenxi"
   },
@@ -205,8 +197,8 @@ export const playgroundGalleryItems: PlaygroundGalleryItem[] = [
     "category": "stills",
     "tags": [
       "saved",
-      "ui",
-      "3d"
+      "3d",
+      "ui"
     ],
     "credit": "@maksimux"
   },
@@ -234,7 +226,6 @@ export const playgroundGalleryItems: PlaygroundGalleryItem[] = [
     "tags": [
       "saved",
       "motion",
-      "ui",
       "3d"
     ],
     "credit": "@yeongseo"
@@ -263,8 +254,7 @@ export const playgroundGalleryItems: PlaygroundGalleryItem[] = [
     "tags": [
       "saved",
       "motion",
-      "ui",
-      "interaction"
+      "ui"
     ],
     "credit": "@illiaholubka"
   },
@@ -278,7 +268,6 @@ export const playgroundGalleryItems: PlaygroundGalleryItem[] = [
     "tags": [
       "saved",
       "motion",
-      "ui",
       "interaction"
     ],
     "credit": "@PostiauxCharles"
@@ -292,9 +281,7 @@ export const playgroundGalleryItems: PlaygroundGalleryItem[] = [
     "category": "stills",
     "tags": [
       "saved",
-      "ui",
-      "interaction",
-      "product"
+      "ui"
     ],
     "credit": "@slavikbushko"
   },
@@ -308,8 +295,7 @@ export const playgroundGalleryItems: PlaygroundGalleryItem[] = [
     "tags": [
       "saved",
       "motion",
-      "product",
-      "interaction"
+      "product"
     ],
     "credit": "@mrblackstudio"
   },
@@ -323,8 +309,7 @@ export const playgroundGalleryItems: PlaygroundGalleryItem[] = [
     "tags": [
       "saved",
       "motion",
-      "interaction",
-      "ui"
+      "interaction"
     ],
     "credit": "@juliocaggiano"
   },
@@ -337,8 +322,7 @@ export const playgroundGalleryItems: PlaygroundGalleryItem[] = [
     "category": "stills",
     "tags": [
       "saved",
-      "ui",
-      "interaction"
+      "ui"
     ],
     "credit": "@newpo"
   },
@@ -352,8 +336,8 @@ export const playgroundGalleryItems: PlaygroundGalleryItem[] = [
     "tags": [
       "saved",
       "motion",
-      "product",
-      "3d"
+      "3d",
+      "product"
     ],
     "credit": "@relatestudio"
   }
