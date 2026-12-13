@@ -586,7 +586,7 @@ export function PlaygroundGallerySection() {
         {/* Base Layer: Full opacity on mobile/tablet; softly veiled on desktop until revealed through glass lens */}
         <div
           className={`flex items-start gap-[14px] transition-all duration-300 ${
-            desktopGlass ? 'opacity-[0.56] grayscale-[0.92] contrast-[0.92]' : 'opacity-100'
+            desktopGlass ? 'opacity-[0.66] grayscale-[0.78] contrast-[0.96]' : 'opacity-100'
           }`}
         >
           {columns.map((colItems, colIdx) => (
@@ -616,6 +616,12 @@ export function PlaygroundGallerySection() {
                         : 'transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/tile:scale-[1.018]'
                     }`}
                   />
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-[10px] right-[10px] z-10 inline-flex h-[24px] w-[24px] translate-y-[-3px] items-center justify-center rounded-full border border-white/50 bg-[#FAF8F2]/82 font-mono text-[11px] leading-none text-[#141412]/85 opacity-0 shadow-[0_2px_8px_rgba(20,20,18,0.08)] backdrop-blur-md transition-all duration-200 ease-out group-hover/tile:translate-y-0 group-hover/tile:opacity-100 group-focus-visible/tile:translate-y-0 group-focus-visible/tile:opacity-100"
+                  >
+                    ↗
+                  </span>
                   {!desktopGlass && item.credit && (
                     <span className="pointer-events-none absolute bottom-[10px] left-[10px] z-10 inline-flex translate-y-[4px] items-center gap-[4px] rounded-[7px] border border-white/45 bg-[#FAF8F2]/68 px-[8px] py-[4px] text-[10.5px] font-normal leading-none tracking-[-0.01em] text-[#141412]/78 opacity-0 shadow-[0_2px_8px_rgba(20,20,18,0.06)] backdrop-blur-md transition-all duration-200 ease-out group-hover/tile:translate-y-0 group-hover/tile:opacity-100 group-focus-visible/tile:translate-y-0 group-focus-visible/tile:opacity-100">
                       <span className="text-[#141412]/52">saved</span>
@@ -681,6 +687,14 @@ export function PlaygroundGallerySection() {
                   ))}
                 </div>
               ))}
+            </div>
+
+            {/* Minimal Click Affordance Pill along Lower Lens Rim */}
+            <div className="pointer-events-none absolute inset-x-0 bottom-[12px] z-20 flex justify-center">
+              <span className="inline-flex items-center gap-[4px] rounded-full border border-white/60 bg-[#FAF8F2]/88 px-[9px] py-[3.5px] font-mono text-[9.5px] font-medium tracking-[0.03em] text-[#141412]/88 uppercase shadow-[0_2px_10px_rgba(20,20,18,0.14)] backdrop-blur-md">
+                <span>Open</span>
+                <span aria-hidden="true">↗</span>
+              </span>
             </div>
 
             {/* Tactile Optical Glass Bevel Rim & Specular Sheen */}

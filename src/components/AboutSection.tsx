@@ -163,7 +163,7 @@ export function AboutSection() {
           force3D: true,
         })
 
-        const wordProgress = gsap.utils.clamp(0, 1, (clamped - 0.23) / 0.13)
+        const wordProgress = gsap.utils.clamp(0, 1, (clamped - 0.21) / 0.10)
         const total = manifestoWordRefs.current.length
         manifestoWordRefs.current.forEach((span, idx) => {
           if (!span) return
@@ -173,7 +173,7 @@ export function AboutSection() {
             1,
             (wordProgress - threshold * 0.72) / 0.28
           )
-          span.style.opacity = String(0.18 + local * 0.82)
+          span.style.opacity = String(0.42 + local * 0.58)
         })
 
         if (act2NotesRef.current) {
@@ -197,7 +197,7 @@ export function AboutSection() {
           force3D: true,
         })
 
-        const wordProgress = gsap.utils.clamp(0, 1, (clamped - 0.54) / 0.13)
+        const wordProgress = gsap.utils.clamp(0, 1, (clamped - 0.52) / 0.10)
         const total = journeyWordRefs.current.length
         journeyWordRefs.current.forEach((span, idx) => {
           if (!span) return
@@ -207,7 +207,7 @@ export function AboutSection() {
             1,
             (wordProgress - threshold * 0.72) / 0.28
           )
-          span.style.opacity = String(0.18 + local * 0.82)
+          span.style.opacity = String(0.42 + local * 0.58)
         })
 
         if (act3NotesRef.current) {
@@ -319,7 +319,7 @@ export function AboutSection() {
                       }}
                       className={token.accent ? 'font-editorial italic font-normal' : undefined}
                       style={{
-                        opacity: 0.18,
+                        opacity: 0.42,
                         color: token.accent ? '#E84133' : '#141412',
                         transition: 'opacity 110ms linear',
                       }}
@@ -335,10 +335,10 @@ export function AboutSection() {
                 className="mt-[22px] grid grid-cols-2 gap-[18px] opacity-0 will-change-transform sm:mt-[30px] sm:gap-[28px] lg:mt-[40px] lg:gap-[36px]"
               >
                 <div>
-                  <div className="mb-[6px] text-[10.5px] font-medium tracking-[-0.005em] text-[#141412]/42 lg:mb-[8px] lg:text-[11px]">
+                  <div className="mb-[6px] text-[10.5px] font-medium tracking-[-0.005em] text-[#141412]/68 lg:mb-[8px] lg:text-[11px]">
                     Workflow
                   </div>
-                  <p className="text-[11.5px] leading-[1.52] tracking-[-0.005em] text-[#141412]/72 sm:text-[12.5px] sm:leading-[1.6]">
+                  <p className="text-[11.5px] leading-[1.52] tracking-[-0.005em] text-[#141412]/88 sm:text-[12.5px] sm:leading-[1.6]">
                     Figma Auto Layout, design tokens, and AI-assisted
                     prototyping (Antigravity, Cursor, Claude Code) to turn
                     concepts into live builds.
@@ -346,10 +346,10 @@ export function AboutSection() {
                 </div>
 
                 <div>
-                  <div className="mb-[6px] text-[10.5px] font-medium tracking-[-0.005em] text-[#141412]/42 lg:mb-[8px] lg:text-[11px]">
+                  <div className="mb-[6px] text-[10.5px] font-medium tracking-[-0.005em] text-[#141412]/68 lg:mb-[8px] lg:text-[11px]">
                     Setup
                   </div>
-                  <p className="text-[11.5px] leading-[1.52] tracking-[-0.005em] text-[#141412]/72 sm:text-[12.5px] sm:leading-[1.6]">
+                  <p className="text-[11.5px] leading-[1.52] tracking-[-0.005em] text-[#141412]/88 sm:text-[12.5px] sm:leading-[1.6]">
                     Mac mini M1, monochrome & alabaster UIs, SF Pro Display &
                     IBM Plex Mono, and Arch/Hyprland VMs on the side.
                   </p>
@@ -380,7 +380,7 @@ export function AboutSection() {
                       }}
                       className={token.accent ? 'font-editorial italic font-normal' : undefined}
                       style={{
-                        opacity: 0.18,
+                        opacity: 0.42,
                         color: token.accent ? '#E84133' : '#141412',
                         transition: 'opacity 110ms linear',
                       }}
@@ -396,10 +396,10 @@ export function AboutSection() {
                 className="mt-[22px] grid grid-cols-2 gap-[18px] opacity-0 will-change-transform sm:mt-[30px] sm:gap-[28px] lg:mt-[40px] lg:gap-[36px]"
               >
                 <div>
-                  <div className="mb-[6px] text-[10.5px] font-medium tracking-[-0.005em] text-[#141412]/42 lg:mb-[8px] lg:text-[11px]">
+                  <div className="mb-[6px] text-[10.5px] font-medium tracking-[-0.005em] text-[#141412]/68 lg:mb-[8px] lg:text-[11px]">
                     Experience
                   </div>
-                  <p className="text-[11.5px] leading-[1.52] tracking-[-0.005em] text-[#141412]/72 sm:text-[12.5px] sm:leading-[1.6]">
+                  <p className="text-[11.5px] leading-[1.52] tracking-[-0.005em] text-[#141412]/88 sm:text-[12.5px] sm:leading-[1.6]">
                     Worked remotely as a UI Designer at TarunSoft Pvt. Limited
                     (Oct 2025 – Sep 2026) on product UI, reusable components,
                     and web pages.
@@ -407,10 +407,10 @@ export function AboutSection() {
                 </div>
 
                 <div>
-                  <div className="mb-[6px] text-[10.5px] font-medium tracking-[-0.005em] text-[#141412]/42 lg:mb-[8px] lg:text-[11px]">
+                  <div className="mb-[6px] text-[10.5px] font-medium tracking-[-0.005em] text-[#141412]/68 lg:mb-[8px] lg:text-[11px]">
                     Outside work
                   </div>
-                  <p className="text-[11.5px] leading-[1.52] tracking-[-0.005em] text-[#141412]/72 sm:text-[12.5px] sm:leading-[1.6]">
+                  <p className="text-[11.5px] leading-[1.52] tracking-[-0.005em] text-[#141412]/88 sm:text-[12.5px] sm:leading-[1.6]">
                     Studying Japanese daily with Anki, WaniKani, BunPro &
                     Pimsleur toward Japan, home cooking, and story-driven games.
                   </p>

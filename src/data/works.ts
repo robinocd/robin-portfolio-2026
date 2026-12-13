@@ -156,33 +156,5 @@ export const works: WorkItem[] = [
       metricCaption: 'Vercel上に公開済みのライブ3D体験',
       ctaLabel: 'ライブを見る',
     },
-  },
-  {
-    id: 'coming-soon-2',
-    index: '05',
-    title: 'Coming soon',
-    eyebrow: 'IN PROGRESS',
-    tags: ['PRODUCT UI', 'SYSTEM', '2026'],
-    headline: 'Next product case study currently in production',
-    description:
-      'Documenting architecture decisions, interactive prototypes, and visual system breakdowns for an upcoming desktop-first web application.',
-    metricValue: 'WIP',
-    metricCaption: 'Case study & visuals being finalized',
-    ctaLabel: 'Coming Soon',
-    scope: 'In progress',
-    discipline: 'In progress',
-    shortLabel: 'In progress',
-    year: '2026',
-    variant: 'dark',
-    artworkPreset: 'graphite-coral',
-    previewImage: '',
-    comingSoon: true,
-    ja: {
-      headline: '次期プロダクトのケーススタディを制作中',
-      description:
-        'デスクトップ中心のWebアプリケーションにおける設計プロセスとコンポーネント体系をまとめています。',
-      metricCaption: 'ケーススタディとビジュアルを仕上げ中',
-      ctaLabel: '公開準備中',
-    },
-  },
+  }
 ]

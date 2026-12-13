@@ -128,46 +128,28 @@ function WorkStudioArtwork({
 
 /** Borderless full-bleed sharp preview image with automatic studio fallback */
 function WorkPreviewMedia({ work, uid }: { work: WorkItem; uid: string }) {
-  const cached = imageExistsCache.get(work.previewImage)
-  const [hasRealImage, setHasRealImage] = useState<boolean>(cached ?? !work.comingSoon)
+  const [failed, setFailed] = useState(false)
+  const hasImagePath = Boolean(work.previewImage && !work.comingSoon && !failed)
 
   useEffect(() => {
-    if (work.comingSoon && work.previewImage) {
-      setHasRealImage(false)
-      return
-    }
-    const known = imageExistsCache.get(work.previewImage)
-    if (known !== undefined) {
-      setHasRealImage(known)
-      return
-    }
-    let alive = true
-    fetch(work.previewImage, { method: 'HEAD' })
-      .then((res) => {
-        const ct = res.headers.get('content-type') || ''
-        const ok = res.ok && ct.startsWith('image/')
-        imageExistsCache.set(work.previewImage, ok)
-        if (alive) setHasRealImage(ok)
-      })
-      .catch(() => {
-        imageExistsCache.set(work.previewImage, false)
-        if (alive) setHasRealImage(false)
-      })
-    return () => {
-      alive = false
-    }
+    setFailed(false)
+    if (!work.previewImage || work.comingSoon) return
+    const preload = new Image()
+    preload.decoding = 'async'
+    preload.src = work.previewImage
   }, [work.previewImage, work.comingSoon])
 
-  if (hasRealImage) {
+  if (hasImagePath) {
     return (
       <img
         src={work.previewImage}
         alt={work.title}
-        loading="lazy"
+        loading="eager"
+        decoding="async"
         draggable={false}
         onError={() => {
           imageExistsCache.set(work.previewImage, false)
-          setHasRealImage(false)
+          setFailed(true)
         }}
         className="block h-full w-full object-cover object-center transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform group-hover/media:scale-[1.035]"
       />
