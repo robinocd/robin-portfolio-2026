@@ -45,6 +45,13 @@
     <noscript>
       <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@1,6..72,400&display=swap" rel="stylesheet" />
     </noscript>
+    <script>
+      if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+      if (location.pathname.replace(/\/+$/, '') !== '/playground') {
+        if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+        window.scrollTo(0, 0);
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

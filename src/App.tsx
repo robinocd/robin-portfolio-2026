@@ -186,15 +186,33 @@ export default function App() {
       window.history.replaceState(null, '', window.location.pathname + window.location.search)
     }
 
-    setActiveTabSafe(null)
-    window.scrollTo(0, 0)
-    scrollState.lenis?.scrollTo(0, { immediate: true })
-    const rafId = window.requestAnimationFrame(() => {
+    const forceTop = () => {
+      if (window.location.pathname.replace(/\/+$/, '') === '/playground') return
+      setActiveTabSafe(null)
       window.scrollTo(0, 0)
+      document.documentElement.scrollTop = 0
+      document.body.scrollTop = 0
       scrollState.lenis?.scrollTo(0, { immediate: true })
+    }
+
+    forceTop()
+    const rafId = window.requestAnimationFrame(() => {
+      forceTop()
       ScrollTrigger.refresh()
     })
-    return () => window.cancelAnimationFrame(rafId)
+    const timerId = window.setTimeout(forceTop, 120)
+
+    window.addEventListener('load', forceTop)
+    window.addEventListener('pageshow', forceTop)
+    window.addEventListener('beforeunload', forceTop)
+
+    return () => {
+      window.cancelAnimationFrame(rafId)
+      window.clearTimeout(timerId)
+      window.removeEventListener('load', forceTop)
+      window.removeEventListener('pageshow', forceTop)
+      window.removeEventListener('beforeunload', forceTop)
+    }
   }, [])
 
   const handleTabChange = (next: NavTab) => {
