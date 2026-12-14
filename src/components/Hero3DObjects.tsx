@@ -312,10 +312,11 @@ export function Hero3DObjects() {
       alpha: true,
       powerPreference: 'high-performance',
     })
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25))
+    const isMobileViewport = window.innerWidth < 1024
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobileViewport ? 2.5 : 1.25))
     renderer.setSize(width, height)
-    renderer.toneMapping = THREE.ACESFilmicToneMapping
-    renderer.toneMappingExposure = 1.02
+    renderer.toneMapping = isMobileViewport ? THREE.AgXToneMapping : THREE.ACESFilmicToneMapping
+    renderer.toneMappingExposure = isMobileViewport ? 0.95 : 1.02
     renderer.outputColorSpace = THREE.SRGBColorSpace
     renderer.domElement.style.display = 'block'
     renderer.domElement.style.width = '100%'
@@ -993,6 +994,10 @@ export function Hero3DObjects() {
       if (!entry) return
       const w = Math.max(Math.round(entry.contentRect.width), 1)
       const h = Math.max(Math.round(entry.contentRect.height), 1)
+      const mobileNow = window.innerWidth < 1024
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobileNow ? 2.5 : 1.25))
+      renderer.toneMapping = mobileNow ? THREE.AgXToneMapping : THREE.ACESFilmicToneMapping
+      renderer.toneMappingExposure = mobileNow ? 0.95 : 1.02
       renderer.setSize(w, h)
       updateLayout(w, h)
     })
