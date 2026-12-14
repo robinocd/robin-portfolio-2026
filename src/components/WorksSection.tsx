@@ -27,6 +27,170 @@ function formatSpecTag(tag: string): string {
     .join(' ')
 }
 
+/** Crisp monochrome brand mark + wordmark for each featured project */
+function WorkProjectLogo({
+  id,
+  fallbackLabel,
+  compact = false,
+}: {
+  id: string
+  fallbackLabel: string
+  compact?: boolean
+}) {
+  const hClass = compact ? 'h-[16px]' : 'h-[19px]'
+
+  switch (id) {
+    case 'calm-ledger':
+      return (
+        <span
+          className="inline-flex items-center gap-[8px] text-[#141412]"
+          aria-label="Calm Ledger"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+            className={`${hClass} w-auto shrink-0`}
+          >
+            <path
+              d="M4 9.2C4 6.33 6.33 4 9.2 4H14.8C17.67 4 20 6.33 20 9.2V13.4C20 14.95 19.38 16.44 18.28 17.54L16.54 19.28C15.44 20.38 13.95 21 12.4 21H9.2C6.33 21 4 18.67 4 15.8V9.2Z"
+              fill="currentColor"
+            />
+            <path
+              d="M9.6 8.6H11.5V10.6H13.5V12.5H11.5V14.5H9.6V12.5H7.6V10.6H9.6V8.6Z"
+              fill="#FFFFFF"
+            />
+            <path
+              d="M14.1 10.6H16.6V13.1L15.4 14.3V12.3H14.1V10.6Z"
+              fill="#FFFFFF"
+            />
+          </svg>
+          <span
+            className={`${
+              compact ? 'text-[12.5px]' : 'text-[14px]'
+            } font-semibold tracking-[-0.025em] text-[#141412]`}
+          >
+            Calm Ledger
+          </span>
+        </span>
+      )
+
+    case 'tarunsoft':
+      return (
+        <span
+          className="inline-flex items-center gap-[8px] text-[#141412]"
+          aria-label="TarunSoft"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+            className={`${hClass} w-auto shrink-0`}
+          >
+            <rect
+              x="3.5"
+              y="3.5"
+              width="17"
+              height="17"
+              rx="4.5"
+              stroke="currentColor"
+              strokeWidth="1.8"
+            />
+            <path
+              d="M7.8 8.6H16.2V10.7H13.05V16.2H10.95V10.7H7.8V8.6Z"
+              fill="currentColor"
+            />
+          </svg>
+          <span
+            className={`${
+              compact ? 'text-[12.5px]' : 'text-[14px]'
+            } font-semibold tracking-[-0.025em] text-[#141412]`}
+          >
+            TarunSoft
+          </span>
+        </span>
+      )
+
+    case 'ryanair-app-revamp':
+      return (
+        <span
+          className="inline-flex items-center gap-[7.5px] text-[#141412]"
+          aria-label="Ryanair"
+        >
+          <svg
+            viewBox="0 0 26 22"
+            fill="none"
+            aria-hidden="true"
+            className={`${hClass} w-auto shrink-0`}
+          >
+            <path
+              d="M5.2 18.2C6.8 13.4 7.3 8.8 6.4 3.8C10.9 5.3 15.8 6.2 21.4 6.1C18.5 8.1 16.6 10.6 15.5 13.8C12.7 13.3 9.7 14.4 7.7 16.9L5.2 18.2Z"
+              fill="currentColor"
+            />
+            <path
+              d="M9.6 7.4L8.6 14.3M12.3 7.8L11.4 13.5M15.1 8.1L14.3 13"
+              stroke="#FFFFFF"
+              strokeWidth="1.25"
+              strokeLinecap="round"
+            />
+          </svg>
+          <span
+            className={`${
+              compact ? 'text-[12px]' : 'text-[13.5px]'
+            } font-bold tracking-[0.06em] uppercase text-[#141412]`}
+          >
+            RYANAIR
+          </span>
+        </span>
+      )
+
+    case 'dispensary':
+      return (
+        <span
+          className="inline-flex items-center gap-[8px] text-[#141412]"
+          aria-label="Dispensary 01"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+            className={`${hClass} w-auto shrink-0`}
+          >
+            <rect
+              x="3.5"
+              y="3.5"
+              width="17"
+              height="17"
+              rx="4.5"
+              fill="currentColor"
+            />
+            <path
+              d="M10.75 7.5H13.25V10.75H16.5V13.25H13.25V16.5H10.75V13.25H7.5V10.75H10.75V7.5Z"
+              fill="#FFFFFF"
+            />
+          </svg>
+          <span
+            className={`${
+              compact ? 'text-[12px]' : 'text-[13.5px]'
+            } font-semibold tracking-[0.04em] uppercase text-[#141412]`}
+          >
+            DISPENSARY
+          </span>
+          <span className="rounded-[4px] border border-[#141412]/16 px-[4.5px] py-[1px] font-mono text-[9.5px] font-medium text-[#141412]/70 tnum">
+            01
+          </span>
+        </span>
+      )
+
+    default:
+      return (
+        <span className="font-mono text-[11px] font-medium uppercase tracking-[0.09em] text-[#141412]/82">
+          {fallbackLabel}
+        </span>
+      )
+  }
+}
+
 /** 5-dot pixel-matrix chevron arrow matching tactile hardware controls */
 function DotMatrixArrow({ className = '' }: { className?: string }) {
   return (
@@ -259,15 +423,7 @@ function ModularWorkCard({
       <div className="flex flex-col justify-between rounded-[14px] border border-[#141412]/[0.08] bg-[#FFFFFF] p-[12px] lg:hidden">
         <div>
           <div className="flex items-center justify-between gap-[8px] pb-[10px]">
-            <div className="flex items-center gap-[7px]">
-              <span
-                aria-hidden="true"
-                className="h-[5.5px] w-[5.5px] shrink-0 rounded-[1.5px] bg-[#E84133]"
-              />
-              <span className="font-mono text-[10px] font-medium uppercase tracking-[0.09em] text-[#141412]/80">
-                {displayEyebrow}
-              </span>
-            </div>
+            <WorkProjectLogo id={work.id} fallbackLabel={displayEyebrow} compact />
             {work.year && (
               <span className="font-mono text-[10px] text-[#141412]/42 tnum">
                 {work.year}
@@ -311,23 +467,9 @@ function ModularWorkCard({
           }}
         >
           <div>
-            {/* Project Eyebrow & Year Header */}
+            {/* Project Brand Logo & Year Header */}
             <div className="flex items-center justify-between gap-[12px] border-b border-[#141412]/[0.075] pb-[15px]">
-              <div className="flex items-center gap-[9px]">
-                <span
-                  aria-hidden="true"
-                  className={`h-[6px] w-[6px] shrink-0 rounded-[1.5px] transition-colors duration-300 ${
-                    isSoon
-                      ? 'bg-[#141412]/25'
-                      : isActive
-                        ? 'bg-[#E84133]'
-                        : 'bg-[#141412]/35'
-                  }`}
-                />
-                <span className="font-mono text-[11px] font-medium uppercase tracking-[0.09em] text-[#141412]/82">
-                  {displayEyebrow}
-                </span>
-              </div>
+              <WorkProjectLogo id={work.id} fallbackLabel={displayEyebrow} />
 
               {work.year && (
                 <span className="shrink-0 font-mono text-[11px] tracking-[0.04em] text-[#141412]/40 tnum">
@@ -449,7 +591,7 @@ function ModularWorkCard({
   )
 }
 
-const VERNIER_TICKS = 41
+const VERNIER_TICKS = 37
 
 /**
  * Selected Work Section (`id="work"`)
@@ -821,8 +963,8 @@ export function WorksSection() {
           >
             <div className="flex w-full items-center justify-between">
               {Array.from({ length: VERNIER_TICKS }).map((_, i) => {
-                const isMajor = i % 10 === 0
-                const isMid = i % 5 === 0 && !isMajor
+                const isMajor = i % 12 === 0
+                const isMid = i % 6 === 0 && !isMajor
                 return (
                   <span
                     key={i}
