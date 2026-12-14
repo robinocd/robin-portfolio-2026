@@ -63,12 +63,9 @@ export function AboutSection() {
     }
     const io = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
-          setMountPuck(true)
-          io.disconnect()
-        }
+        setMountPuck(entry.isIntersecting)
       },
-      { rootMargin: '900px 0px', threshold: 0 }
+      { rootMargin: '280px 0px', threshold: 0 }
     )
     io.observe(el)
     return () => io.disconnect()

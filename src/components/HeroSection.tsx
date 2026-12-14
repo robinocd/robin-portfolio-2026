@@ -91,6 +91,18 @@ export function HeroSection() {
 
   const { lang, t } = useLanguage()
   const heroRef = useRef<HTMLElement>(null)
+  const [mountHero3D, setMountHero3D] = useState(true)
+
+  useEffect(() => {
+    const el = heroRef.current
+    if (!el || typeof IntersectionObserver === 'undefined') return
+    const io = new IntersectionObserver(
+      ([entry]) => setMountHero3D(entry.isIntersecting),
+      { rootMargin: '280px 0px', threshold: 0 }
+    )
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
   const leftColRef = useRef<HTMLDivElement>(null)
   const right3DRef = useRef<HTMLDivElement>(null)
 
@@ -244,7 +256,7 @@ export function HeroSection() {
         </div>
 
         {/* Right Interactive 3D Hardware Stage */}
-        <div ref={right3DRef} className="mb-2 w-full sm:mb-4 lg:mb-0 lg:w-auto"><Suspense fallback={<div className="h-[320px] w-[320px] lg:h-[380px] lg:w-[380px]" aria-hidden="true" />}><Hero3DObjects /></Suspense></div>
+        <div ref={right3DRef} className="mb-2 w-full sm:mb-4 lg:mb-0 lg:w-auto">{mountHero3D ? <Suspense fallback={<div className="h-[320px] w-[320px] lg:h-[380px] lg:w-[380px]" aria-hidden="true" />}><Hero3DObjects /></Suspense> : <div className="h-[320px] w-[320px] lg:h-[380px] lg:w-[380px]" aria-hidden="true" />}</div>
       </div>
     </section>
   )

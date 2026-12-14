@@ -142,11 +142,11 @@ function AutoPlayMedia({
   const warm = usePlaygroundWarmStage()
   const meta = playgroundMediaMeta[item.src]
   const orderIdx = ITEM_ORDER.get(item.id) ?? 99
-  const warmReady = orderIdx < 8 ? warm >= 1 : warm >= 2
+  void orderIdx
 
-  const [inNearRange, setInNearRange] = useState(() => warm >= 1)
+  const [inNearRange, setInNearRange] = useState(() => item.mediaType !== 'video' && warm >= 1)
   const [hasMeta, setHasMeta] = useState(Boolean(meta))
-  const shouldLoad = mirror ? warm >= 1 || inNearRange : inNearRange || warmReady
+  const shouldLoad = item.mediaType === 'video' ? inNearRange : true
 
   useEffect(() => {
     if (item.mediaType !== 'video' || shouldLoad) return
@@ -163,7 +163,7 @@ function AutoPlayMedia({
           loadObserver.disconnect()
         }
       },
-      { rootMargin: '1400px 0px', threshold: 0.01 }
+      { rootMargin: '240px 0px', threshold: 0.01 }
     )
 
     loadObserver.observe(videoEl)
@@ -222,7 +222,7 @@ function AutoPlayMedia({
         muted
         loop
         playsInline
-        preload={shouldLoad ? 'auto' : 'none'}
+        preload={shouldLoad ? 'metadata' : 'none'}
         style={aspectStyle}
         onLoadedMetadata={(e) => {
           setHasMeta(true)
@@ -731,11 +731,21 @@ export function PlaygroundGallerySection() {
                       key={`mirror-${item.id}`}
                       className="relative block w-full overflow-hidden rounded-[16px] bg-[#F1F1EE]"
                     >
-                      <AutoPlayMedia
-                        item={item}
-                        mirror
-                        className="block h-auto w-full object-cover"
-                      />
+                      {item.mediaType === 'video' ? (
+                        <img
+                          decoding="async"
+                          loading="eager"
+                          src={playgroundMediaMeta[item.src]?.poster || ''}
+                          alt=""
+                          className="block h-auto w-full object-cover"
+                        />
+                      ) : (
+                        <AutoPlayMedia
+                          item={item}
+                          mirror
+                          className="block h-auto w-full object-cover"
+                        />
+                      )}
                       {item.credit && (
                         <span className="absolute bottom-[10px] left-[10px] z-10 inline-flex items-center gap-[4px] rounded-[7px] border border-white/50 bg-[#FAF8F2]/78 px-[8px] py-[4px] text-[10.5px] font-normal leading-none tracking-[-0.01em] text-[#141412]/85 shadow-[0_2px_8px_rgba(20,20,18,0.08)] backdrop-blur-md">
                           <span className="text-[#141412]/55">saved</span>
