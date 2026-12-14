@@ -324,16 +324,17 @@ export function AboutPuck3D({
     const camera = new THREE.PerspectiveCamera(28, width / height, 0.1, 50)
     camera.position.set(0, 0.04, width < 1024 ? 10.2 : 9.4)
 
+    const isMobileViewport = window.innerWidth < 1024
     const renderer = new THREE.WebGLRenderer({
       antialias: true,
       alpha: true,
+      premultipliedAlpha: !isMobileViewport,
       powerPreference: 'high-performance',
     })
-    const isMobileViewport = window.innerWidth < 1024
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobileViewport ? 2.5 : 1.25))
     renderer.setSize(width, height)
-    renderer.toneMapping = isMobileViewport ? THREE.AgXToneMapping : THREE.ACESFilmicToneMapping
-    renderer.toneMappingExposure = isMobileViewport ? 0.95 : 1.02
+    renderer.toneMapping = THREE.ACESFilmicToneMapping
+    renderer.toneMappingExposure = 1.02
     renderer.outputColorSpace = THREE.SRGBColorSpace
     renderer.domElement.style.display = 'block'
     renderer.domElement.style.width = '100%'
@@ -457,11 +458,14 @@ export function AboutPuck3D({
     bezelMesh.userData.interactive = 'puck'
     puckBodyGroup.add(bezelMesh)
 
-    // High-DPI 768x768 OLED Screen Canvas
+    // High-DPI OLED Screen Canvas (1024px on mobile Retina for crisp portrait clarity)
     const faceCanvas = document.createElement('canvas')
-    faceCanvas.width = 768
-    faceCanvas.height = 768
+    const canvasDim = isMobileViewport ? 1024 : 768
+    faceCanvas.width = canvasDim
+    faceCanvas.height = canvasDim
     const faceCtx = faceCanvas.getContext('2d')!
+    faceCtx.imageSmoothingEnabled = true
+    faceCtx.imageSmoothingQuality = 'high'
 
     let portraitReady = false
     const portraitImg = new Image()
@@ -658,8 +662,6 @@ export function AboutPuck3D({
       height = container.clientHeight || height
       const mobileNow = window.innerWidth < 1024
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobileNow ? 2.5 : 1.25))
-      renderer.toneMapping = mobileNow ? THREE.AgXToneMapping : THREE.ACESFilmicToneMapping
-      renderer.toneMappingExposure = mobileNow ? 0.95 : 1.02
       camera.aspect = width / height
       camera.updateProjectionMatrix()
       renderer.setSize(width, height)

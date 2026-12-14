@@ -736,23 +736,24 @@ export function PortraitRubiksCube() {
     const width = Math.max(150, host.clientWidth || 184)
     const height = Math.max(150, host.clientHeight || 184)
 
+    const isMobileViewport = window.innerWidth < 1024
     let renderer: THREE.WebGLRenderer
     try {
       renderer = new THREE.WebGLRenderer({
         antialias: true,
         alpha: true,
+        premultipliedAlpha: !isMobileViewport,
         powerPreference: 'high-performance',
       })
     } catch {
       return
     }
 
-    const isMobileViewport = window.innerWidth < 1024
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobileViewport ? 2.5 : 1.25))
     renderer.setSize(width, height, false)
     renderer.outputColorSpace = THREE.SRGBColorSpace
-    renderer.toneMapping = isMobileViewport ? THREE.AgXToneMapping : THREE.ACESFilmicToneMapping
-    renderer.toneMappingExposure = isMobileViewport ? 0.94 : 1.05
+    renderer.toneMapping = THREE.ACESFilmicToneMapping
+    renderer.toneMappingExposure = 1.05
     renderer.domElement.style.width = '100%'
     renderer.domElement.style.height = '100%'
     renderer.domElement.style.display = 'block'
@@ -1025,8 +1026,6 @@ export function PortraitRubiksCube() {
       const nextH = Math.max(120, host.clientHeight)
       const mobileNow = window.innerWidth < 1024
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobileNow ? 2.5 : 1.25))
-      renderer.toneMapping = mobileNow ? THREE.AgXToneMapping : THREE.ACESFilmicToneMapping
-      renderer.toneMappingExposure = mobileNow ? 0.94 : 1.05
       camera.aspect = nextW / nextH
       camera.updateProjectionMatrix()
       renderer.setSize(nextW, nextH, false)
