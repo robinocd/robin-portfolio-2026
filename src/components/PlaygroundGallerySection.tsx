@@ -800,7 +800,7 @@ export function PlaygroundGallerySection() {
                     className="max-h-[78vh] w-auto max-w-full object-contain"
                   />
                 ) : (
-                  <img
+                  <img decoding="async"
                     src={activeItem.src}
                     alt={activeItem.title}
                     className="max-h-[78vh] w-auto max-w-full object-contain"

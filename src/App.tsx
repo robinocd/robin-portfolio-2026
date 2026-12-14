@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
@@ -16,9 +16,9 @@ import { DraftingRulers } from './components/DraftingRulers'
 import { TelemetryStrip } from './components/TelemetryStrip'
 import { HeroSection } from './components/HeroSection'
 import { WorksSection } from './components/WorksSection'
-import { AboutSection } from './components/AboutSection'
-import { PlaygroundGallerySection } from './components/PlaygroundGallerySection'
-import { ContactSection } from './components/ContactSection'
+const AboutSection = lazy(() => import('./components/AboutSection').then((m) => ({ default: m.AboutSection })))
+const PlaygroundGallerySection = lazy(() => import('./components/PlaygroundGallerySection').then((m) => ({ default: m.PlaygroundGallerySection })))
+const ContactSection = lazy(() => import('./components/ContactSection').then((m) => ({ default: m.ContactSection })))
 import { CustomCursor } from './components/CustomCursor'
 import { ConsoleBootIntro } from './components/ConsoleBootIntro'
 
@@ -252,9 +252,11 @@ export default function App() {
           <main className="flex-1 overflow-visible px-[24px] md:px-[48px] lg:px-[112px]">
             <HeroSection />
             <WorksSection />
-            <AboutSection />
-            <PlaygroundGallerySection />
-            <ContactSection />
+            <Suspense fallback={<div className="min-h-[40vh]" aria-hidden="true" />}>
+              <AboutSection />
+              <PlaygroundGallerySection />
+              <ContactSection />
+            </Suspense>
           </main>
         </div>
       </div>

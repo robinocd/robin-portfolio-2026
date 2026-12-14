@@ -70,7 +70,7 @@ function WorkProjectLogo({
     case 'tarunsoft':
       return (
         <span className={slotClass} aria-label="TarunSoft">
-          <img
+          <img decoding="async"
             src="/works/logos/tarunsoft.png"
             alt="TarunSoft"
             className={`${compact ? 'h-[13px]' : 'h-[15.5px]'} w-auto object-contain brightness-0`}
