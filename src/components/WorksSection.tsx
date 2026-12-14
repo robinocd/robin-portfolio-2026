@@ -605,6 +605,8 @@ export function WorksSection() {
   const viewportRef = useRef<HTMLDivElement>(null)
   const trackRef = useRef<HTMLDivElement>(null)
   const needleRef = useRef<HTMLDivElement>(null)
+  const isProgrammaticScrollRef = useRef<boolean>(false)
+  const programmaticScrollTimerRef = useRef<number | null>(null)
   const vernierTrackRef = useRef<HTMLDivElement>(null)
   const cardRefs = useRef<(HTMLElement | null)[]>([])
   const scrollTriggerRef = useRef<ScrollTrigger | null>(null)

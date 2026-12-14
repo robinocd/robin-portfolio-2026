@@ -270,8 +270,6 @@ export function PlaygroundGallerySection() {
   const wallRef = useRef<HTMLDivElement>(null)
   const colRefs = useRef<(HTMLDivElement | null)[]>([])
   const mirrorColRefs = useRef<(HTMLDivElement | null)[]>([])
-  const baseTileRefs = useRef<Record<string, HTMLElement | null>>({})
-  const mirrorTileRefs = useRef<Record<string, HTMLElement | null>>({})
   const activeItemRef = useRef<PlaygroundGalleryItem | null>(null)
   const lensRef = useRef<HTMLDivElement>(null)
   const lensInnerRef = useRef<HTMLDivElement>(null)
