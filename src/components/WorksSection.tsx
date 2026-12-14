@@ -27,7 +27,7 @@ function formatSpecTag(tag: string): string {
     .join(' ')
 }
 
-/** Crisp monochrome brand mark + wordmark for each featured project */
+/** Crisp monochrome brand mark + wordmark locked to uniform optical height */
 function WorkProjectLogo({
   id,
   fallbackLabel,
@@ -37,21 +37,19 @@ function WorkProjectLogo({
   fallbackLabel: string
   compact?: boolean
 }) {
-  const hClass = compact ? 'h-[16px]' : 'h-[19px]'
+  const slotClass = compact
+    ? 'inline-flex h-[18px] items-center gap-[7px] text-[#141412]'
+    : 'inline-flex h-[22px] items-center gap-[8px] text-[#141412]'
+  const markClass = compact ? 'h-[15px] w-auto shrink-0' : 'h-[18px] w-auto shrink-0'
+  const textClass = compact
+    ? 'text-[12.5px] leading-none font-semibold tracking-[-0.02em] text-[#141412]'
+    : 'text-[14.5px] leading-none font-semibold tracking-[-0.02em] text-[#141412]'
 
   switch (id) {
     case 'calm-ledger':
       return (
-        <span
-          className="inline-flex items-center gap-[8px] text-[#141412]"
-          aria-label="Calm Ledger"
-        >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            aria-hidden="true"
-            className={`${hClass} w-auto shrink-0`}
-          >
+        <span className={slotClass} aria-label="Calm Ledger">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className={markClass}>
             <path
               d="M4 9.2C4 6.33 6.33 4 9.2 4H14.8C17.67 4 20 6.33 20 9.2V13.4C20 14.95 19.38 16.44 18.28 17.54L16.54 19.28C15.44 20.38 13.95 21 12.4 21H9.2C6.33 21 4 18.67 4 15.8V9.2Z"
               fill="currentColor"
@@ -65,26 +63,17 @@ function WorkProjectLogo({
               fill="#FFFFFF"
             />
           </svg>
-          <span
-            className={`${
-              compact ? 'text-[12.5px]' : 'text-[14px]'
-            } font-semibold tracking-[-0.025em] text-[#141412]`}
-          >
-            Calm Ledger
-          </span>
+          <span className={textClass}>Calm Ledger</span>
         </span>
       )
 
     case 'tarunsoft':
       return (
-        <span
-          className="inline-flex items-center text-[#141412]"
-          aria-label="TarunSoft"
-        >
+        <span className={slotClass} aria-label="TarunSoft">
           <img
             src="/works/logos/tarunsoft.png"
             alt="TarunSoft"
-            className={`${compact ? 'h-[16px]' : 'h-[20px]'} w-auto object-contain brightness-0`}
+            className={`${compact ? 'h-[13px]' : 'h-[15.5px]'} w-auto object-contain brightness-0`}
             draggable={false}
           />
         </span>
@@ -92,16 +81,8 @@ function WorkProjectLogo({
 
     case 'ryanair-app-revamp':
       return (
-        <span
-          className="inline-flex items-center gap-[7.5px] text-[#141412]"
-          aria-label="Ryanair"
-        >
-          <svg
-            viewBox="0 0 41 42"
-            fill="none"
-            aria-hidden="true"
-            className={`${hClass} w-auto shrink-0`}
-          >
+        <span className={slotClass} aria-label="Ryanair">
+          <svg viewBox="0 0 41 42" fill="none" aria-hidden="true" className={markClass}>
             <path
               d="M27.5836 2.06038C30.2669 2.82703 32.9502 3.59368 35.6334 3.97701H37.5501C38.7 3.97701 39.4667 3.59368 40.6167 3.21035H41C41 3.59368 41 3.59368 40.6167 3.97701C39.0834 5.12698 37.5501 5.89364 36.0168 6.27696C35.6334 6.27696 34.8668 6.66029 34.4835 6.66029C32.5668 7.42694 30.2669 7.42694 28.3502 7.42694C24.517 7.04361 21.0671 5.89364 17.2338 5.89364C13.7839 5.51031 10.3339 7.04361 8.41729 9.72689C8.03397 11.2602 7.26732 12.7935 7.26732 14.3268C7.26732 15.8601 9.56727 16.2434 10.3339 17.3934L11.4839 19.6934C11.8672 21.2267 12.6339 22.76 13.7839 24.2933C14.5505 25.0599 15.3172 26.2099 16.4671 26.5932C18.0004 27.7432 19.1504 28.8932 19.9171 30.4265C20.6837 31.9598 21.4504 33.1098 21.8337 34.6431C22.217 35.4097 22.6004 36.1764 22.6004 37.3264V37.7097C22.9837 38.4763 22.9837 39.243 23.367 39.6263V40.0096C23.367 40.393 23.7503 41.1596 23.367 41.1596C22.6004 40.393 22.217 39.6263 21.8337 38.8597C21.4504 37.3264 20.3004 35.7931 19.1504 34.2598C18.3838 33.4931 17.6171 32.3431 16.8505 31.5765C13.7839 28.1265 9.18395 25.8266 5.73401 22.76C5.73401 22.76 5.73401 22.3766 5.35069 21.9933C4.96736 21.2267 4.58403 20.8433 4.20071 20.0767C3.43406 18.5434 2.28408 17.0101 1.51743 15.0935C1.51743 14.3268 1.1341 13.5602 1.1341 12.7935V12.4102C1.1341 11.6435 -0.782529 11.2602 0.367448 9.72689C1.1341 8.96024 3.43406 8.19359 4.20071 6.66029V5.89364C4.20071 5.89364 4.20071 5.51031 3.81738 5.51031C3.43406 5.51031 2.28408 6.27696 2.28408 5.12698V3.97701C2.6674 3.21035 2.6674 2.4437 2.6674 1.67705C2.6674 1.29372 3.05073 1.29372 3.43406 1.29372C3.81738 1.29372 4.58403 0.910399 4.96736 0.910399C6.11734 0.910399 7.65064 0.910399 8.41729 1.67705C8.80062 2.4437 8.41729 3.21035 8.41729 3.97701C8.41729 4.74366 7.65064 5.12698 8.03397 5.51031H8.80062C10.3339 4.36033 11.8672 2.82703 13.4005 1.29372C14.5505 0.143747 16.4671 -0.239579 18.0004 0.143747C21.4504 0.143747 24.1337 1.29372 27.5836 2.06038Z"
               fill="currentColor"
@@ -113,8 +94,8 @@ function WorkProjectLogo({
           </svg>
           <span
             className={`${
-              compact ? 'text-[12px]' : 'text-[13.5px]'
-            } font-bold tracking-[0.06em] uppercase text-[#141412]`}
+              compact ? 'text-[12.5px]' : 'text-[14.5px]'
+            } leading-none font-bold tracking-[0.04em] uppercase text-[#141412]`}
           >
             RYANAIR
           </span>
@@ -123,16 +104,8 @@ function WorkProjectLogo({
 
     case 'dispensary':
       return (
-        <span
-          className="inline-flex items-center gap-[8px] text-[#141412]"
-          aria-label="Dispensary 01"
-        >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            aria-hidden="true"
-            className={`${hClass} w-auto shrink-0`}
-          >
+        <span className={slotClass} aria-label="Dispensary 01">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className={markClass}>
             <rect
               x="3.5"
               y="3.5"
@@ -148,12 +121,12 @@ function WorkProjectLogo({
           </svg>
           <span
             className={`${
-              compact ? 'text-[12px]' : 'text-[13.5px]'
-            } font-semibold tracking-[0.04em] uppercase text-[#141412]`}
+              compact ? 'text-[12.5px]' : 'text-[14.5px]'
+            } leading-none font-semibold tracking-[0.03em] uppercase text-[#141412]`}
           >
             DISPENSARY
           </span>
-          <span className="rounded-[4px] border border-[#141412]/16 px-[4.5px] py-[1px] font-mono text-[9.5px] font-medium text-[#141412]/70 tnum">
+          <span className="rounded-[4px] border border-[#141412]/16 px-[4.5px] py-[1.5px] font-mono text-[9.5px] leading-none font-medium text-[#141412]/70 tnum">
             01
           </span>
         </span>
@@ -161,8 +134,8 @@ function WorkProjectLogo({
 
     default:
       return (
-        <span className="font-mono text-[11px] font-medium uppercase tracking-[0.09em] text-[#141412]/82">
-          {fallbackLabel}
+        <span className={slotClass}>
+          <span className={textClass}>{fallbackLabel}</span>
         </span>
       )
   }
