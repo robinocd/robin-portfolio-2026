@@ -1,11 +1,11 @@
 import { playClick } from '../lib/sfx'
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
 gsap.registerPlugin(ScrollTrigger)
 import { useLanguage } from '../context/LanguageContext'
-import { Hero3DObjects } from './Hero3DObjects'
+const Hero3DObjects = lazy(() => import('./Hero3DObjects').then((m) => ({ default: m.Hero3DObjects })))
 import { site } from '../data/projects'
 
 function HeroDotMatrixCat({ copied }: { copied: boolean }) {
@@ -116,15 +116,13 @@ export function HeroSection() {
 
       gsap.fromTo(
         lines,
-        { yPercent: 100, opacity: 0 },
+        { y: 14 },
         {
-          yPercent: 0,
-          opacity: 1,
-          duration: 0.65,
-          stagger: 0.05,
-          ease: 'power4.out',
-          force3D: true,
-          clearProps: 'transform,opacity',
+          y: 0,
+          duration: 0.5,
+          stagger: 0.04,
+          ease: 'power3.out',
+          clearProps: 'transform',
         }
       )
 
@@ -246,7 +244,7 @@ export function HeroSection() {
         </div>
 
         {/* Right Interactive 3D Hardware Stage */}
-        <div ref={right3DRef} className="mb-2 w-full sm:mb-4 lg:mb-0 lg:w-auto" style={{ willChange: 'transform' }}><Hero3DObjects /></div>
+        <div ref={right3DRef} className="mb-2 w-full sm:mb-4 lg:mb-0 lg:w-auto"><Suspense fallback={<div className="h-[320px] w-[320px] lg:h-[380px] lg:w-[380px]" aria-hidden="true" />}><Hero3DObjects /></Suspense></div>
       </div>
     </section>
   )

@@ -600,34 +600,12 @@ export function WorksSection() {
       const focus = Math.max(0, 1 - absD)
       const easedFocus = focus * focus * (3 - 2 * focus)
 
-      // 1. Sculpted 3D perspective depth arc
+      // Lightweight 2D focus choreography (guaranteed visible and 60fps across all GPUs)
       gsap.set(cardEl, {
-        scale: 0.905 + 0.095 * easedFocus,
-        rotateY: -d * 6.5,
-        y: (1 - easedFocus) * 28,
-        opacity: 0.46 + 0.54 * easedFocus,
-        force3D: true,
+        scale: 0.94 + 0.06 * easedFocus,
+        y: (1 - easedFocus) * 14,
+        opacity: 0.72 + 0.28 * easedFocus,
       })
-
-      // 2. Camera lens focus settle + horizontal aperture parallax on media
-      const mediaEl = cardEl.querySelector<HTMLElement>('[data-work-media]')
-      if (mediaEl) {
-        gsap.set(mediaEl, {
-          xPercent: -d * 5.2,
-          scale: 1 + absD * 0.09,
-          force3D: true,
-        })
-      }
-
-      // 3. Editorial copy micro-lift into crisp focus
-      const copyEl = cardEl.querySelector<HTMLElement>('[data-work-copy]')
-      if (copyEl) {
-        gsap.set(copyEl, {
-          y: (1 - easedFocus) * 14,
-          opacity: 0.38 + 0.62 * easedFocus,
-          force3D: true,
-        })
-      }
     })
   }, [setNeedleProgress])
 
@@ -663,8 +641,10 @@ export function WorksSection() {
           start: 'top top',
           end: () => `+=${Math.max(1240, Math.round(getDistance() * 1.48))}`,
           pin: true,
-          scrub: 0.55,
-          anticipatePin: 0,
+          pinType: 'transform',
+          scrub: 0.35,
+          fastScrollEnd: true,
+          anticipatePin: 1,
           invalidateOnRefresh: true,
           onRefresh: (self) => {
             scrollTriggerRef.current = self

@@ -473,12 +473,11 @@ export function PlaygroundGallerySection() {
         }
         gsap.fromTo(
           tile,
-          { y: 20, opacity: 0 },
+          { y: 12 },
           {
             y: 0,
-            opacity: 1,
-            duration: 0.55,
-            ease: 'power3.out',
+            duration: 0.4,
+            ease: 'power2.out',
             clearProps: 'transform,opacity',
             scrollTrigger: {
               trigger: tile,

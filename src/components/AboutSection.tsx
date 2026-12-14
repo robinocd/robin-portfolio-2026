@@ -1,8 +1,9 @@
-import {useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useLanguage } from '../context/LanguageContext'
-import { AboutPuck3D, type AboutPuckChoreography } from './AboutPuck3D'
+import type { AboutPuckChoreography } from './AboutPuck3D'
+const AboutPuck3D = lazy(() => import('./AboutPuck3D').then((m) => ({ default: m.AboutPuck3D })))
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -438,7 +439,7 @@ export function AboutSection() {
           </div>
 
           {/* HERO 3D COMPANION PUCK STAGE */}
-          {mountPuck && <AboutPuck3D choreographyRef={puckStateRef} />}
+          {mountPuck && <Suspense fallback={null}><AboutPuck3D choreographyRef={puckStateRef} /></Suspense>}
         </div>
       </div>
     </section>
