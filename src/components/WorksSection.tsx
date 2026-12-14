@@ -470,29 +470,28 @@ export function WorksSection() {
 
   const [activeIndex, setActiveIndex] = useState(0)
 
-  const setNeedleToIndex = useCallback((idx: number) => {
+  const setNeedleProgress = useCallback((progress: number) => {
     if (!needleRef.current) return
-    const clamped = Math.min(works.length - 1, Math.max(0, idx))
-    const pct = works.length > 1 ? (clamped / (works.length - 1)) * 100 : 0
-    needleRef.current.style.left = `${pct}%`
+    const clamped = Math.min(1, Math.max(0, progress))
+    needleRef.current.style.left = `calc(0.5px + (100% - 1px) * ${clamped.toFixed(5)})`
   }, [])
 
-
   /**
-   * Drives every card's 3D perspective arc, lens-settle parallax, and 3-tier right-column
-   * module assembly from a single smooth scrubbed progress value (0..1).
+   * Drives every card's 3D perspective arc, lens-settle parallax, and editorial copy
+   * from a single smooth scrubbed progress value (0..1).
    */
   const syncExhibitionChoreography = useCallback((smoothProgress: number) => {
+    const clampedProgress = Math.min(1, Math.max(0, smoothProgress))
     const totalSteps = Math.max(1, works.length - 1)
-    const floatIdx = smoothProgress * totalSteps
+    const floatIdx = clampedProgress * totalSteps
+
+    // Frame-locked smooth glide dead-center across all 4 major ticks
+    setNeedleProgress(clampedProgress)
 
     const nextIndex = Math.min(
       works.length - 1,
       Math.max(0, Math.round(floatIdx))
     )
-
-    // Lock vernier needle to the active project major tick
-    setNeedleToIndex(nextIndex)
     if (nextIndex !== lastIndexRef.current) {
       lastIndexRef.current = nextIndex
       setActiveIndex(nextIndex)
@@ -526,8 +525,7 @@ export function WorksSection() {
         })
       }
 
-
-      // 4. Editorial copy micro-lift into crisp focus
+      // 3. Editorial copy micro-lift into crisp focus
       const copyEl = cardEl.querySelector<HTMLElement>('[data-work-copy]')
       if (copyEl) {
         gsap.set(copyEl, {
@@ -537,7 +535,7 @@ export function WorksSection() {
         })
       }
     })
-  }, [])
+  }, [setNeedleProgress])
 
   useEffect(() => {
     const sectionEl = sectionRef.current
@@ -560,29 +558,24 @@ export function WorksSection() {
       const getDistance = () =>
         Math.max(0, trackEl.scrollWidth - viewportEl.clientWidth)
 
-      let horizontalTween: gsap.core.Tween | null = null
-
-      horizontalTween = gsap.to(trackEl, {
-        x: () => -getDistance(),
-        ease: 'none',
-        force3D: true,
+      const HOLD_TAIL = 0.14
+      const tl = gsap.timeline({
         onUpdate: () => {
-          if (horizontalTween) {
-            syncExhibitionChoreography(horizontalTween.progress())
-          }
+          const trackProgress = Math.min(1, Math.max(0, tl.time()))
+          syncExhibitionChoreography(trackProgress)
         },
         scrollTrigger: {
           trigger: pinStageEl,
           start: 'top top',
-          end: () => `+=${Math.max(1100, Math.round(getDistance() * 1.32))}`,
+          end: () => `+=${Math.max(1240, Math.round(getDistance() * 1.48))}`,
           pin: true,
-          scrub: 0.6,
+          scrub: 0.55,
           anticipatePin: 0,
           invalidateOnRefresh: true,
           onRefresh: (self) => {
             scrollTriggerRef.current = self
-            const progress = self.animation ? self.animation.progress() : self.progress
-            syncExhibitionChoreography(progress)
+            const trackProgress = Math.min(1, Math.max(0, tl.time()))
+            syncExhibitionChoreography(trackProgress)
           },
           onUpdate: (self) => {
             scrollTriggerRef.current = self
@@ -595,7 +588,15 @@ export function WorksSection() {
         },
       })
 
-      scrollTriggerRef.current = horizontalTween.scrollTrigger ?? null
+      tl.to(trackEl, {
+        x: () => -getDistance(),
+        ease: 'none',
+        duration: 1,
+        force3D: true,
+      })
+      tl.to({}, { duration: HOLD_TAIL })
+
+      scrollTriggerRef.current = tl.scrollTrigger ?? null
 
       return () => {
         scrollTriggerRef.current = null
@@ -624,11 +625,11 @@ export function WorksSection() {
   }, [syncExhibitionChoreography])
 
   const getCardScrollLeft = useCallback((idx: number, viewportEl: HTMLDivElement) => {
-    const cardEl = cardRefs.current[idx]
-    if (!cardEl) return 0
     const maxScroll = Math.max(0, viewportEl.scrollWidth - viewportEl.clientWidth)
-    if (idx === 0) return 0
-    if (idx === works.length - 1) return maxScroll
+    if (idx <= 0 || works.length <= 1) return 0
+    if (idx >= works.length - 1) return maxScroll
+    const cardEl = cardRefs.current[idx]
+    if (!cardEl) return Math.round((idx / (works.length - 1)) * maxScroll)
     const padLeft = window.innerWidth >= 768 ? 48 : 24
     return Math.min(maxScroll, Math.max(0, cardEl.offsetLeft - padLeft))
   }, [])
@@ -637,70 +638,99 @@ export function WorksSection() {
     (viewportEl: HTMLDivElement) => {
       const maxScroll = Math.max(1, viewportEl.scrollWidth - viewportEl.clientWidth)
       return works.map((_, idx) => {
-      const left = getCardScrollLeft(idx, viewportEl)
-      return Math.min(1, Math.max(0, left / maxScroll))
-    })
-  }, [getCardScrollLeft])
+        const left = getCardScrollLeft(idx, viewportEl)
+        return Math.min(1, Math.max(0, left / maxScroll))
+      })
+    },
+    [getCardScrollLeft]
+  )
 
-  // Sync vernier needle & exact snapped card index on mobile/tablet swipe
+  const getVisualProgressFromScroll = useCallback(
+    (scrollLeft: number, viewportEl: HTMLDivElement) => {
+      if (works.length <= 1) return 0
+      const stops = works.map((_, idx) => getCardScrollLeft(idx, viewportEl))
+      if (scrollLeft <= stops[0]) return 0
+      const last = stops.length - 1
+      if (scrollLeft >= stops[last]) return 1
+      for (let i = 0; i < last; i++) {
+        const a = stops[i]
+        const b = stops[i + 1]
+        if (scrollLeft >= a && scrollLeft <= b) {
+          const span = Math.max(1, b - a)
+          const t = (scrollLeft - a) / span
+          return (i + t) / last
+        }
+      }
+      return 0
+    },
+    [getCardScrollLeft]
+  )
+
+  // Smooth piecewise-linear vernier needle sync on mobile/tablet swipe
   const handleMobileRailScroll = useCallback(() => {
     if (typeof window !== 'undefined' && window.innerWidth >= 1024) return
     const viewportEl = viewportRef.current
     if (!viewportEl) return
 
-    let closestIdx = 0
-    let closestDist = Infinity
     const curLeft = viewportEl.scrollLeft
+    const visualProgress = getVisualProgressFromScroll(curLeft, viewportEl)
+    setNeedleProgress(visualProgress)
 
-    works.forEach((_, idx) => {
-      const stopLeft = getCardScrollLeft(idx, viewportEl)
-      const dist = Math.abs(curLeft - stopLeft)
-      if (dist < closestDist) {
-        closestDist = dist
-        closestIdx = idx
-      }
-    })
+    if (isProgrammaticScrollRef.current) return
 
+    const closestIdx = Math.min(
+      works.length - 1,
+      Math.max(0, Math.round(visualProgress * (works.length - 1)))
+    )
     if (closestIdx !== lastIndexRef.current) {
       lastIndexRef.current = closestIdx
       setActiveIndex(closestIdx)
     }
-    setNeedleToIndex(closestIdx)
-  }, [getCardScrollLeft])
+  }, [getVisualProgressFromScroll, setNeedleProgress])
 
-  const scrollToCardIndex = useCallback((targetIdx: number) => {
-    const clamped = Math.min(works.length - 1, Math.max(0, targetIdx))
-    const st = scrollTriggerRef.current
+  const scrollToCardIndex = useCallback(
+    (targetIdx: number) => {
+      const clamped = Math.min(works.length - 1, Math.max(0, targetIdx))
+      const st = scrollTriggerRef.current
 
-    if (typeof window !== 'undefined' && window.innerWidth >= 1024 && st) {
-      const ratio = works.length > 1 ? clamped / (works.length - 1) : 0
-      const targetY = st.start + (st.end - st.start) * ratio
-      if (scrollState.lenis && typeof scrollState.lenis.scrollTo === 'function') {
-        scrollState.lenis.scrollTo(targetY, { duration: 1.15 })
-      } else {
-        window.scrollTo({ top: targetY, behavior: 'smooth' })
-      }
-      return
-    }
-
-    const viewportEl = viewportRef.current
-    const cardEl = cardRefs.current[clamped]
-    if (viewportEl && cardEl) {
-      lastIndexRef.current = clamped
-      setActiveIndex(clamped)
-      const targetLeft = getCardScrollLeft(clamped, viewportEl)
-        const maxScroll = Math.max(1, viewportEl.scrollWidth - viewportEl.clientWidth)
-      const ratio = Math.min(1, Math.max(0, targetLeft / maxScroll))
-      if (needleRef.current) {
-        needleRef.current.style.left = `${ratio * 100}%`
+      if (typeof window !== 'undefined' && window.innerWidth >= 1024 && st) {
+        const totalDuration = 1.14
+        const cardRatio = works.length > 1 ? clamped / (works.length - 1) : 0
+        const scrollRatio = cardRatio / totalDuration
+        const targetY = st.start + (st.end - st.start) * scrollRatio
+        if (scrollState.lenis && typeof scrollState.lenis.scrollTo === 'function') {
+          scrollState.lenis.scrollTo(targetY, { duration: 0.95 })
+        } else {
+          window.scrollTo({ top: targetY, behavior: 'smooth' })
+        }
+        return
       }
 
-      viewportEl.scrollTo({
-        left: targetLeft,
-        behavior: 'smooth',
-      })
-    }
-  }, [getCardScrollLeft])
+      const viewportEl = viewportRef.current
+      if (viewportEl) {
+        lastIndexRef.current = clamped
+        setActiveIndex(clamped)
+
+        const targetLeft = getCardScrollLeft(clamped, viewportEl)
+        isProgrammaticScrollRef.current = true
+        if (programmaticScrollTimerRef.current !== null) {
+          window.clearTimeout(programmaticScrollTimerRef.current)
+        }
+
+        viewportEl.scrollTo({
+          left: targetLeft,
+          behavior: 'smooth',
+        })
+
+        programmaticScrollTimerRef.current = window.setTimeout(() => {
+          viewportEl.scrollLeft = targetLeft
+          isProgrammaticScrollRef.current = false
+          setNeedleProgress(works.length > 1 ? clamped / (works.length - 1) : 0)
+        }, 460)
+      }
+    },
+    [getCardScrollLeft, setNeedleProgress]
+  )
 
   const handleVernierClick = useCallback(
     (e: React.MouseEvent<HTMLDivElement>) => {
@@ -812,12 +842,12 @@ export function WorksSection() {
             <div
               ref={needleRef}
               aria-hidden="true"
-              className="pointer-events-none absolute top-1/2 -translate-x-1/2 -translate-y-1/2 transition-[left] duration-200 ease-out will-change-[left]"
-              style={{ left: '0%' }}
+              className="pointer-events-none absolute top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 will-change-[left]"
+              style={{ left: '0.5px' }}
             >
               <div className="flex flex-col items-center">
                 <span className="mb-[2px] h-[4px] w-[4px] rounded-full bg-[#E84133]" />
-                <span className="h-[16px] w-[1.5px] rounded-full bg-[#E84133]" />
+                <span className="h-[16px] w-[2px] rounded-full bg-[#E84133]" />
               </div>
             </div>
           </div>

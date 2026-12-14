@@ -129,11 +129,13 @@ function AutoPlayMedia({
   className = '',
   onAspectRatio,
   mirror = false,
+  measuredRatio,
 }: {
   item: PlaygroundGalleryItem
   className?: string
   onAspectRatio?: (id: string, ratio: number) => void
   mirror?: boolean
+  measuredRatio?: number
 }) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const inViewRef = useRef(false)
@@ -144,7 +146,7 @@ function AutoPlayMedia({
 
   const [inNearRange, setInNearRange] = useState(() => warm >= 1)
   const [hasMeta, setHasMeta] = useState(Boolean(meta))
-  const shouldLoad = inNearRange || warmReady
+  const shouldLoad = mirror ? warm >= 1 || inNearRange : inNearRange || warmReady
 
   useEffect(() => {
     if (item.mediaType !== 'video' || shouldLoad) return
@@ -209,7 +211,7 @@ function AutoPlayMedia({
     }
   }
 
-  const aspectStyle = meta ? { aspectRatio: `${meta.width} / ${meta.height}` } : undefined
+  const aspectStyle = meta ? { aspectRatio: `${meta.width} / ${meta.height}` } : measuredRatio ? { aspectRatio: `${1 / measuredRatio}` } : undefined
 
   if (item.mediaType === 'video') {
     return (
@@ -268,6 +270,9 @@ export function PlaygroundGallerySection() {
   const wallRef = useRef<HTMLDivElement>(null)
   const colRefs = useRef<(HTMLDivElement | null)[]>([])
   const mirrorColRefs = useRef<(HTMLDivElement | null)[]>([])
+  const baseTileRefs = useRef<Record<string, HTMLElement | null>>({})
+  const mirrorTileRefs = useRef<Record<string, HTMLElement | null>>({})
+  const activeItemRef = useRef<PlaygroundGalleryItem | null>(null)
   const lensRef = useRef<HTMLDivElement>(null)
   const lensInnerRef = useRef<HTMLDivElement>(null)
 
@@ -288,6 +293,21 @@ export function PlaygroundGallerySection() {
 
   const [filter, setFilter] = useState<PlaygroundGalleryCategory>('all')
   const [activeItem, setActiveItem] = useState<PlaygroundGalleryItem | null>(null)
+  useEffect(() => {
+    activeItemRef.current = activeItem
+    if (activeItem) {
+      const s = lensStateRef.current
+      s.active = false
+      s.hasPointer = false
+      s.targetOpacity = 0
+      s.curOpacity = 0
+      s.targetScale = 0.72
+      s.curScale = 0.72
+      if (lensRef.current) {
+        lensRef.current.style.opacity = '0'
+      }
+    }
+  }, [activeItem])
   const [ratios, setRatios] = useState<Record<string, number>>(INITIAL_RATIOS)
 
   const handleAspectRatio = useCallback((id: string, ratio: number) => {
@@ -479,8 +499,7 @@ export function PlaygroundGallerySection() {
           const drifts = [18, -26, 18]
           colRefs.current.forEach((colEl, idx) => {
             if (!colEl) return
-            const mirrorEl = mirrorColRefs.current[idx]
-            const targets = mirrorEl ? [colEl, mirrorEl] : [colEl]
+            const targets = [colEl]
             const offset = drifts[idx] ?? 0
             gsap.fromTo(
               targets,
