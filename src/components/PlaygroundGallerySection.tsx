@@ -422,8 +422,8 @@ export function PlaygroundGallerySection() {
         }
       }
 
-      s.curX += (s.targetX - s.curX) * 0.14
-      s.curY += (s.targetY - s.curY) * 0.14
+      s.curX += (s.targetX - s.curX) * 0.28
+      s.curY += (s.targetY - s.curY) * 0.28
       s.curOpacity += (s.targetOpacity - s.curOpacity) * 0.12
       s.curScale += (s.targetScale - s.curScale) * 0.12
 
@@ -731,15 +731,28 @@ export function PlaygroundGallerySection() {
                       key={`mirror-${item.id}`}
                       className="relative block w-full overflow-hidden rounded-[16px] bg-[#F1F1EE]"
                     >
-                      {item.mediaType === 'video' ? (
-                        <img
-                          decoding="async"
-                          loading="eager"
-                          src={playgroundMediaMeta[item.src]?.poster || ''}
-                          alt=""
-                          className="block h-auto w-full object-cover"
-                        />
-                      ) : (
+                      {item.mediaType === 'video' ? (() => {
+                        const m = playgroundMediaMeta[item.src]
+                        const [r, g, b] = m?.rgb ?? [232, 231, 227]
+                        const fallbackSvg = `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${m?.width || 1280}" height="${m?.height || 720}"><rect width="100%" height="100%" fill="rgb(${r},${g},${b})"/></svg>`)}`
+                        return (
+                          <img
+                            decoding="async"
+                            loading="eager"
+                            src={m?.poster || fallbackSvg}
+                            width={m?.width}
+                            height={m?.height}
+                            style={m ? { aspectRatio: `${m.width} / ${m.height}` } : { aspectRatio: '16 / 9' }}
+                            onError={(e) => {
+                              if (e.currentTarget.src !== fallbackSvg) {
+                                e.currentTarget.src = fallbackSvg
+                              }
+                            }}
+                            alt=""
+                            className="block h-auto w-full object-cover"
+                          />
+                        )
+                      })() : (
                         <AutoPlayMedia
                           item={item}
                           mirror
