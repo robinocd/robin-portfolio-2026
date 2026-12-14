@@ -926,68 +926,90 @@ export function ConsoleBootIntro() {
         3.6
       )
 
-      // ACT 5 (3.71s -> 4.86s): SHATTER & GRAVITY COLLAPSE (Desktop) / SEAMLESS EDITORIAL EXIT (Mobile)
+      // ACT 5 (3.71s -> 4.86s): SHATTER & GRAVITY COLLAPSE (Desktop + Mobile 5-Shard Shatter)
       if (!isDesktopDock) {
         tl.call(
           () => {
             playClick('stamp')
             updateProgress(100)
+            shardRefs.current.forEach((el) => {
+              if (el) {
+                el.style.filter = 'none'
+                el.style.opacity = '1'
+              }
+            })
           },
           [],
           3.71
         )
+        tl.to(intactWall, { opacity: 0, duration: 0.05, ease: 'none' }, 3.71)
 
-        // Tactile impact jolt + clean impact ring without polygon seam tearing on iOS Safari
-        tl.to(breakZone, { y: 6, duration: 0.05, ease: 'power3.out' }, 3.71)
-        tl.to(breakZone, { y: -2, duration: 0.05, ease: 'power2.out' }, 3.76)
-        tl.to(breakZone, { y: 0, duration: 0.07, ease: 'power2.out' }, 3.81)
+        // Impact jolt + architectural fracture lines
+        tl.to(breakZone, { y: 8, duration: 0.05, ease: 'power3.out' }, 3.71)
+        tl.to(breakZone, { x: -5, y: -4, duration: 0.05, ease: 'power2.out' }, 3.76)
+        tl.to(breakZone, { x: 0, y: 0, duration: 0.08, ease: 'power2.out' }, 3.81)
 
         tl.set(crackSvgRef.current, { opacity: 1 }, 3.71)
-        tl.to(impactRingRef.current, { scale: 2.3, opacity: 0.85, duration: 0.14, ease: 'power2.out' }, 3.71)
-        tl.to(impactRingRef.current, { opacity: 0, duration: 0.16, ease: 'power2.out' }, 3.81)
+        tl.to(impactRingRef.current, { scale: 2.7, opacity: 0.9, duration: 0.14, ease: 'power2.out' }, 3.71)
+        tl.to(impactRingRef.current, { opacity: 0, duration: 0.18, ease: 'power2.out' }, 3.81)
+        tl.to(
+          crackLinesRef.current.filter(Boolean),
+          { strokeDashoffset: 0, duration: 0.13, ease: 'power3.out', stagger: 0.01 },
+          3.71
+        )
         tl.to(
           [crackSvgRef.current, ...clawMarksRef.current.filter(Boolean)],
-          { opacity: 0, duration: 0.16, ease: 'power2.out' },
-          3.82
+          { opacity: 0, duration: 0.26, ease: 'power2.out' },
+          3.92
         )
-        tl.to(skipBtnRef.current, { opacity: 0, duration: 0.15, ease: 'power2.out' }, 3.71)
+        tl.to(skipBtnRef.current, { opacity: 0, duration: 0.16, ease: 'power2.out' }, 3.71)
 
-        // Broken hairline & 100% counter snap and fade cleanly
-        tl.to(
-          barLeftHalfRef.current,
-          { x: -34, y: 54, rotation: -16, opacity: 0, duration: 0.3, ease: 'power2.in' },
-          3.72
-        )
-        tl.to(
-          barRightHalfRef.current,
-          { x: 34, y: 58, rotation: 16, opacity: 0, duration: 0.3, ease: 'power2.in' },
-          3.72
-        )
-        tl.to(
-          counterWrapRef.current,
-          { y: 42, scale: 0.94, opacity: 0, duration: 0.28, ease: 'power2.in' },
-          3.73
-        )
-
-        // Cat exits intact without being sliced by polygon clip-paths
-        tl.to(
-          catWrap,
-          { y: 38, scale: 0.9, opacity: 0, duration: 0.3, ease: 'power2.in' },
-          3.74
-        )
-
-        // Smooth crossfade directly into the Signal-Red mobile panel underneath
-        tl.to(
-          intactWall,
-          { opacity: 0, duration: 0.34, ease: 'power2.inOut' },
-          3.9
-        )
-
-        // Fire Hero/Console text reveal only after the loader has cleared so no mid-transition text flashes
+        // Unlock scrolling & fire Hero/Console text reveal right as the shards separate
         tl.add(() => {
           document.documentElement.style.overflow = prevOverflow
           dispatchReveal()
-        }, 4.08)
+        }, 4.04)
+
+        // Thin progress hairline snaps cleanly in two halves & drops
+        tl.to(
+          barLeftHalfRef.current,
+          { x: -96, y: '66vh', rotation: -36, opacity: 0, duration: 0.82, ease: 'power3.in' },
+          3.73
+        )
+        tl.to(
+          barRightHalfRef.current,
+          { x: 104, y: '70vh', rotation: 40, opacity: 0, duration: 0.84, ease: 'power3.in' },
+          3.73
+        )
+        tl.to(
+          counterWrapRef.current,
+          { x: 36, y: '62vh', rotation: 22, opacity: 0, duration: 0.78, ease: 'power3.in' },
+          3.75
+        )
+
+        // Charcoal cat drops playfully down through the opening without GPU tile tearing
+        tl.to(
+          catWrap,
+          { y: '68vh', x: 18, rotation: 14, scale: 0.92, opacity: 0, duration: 0.86, ease: 'power3.in' },
+          3.78
+        )
+
+        // 5 Signal-Red geometric slabs fall cleanly under gravity just like desktop
+        SHARDS.forEach((shard, idx) => {
+          const el = shardRefs.current[idx]
+          if (!el) return
+          tl.to(
+            el,
+            {
+              x: shard.dx,
+              y: `${shard.dy}vh`,
+              rotation: shard.rot,
+              duration: 0.94,
+              ease: 'power3.in',
+            },
+            3.76 + shard.delay
+          )
+        })
       } else {
         tl.call(
           () => {
