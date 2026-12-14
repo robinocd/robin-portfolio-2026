@@ -602,8 +602,18 @@ export function PlaygroundGallerySection({ paperStyle }: { paperStyle?: CSSPrope
       id="playground"
       style={paperStyle}
       aria-label="Playground"
-      className="relative -ml-[44px] w-[calc(100%+68px)] overflow-visible border-y border-[#141412]/[0.07] pl-[44px] pr-[24px] pt-[56px] pb-[48px] md:-ml-[68px] md:w-[calc(100%+116px)] md:pl-[68px] md:pr-[48px] lg:-ml-[132px] lg:w-[calc(100%+244px)] lg:pl-[132px] lg:pr-[112px] lg:pt-[84px] lg:pb-[72px]"
+      className="relative -mx-[24px] w-[calc(100%+48px)] overflow-visible px-[24px] pt-[56px] pb-[48px] md:-mx-[48px] md:w-[calc(100%+96px)] md:px-[48px] lg:-mx-[112px] lg:w-[calc(100%+224px)] lg:px-[112px] lg:pt-[84px] lg:pb-[72px]"
     >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 -top-[120px] h-[120px]"
+        style={{ background: 'linear-gradient(to bottom, rgba(251, 251, 249, 0) 0%, #FBFBF9 100%)' }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 -bottom-[120px] h-[120px]"
+        style={{ background: 'linear-gradient(to top, rgba(251, 251, 249, 0) 0%, #FBFBF9 100%)' }}
+      />
       <h2 className="sr-only">Playground</h2>
       {filterTabs.length > 1 && (
         <div className="no-scrollbar mb-[28px] flex w-full justify-start overflow-x-auto py-[2px] sm:justify-center lg:mb-[44px] lg:overflow-visible">
