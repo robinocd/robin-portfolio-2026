@@ -602,7 +602,7 @@ export function PlaygroundGallerySection({ paperStyle }: { paperStyle?: CSSPrope
       id="playground"
       style={paperStyle}
       aria-label="Playground"
-      className="relative -mx-[24px] w-[calc(100%+48px)] overflow-visible px-[24px] pt-[56px] pb-[32px] md:-mx-[48px] md:w-[calc(100%+96px)] md:px-[48px] lg:-mx-[112px] lg:w-[calc(100%+224px)] lg:px-[112px] lg:pt-[84px] lg:pb-[48px]"
+      className="relative -ml-[44px] w-[calc(100%+68px)] overflow-visible border-y border-[#141412]/[0.07] pl-[44px] pr-[24px] pt-[56px] pb-[48px] md:-ml-[68px] md:w-[calc(100%+116px)] md:pl-[68px] md:pr-[48px] lg:-ml-[132px] lg:w-[calc(100%+244px)] lg:pl-[132px] lg:pr-[112px] lg:pt-[84px] lg:pb-[72px]"
     >
       <h2 className="sr-only">Playground</h2>
       {filterTabs.length > 1 && (

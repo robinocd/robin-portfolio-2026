@@ -32,7 +32,6 @@ export default function App() {
   const navScrollLockUntilRef = useRef<number>(0)
   const [paperPattern, setPaperPattern] = useState<PaperPattern>('dots')
   const [playgroundPatternOverride, setPlaygroundPatternOverride] = useState<PaperPattern | null>(null)
-  const [inPlaygroundView, setInPlaygroundView] = useState(false)
   const [grainUrl, setGrainUrl] = useState<string>('')
   const [sfxOn, setSfxOn] = useState(true)
 
@@ -43,8 +42,9 @@ export default function App() {
     }
   }
 
+  const isPlaygroundActive = activeTab === 'playground'
   const effectivePlaygroundPattern: PaperPattern = playgroundPatternOverride ?? 'plain'
-  const displayedPaperPattern: PaperPattern = inPlaygroundView
+  const displayedPaperPattern: PaperPattern = isPlaygroundActive
     ? effectivePlaygroundPattern
     : paperPattern
 
@@ -100,14 +100,6 @@ export default function App() {
       const playgroundEl = document.getElementById('playground')
       const contactEl = document.getElementById('contact')
 
-      // Check whether Playground occupies the center reading band of the viewport
-      if (playgroundEl) {
-        const pgRect = playgroundEl.getBoundingClientRect()
-        const midY = window.innerHeight * 0.45
-        const isInPg = pgRect.top <= midY && pgRect.bottom >= window.innerHeight * 0.28
-        setInPlaygroundView((prev) => (prev !== isInPg ? isInPg : prev))
-      }
-
       if (performance.now() < navScrollLockUntilRef.current) return
       if (window.scrollY <= 80) {
         if (
@@ -125,7 +117,7 @@ export default function App() {
       const atBottom =
         window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4
 
-      if (atBottom && contactEl) {
+      if (atBottom && contactEl && contactEl.getBoundingClientRect().top <= window.innerHeight * 0.65) {
         setActiveTabSafe('contact')
         return
       }
@@ -232,9 +224,8 @@ export default function App() {
   }, [])
 
   const handleTabChange = (next: NavTab) => {
-    navScrollLockUntilRef.current = performance.now() + 700
+    navScrollLockUntilRef.current = performance.now() + 900
     setActiveTabSafe(next)
-    setInPlaygroundView(next === 'playground')
     if (next === 'playground') {
       setPlaygroundPatternOverride(null)
     }
@@ -245,7 +236,7 @@ export default function App() {
   }
 
   const handleCyclePaperPattern = () => {
-    if (inPlaygroundView) {
+    if (isPlaygroundActive) {
       const current = effectivePlaygroundPattern
       const idx = PAPER_PATTERNS.findIndex((p) => p.id === current)
       const next = PAPER_PATTERNS[(idx + 1) % PAPER_PATTERNS.length].id
