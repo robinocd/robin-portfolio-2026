@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -260,7 +260,7 @@ function AutoPlayMedia({
   )
 }
 
-export function PlaygroundGallerySection() {
+export function PlaygroundGallerySection({ paperStyle }: { paperStyle?: CSSProperties }) {
   const { lang } = useLanguage()
   const isJa = lang === 'ja'
   const colCount = useMasonryColumns()
@@ -600,8 +600,9 @@ export function PlaygroundGallerySection() {
     <section
       ref={sectionRef}
       id="playground"
+      style={paperStyle}
       aria-label="Playground"
-      className="relative w-full overflow-visible pt-[56px] pb-[32px] lg:pt-[84px] lg:pb-[48px]"
+      className="relative -mx-[24px] w-[calc(100%+48px)] overflow-visible px-[24px] pt-[56px] pb-[32px] md:-mx-[48px] md:w-[calc(100%+96px)] md:px-[48px] lg:-mx-[112px] lg:w-[calc(100%+224px)] lg:px-[112px] lg:pt-[84px] lg:pb-[48px]"
     >
       <h2 className="sr-only">Playground</h2>
       {filterTabs.length > 1 && (

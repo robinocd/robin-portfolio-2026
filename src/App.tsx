@@ -31,6 +31,8 @@ export default function App() {
   const activeTabRef = useRef<NavTab | null>(null)
   const navScrollLockUntilRef = useRef<number>(0)
   const [paperPattern, setPaperPattern] = useState<PaperPattern>('dots')
+  const [playgroundPatternOverride, setPlaygroundPatternOverride] = useState<PaperPattern | null>(null)
+  const [inPlaygroundView, setInPlaygroundView] = useState(false)
   const [grainUrl, setGrainUrl] = useState<string>('')
   const [sfxOn, setSfxOn] = useState(true)
 
@@ -41,12 +43,19 @@ export default function App() {
     }
   }
 
-  const effectivePaperPattern: PaperPattern =
-    activeTab === 'playground' ? 'plain' : paperPattern
+  const effectivePlaygroundPattern: PaperPattern = playgroundPatternOverride ?? 'plain'
+  const displayedPaperPattern: PaperPattern = inPlaygroundView
+    ? effectivePlaygroundPattern
+    : paperPattern
 
   const paperStyle = useMemo(
-    () => getPaperBackgroundStyle(effectivePaperPattern, grainUrl),
-    [effectivePaperPattern, grainUrl]
+    () => getPaperBackgroundStyle(paperPattern, grainUrl),
+    [paperPattern, grainUrl]
+  )
+
+  const playgroundPaperStyle = useMemo(
+    () => getPaperBackgroundStyle(effectivePlaygroundPattern, grainUrl),
+    [effectivePlaygroundPattern, grainUrl]
   )
 
   useEffect(() => {
@@ -83,22 +92,22 @@ export default function App() {
     }
   }, [])
 
-  // Lightweight IntersectionObserver: neutral on Hero, syncs Work / About / Playground cleanly on scroll
+  // Lightweight IntersectionObserver + MutationObserver (handles lazy sections like #playground)
   useEffect(() => {
-    const workEl = document.getElementById('work')
-    const aboutEl = document.getElementById('about')
-    const playgroundEl = document.getElementById('playground')
-    const contactEl = document.getElementById('contact')
-    if ((!workEl && !aboutEl && !playgroundEl && !contactEl) || typeof IntersectionObserver === 'undefined') return
-
-    const visibleMap: Record<'work' | 'about' | 'playground' | 'contact', boolean> = {
-      work: false,
-      about: false,
-      playground: false,
-      contact: false,
-    }
-
     const syncActive = () => {
+      const workEl = document.getElementById('work')
+      const aboutEl = document.getElementById('about')
+      const playgroundEl = document.getElementById('playground')
+      const contactEl = document.getElementById('contact')
+
+      // Check whether Playground occupies the center reading band of the viewport
+      if (playgroundEl) {
+        const pgRect = playgroundEl.getBoundingClientRect()
+        const midY = window.innerHeight * 0.45
+        const isInPg = pgRect.top <= midY && pgRect.bottom >= window.innerHeight * 0.28
+        setInPlaygroundView((prev) => (prev !== isInPg ? isInPg : prev))
+      }
+
       if (performance.now() < navScrollLockUntilRef.current) return
       if (window.scrollY <= 80) {
         if (
@@ -111,17 +120,33 @@ export default function App() {
         }
         return
       }
+
+      const midLine = window.innerHeight * 0.42
       const atBottom =
         window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4
-      if (visibleMap.contact || (atBottom && contactEl)) {
+
+      if (atBottom && contactEl) {
         setActiveTabSafe('contact')
-      } else if (visibleMap.playground) {
-        setActiveTabSafe('playground')
-      } else if (visibleMap.about) {
-        setActiveTabSafe('about')
-      } else if (visibleMap.work) {
-        setActiveTabSafe('work')
-      } else if (workEl && workEl.getBoundingClientRect().top > 120) {
+        return
+      }
+
+      const sections: { id: NavTab; el: HTMLElement | null }[] = [
+        { id: 'contact', el: contactEl },
+        { id: 'playground', el: playgroundEl },
+        { id: 'about', el: aboutEl },
+        { id: 'work', el: workEl },
+      ]
+
+      for (const sec of sections) {
+        if (!sec.el) continue
+        const r = sec.el.getBoundingClientRect()
+        if (r.top <= midLine && r.bottom >= midLine * 0.5) {
+          setActiveTabSafe(sec.id)
+          return
+        }
+      }
+
+      if (workEl && workEl.getBoundingClientRect().top > 120) {
         if (
           activeTabRef.current === 'work' ||
           activeTabRef.current === 'about' ||
@@ -132,32 +157,23 @@ export default function App() {
       }
     }
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          const id = entry.target.id
-          if (id === 'work' || id === 'about' || id === 'playground' || id === 'contact') {
-            visibleMap[id] = entry.isIntersecting
-          }
-        })
-        syncActive()
-      },
-      { rootMargin: '-24% 0px -45% 0px', threshold: 0 }
-    )
-
-    if (workEl) observer.observe(workEl)
-    if (aboutEl) observer.observe(aboutEl)
-    if (playgroundEl) observer.observe(playgroundEl)
-    if (contactEl) observer.observe(contactEl)
+    syncActive()
     const unlockOnManualScroll = () => {
       navScrollLockUntilRef.current = 0
     }
+    const mutationObserver = new MutationObserver(() => {
+      syncActive()
+    })
+    mutationObserver.observe(document.body, { childList: true, subtree: true })
+
     window.addEventListener('scroll', syncActive, { passive: true })
+    window.addEventListener('resize', syncActive, { passive: true })
     window.addEventListener('wheel', unlockOnManualScroll, { passive: true })
     window.addEventListener('touchstart', unlockOnManualScroll, { passive: true })
     return () => {
-      observer.disconnect()
+      mutationObserver.disconnect()
       window.removeEventListener('scroll', syncActive)
+      window.removeEventListener('resize', syncActive)
       window.removeEventListener('wheel', unlockOnManualScroll)
       window.removeEventListener('touchstart', unlockOnManualScroll)
     }
@@ -218,6 +234,10 @@ export default function App() {
   const handleTabChange = (next: NavTab) => {
     navScrollLockUntilRef.current = performance.now() + 700
     setActiveTabSafe(next)
+    setInPlaygroundView(next === 'playground')
+    if (next === 'playground') {
+      setPlaygroundPatternOverride(null)
+    }
     const sectionEl = document.getElementById(next) || document.getElementById(`section-${next}`)
     if (sectionEl) {
       scrollToTarget(sectionEl, getHeaderScrollOffset(), { mode: 'fade' })
@@ -225,6 +245,13 @@ export default function App() {
   }
 
   const handleCyclePaperPattern = () => {
+    if (inPlaygroundView) {
+      const current = effectivePlaygroundPattern
+      const idx = PAPER_PATTERNS.findIndex((p) => p.id === current)
+      const next = PAPER_PATTERNS[(idx + 1) % PAPER_PATTERNS.length].id
+      setPlaygroundPatternOverride(next === 'plain' ? null : next)
+      return
+    }
     setPaperPattern((prev) => {
       const idx = PAPER_PATTERNS.findIndex((p) => p.id === prev)
       return PAPER_PATTERNS[(idx + 1) % PAPER_PATTERNS.length].id
@@ -260,7 +287,7 @@ export default function App() {
           <TelemetryStrip
             activeTab={activeTab}
             onTabChange={handleTabChange}
-            paperPattern={paperPattern}
+            paperPattern={displayedPaperPattern}
             onCyclePaperPattern={handleCyclePaperPattern}
             sfxOn={sfxOn}
             onToggleSfx={handleToggleSfx}
@@ -272,7 +299,7 @@ export default function App() {
             <WorksSection />
             <Suspense fallback={<div className="min-h-[40vh]" aria-hidden="true" />}>
               <AboutSection />
-              <PlaygroundGallerySection />
+              <PlaygroundGallerySection paperStyle={playgroundPaperStyle} />
               <ContactSection />
             </Suspense>
           </main>
