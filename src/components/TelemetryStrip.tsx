@@ -291,7 +291,8 @@ export function TelemetryStrip({
           {/* Matching Alabaster Keycap Download CV CTA (#FAF8F2) */}
           <a
             href="/resume.pdf"
-            download="Robin-Rana-CV.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
             onClick={() => playClick('tick')}
             className="group/dl inline-flex h-[36px] items-center gap-[7px] whitespace-nowrap rounded-[11px] border border-[#141412]/[0.1] bg-[#FAF8F2] px-[14px] text-[12px] font-medium tracking-[-0.01em] text-[#141412] shadow-[0_1px_3px_rgba(20,20,18,0.1),inset_0_1px_0_rgba(255,255,255,1)] transition-all duration-150 hover:border-[#141412]/[0.18] hover:bg-white active:translate-y-[0.5px]"
           >
