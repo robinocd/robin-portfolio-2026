@@ -163,27 +163,38 @@ export default function App() {
     }
   }, [])
 
-  // Support direct /playground route or section hash (#work, #about, #playground, #contact) on initial visit
+  // Always start at top (Hero section) on page load/refresh unless visiting /playground directly
   useEffect(() => {
-    const cleanPath = window.location.pathname.replace(/\/+$/, '')
-    const hashId = window.location.hash.replace(/^#/, '')
-    const initialTab: NavTab | null =
-      cleanPath === '/playground'
-        ? 'playground'
-        : hashId === 'work' || hashId === 'about' || hashId === 'playground' || hashId === 'contact'
-          ? hashId
-          : null
+    if ('scrollRestoration' in window.history) {
+      window.history.scrollRestoration = 'manual'
+    }
 
-    if (initialTab) {
-      const targetEl = document.getElementById(initialTab)
+    const cleanPath = window.location.pathname.replace(/\/+$/, '')
+    if (cleanPath === '/playground') {
+      const targetEl = document.getElementById('playground')
       if (targetEl) {
         navScrollLockUntilRef.current = performance.now() + 1200
-        setActiveTabSafe(initialTab)
+        setActiveTabSafe('playground')
         window.requestAnimationFrame(() => {
           scrollToTarget(targetEl, getHeaderScrollOffset())
         })
       }
+      return
     }
+
+    if (window.location.hash) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search)
+    }
+
+    setActiveTabSafe(null)
+    window.scrollTo(0, 0)
+    scrollState.lenis?.scrollTo(0, { immediate: true })
+    const rafId = window.requestAnimationFrame(() => {
+      window.scrollTo(0, 0)
+      scrollState.lenis?.scrollTo(0, { immediate: true })
+      ScrollTrigger.refresh()
+    })
+    return () => window.cancelAnimationFrame(rafId)
   }, [])
 
   const handleTabChange = (next: NavTab) => {
